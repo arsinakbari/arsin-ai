@@ -1517,8 +1517,16 @@ function aiChat(msgs,cb){
   var providers=[
     {url:"https://api.llm7.io/v1/chat/completions",model:"default"},
     {url:"https://api.free.ai/v1/chat/completions",model:"auto"},
+    {url:"https://api.free.ai/v1/chat/completions",model:"auto-fast"},
     {url:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",model:"Qwen2.5-VL-72B-Instruct"},
-    {url:"https://text.pollinations.ai/openai",model:"openai-fast"}
+    {url:"https://api.kilo.ai/api/gateway/chat/completions",model:"prime-intellect/intellect-4:free"},
+    {url:"https://api.llm7.io/v1/chat/completions",model:"gpt-oss:20b"},
+    {url:"https://api.free.ai/v1/chat/completions",model:"auto-coding"},
+    {url:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",model:"Qwen3-VL-32B-Instruct"},
+    {url:"https://api.kilo.ai/api/gateway/chat/completions",model:"nvidia/nemotron-3.5-lightning:free"},
+    {url:"https://api.llm7.io/v1/chat/completions",model:"mistral-Nemo-Instruct-2407"},
+    {url:"https://text.pollinations.ai/openai",model:"openai-fast"},
+    {url:"https://api.llm7.io/v1/chat/completions",model:"default"}
   ],pi=0;
   function attempt(){
     if(pi>=providers.length){cb(null);return;}
