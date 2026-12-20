@@ -2084,7 +2084,7 @@ document.getElementById("vidMake").addEventListener("click",async function(){
  if(!desc){st.textContent="توضیح ویدیو رو بنویس";return;}
  st.textContent="🎬 در حال ساخت ویدیو…";v.style.display="none";dl.style.display="none";
  try{
-  var prompt=desc+", cinematic, realistic, ultra detailed";
+  var prompt=(typeof aiPrompt==="function"?aiPrompt(desc,"cinematic"):desc);
   var r=await fetch("https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+"?width=720&height=1280&model=flux&seed="+Math.floor(Math.random()*99999)+"&nologo=true");
   var blob=await r.blob();if(blob.size<60000){st.textContent="⏳ سرویس عکس شلوغه؛ ۴۵ ثانیه صبر کن و دوباره بزن";return;}var img=new Image();img.src=URL.createObjectURL(blob);await img.decode();
   var c=document.createElement("canvas");c.width=720;c.height=1280;var x=c.getContext("2d");
