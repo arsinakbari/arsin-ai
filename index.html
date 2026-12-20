@@ -1844,19 +1844,12 @@ function answerInCall(text){
 function startListening(){
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){
-    showError("تشخیص گفتار در این مرورگر نیست. پایین تماس تایپ کن؛ جواب را با صدا می‌شنوی.");
-    $("callInput").focus();
+    showError("تشخیص گفتار در این مرورگر نیست؛ با Chrome یا Safari جدید باز کن.");
+    setStatus("دکمه «حرف بزن» را بزن.");
     return;
   }
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-    showError("این مرورگر میکروفون را پشتیبانی نمی‌کند. پایین تماس تایپ کن.");
-    $("callInput").focus();
-    return;
-  }
-  setStatus("در حال گرفتن اجازه میکروفون…");
-  navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
-    s.getTracks().forEach(function(tr){tr.stop();});
-    clearError();
+  clearError();
+  try{
     recognition=new SR();
     recognition.lang="fa-IR";
     recognition.interimResults=false;
@@ -1877,27 +1870,24 @@ function startListening(){
       stopListening();
       var code=ev&&ev.error?ev.error:"";
       if(code==="not-allowed"||code==="service-not-allowed")
-        showError("اجازه میکروفون داده نشد. در مرورگر روی Allow بزن؛ یا پایین تماس تایپ کن.");
+        showError("میکروفون باز نشد. دکمه «🎙️ حرف بزن» را بزن و اگر پرسید Allow را انتخاب کن.");
       else if(code==="no-speech")
-        showError("صدایی نشنیدم. دوباره دکمه «حرف بزن» را بزن و نزدیک میکروفون حرف بزن، یا تایپ کن.");
+        showError("صدایی نشنیدم. دوباره دکمه «حرف بزن» را بزن و نزدیک میکروفون حرف بزن.");
       else if(code==="audio-capture")
-        showError("میکروفونی پیدا نشد. پایین تماس تایپ کن تا گفت‌وگو ادامه پیدا کند.");
+        showError("میکروفونی پیدا نشد.");
       else if(code==="network")
-        showError("تشخیص گفتار به اینترنت نیاز دارد و الان در دسترس نیست. پایین تماس تایپ کن.");
+        showError("تشخیص گفتار به اینترنت نیاز دارد و الان در دسترس نیست.");
       else if(code!=="aborted")
-        showError("تشخیص گفتار متوقف شد. دوباره تلاش کن یا پایین تماس تایپ کن.");
-      setStatus("حرف بزن یا تایپ کن.");
+        showError("تشخیص گفتار متوقف شد. دکمه «حرف بزن» را دوباره بزن.");
+      setStatus("دکمه «حرف بزن» را بزن.");
     };
-    recognition.onend=function(){
-      if(listening)stopListening();
-    };
-    try{recognition.start();}
-    catch(e){stopListening();showError("میکروفون شروع نشد. پایین تماس تایپ کن.");}
-  }).catch(function(err){
-    showError(micErrorFa(err));
-    setStatus("میکروفون در دسترس نیست؛ تایپ کن.");
-    $("callInput").focus();
-  });
+    recognition.onend=function(){if(listening)stopListening();};
+    recognition.start();
+  }catch(e){
+    stopListening();
+    showError("میکروفون شروع نشد. دکمه «🎙️ حرف بزن» را بزن.");
+    setStatus("دکمه «حرف بزن» را بزن.");
+  }
 }
 function openCall(video){
   callOpen=true;wantVideo=video;
@@ -1940,8 +1930,8 @@ $("micBtn").addEventListener("click",function(){
   if(listening)stopListening();else startListening();
 });
 $("camBtn").addEventListener("click",function(){
-  if(stream){stopStream();setStatus("دوربین خاموش شد؛ حرف بزن یا تایپ کن.");}
-  else startCamera().then(function(ok){if(ok)setStatus("دوربین روشن است؛ حرف بزن یا تایپ کن.");});
+  if(stream){stopStream();setStatus("دوربین خاموش شد؛ حرف بزن.");}
+  else startCamera().then(function(ok){if(ok)setStatus("دوربین روشن است؛ حرف بزن.");});
 });
 $("muteBtn").addEventListener("click",function(){
   muted=!muted;
