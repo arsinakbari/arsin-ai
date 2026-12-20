@@ -1877,21 +1877,28 @@ function stopRecordingUI(){
 }
 function transcribeAudio(blob){
   setStatus("⏳ در حال فهمیدن صدایت…");
-  var reader=new FileReader();
-  reader.onload=function(){
-    var b64=String(reader.result).split(",")[1]||"";
-    var fmt=(blob.type.indexOf("mp4")>-1||blob.type.indexOf("m4a")>-1)?"mp4":(blob.type.indexOf("ogg")>-1?"ogg":"webm");
-    aiChat([{role:"user",content:[
-      {type:"text",text:"این صدای فارسی را دقیق به متن تبدیل کن. فقط متن گفته‌شده را بنویس، هیچ توضیح اضافه‌ای نده."},
-      {type:"input_audio",input_audio:{data:b64,format:fmt}}]}],function(t){
+  var ext=(blob.type.indexOf("mp4")>-1||blob.type.indexOf("m4a")>-1)?"mp4":(blob.type.indexOf("ogg")>-1?"ogg":"webm");
+  var models=["whisper-large-v3","whisper-large-v3-turbo"],mi=0;
+  function fail(){
+    showError("صدایت فهمیده نشد؛ نزدیک میکروفون بلندتر حرف بزن و دوباره تلاش کن.");
+    setStatus("دکمه «حرف بزن» را بزن.");
+  }
+  function attempt(){
+    if(mi>=models.length){fail();return;}
+    var fd=new FormData();
+    fd.append("file",blob,"voice."+ext);
+    fd.append("model",models[mi++]);
+    fd.append("language","fa");
+    fetch("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/audio/transcriptions",{method:"POST",body:fd})
+    .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+    .then(function(j){
+      var t=j&&j.text?String(j.text).trim():"";
       if(t&&callOpen)answerInCall(t);
-      else if(callOpen){
-        showError("صدایت فهمیده نشد؛ دوباره دکمه «حرف بزن» را بزن.");
-        setStatus("دکمه «حرف بزن» را بزن.");
-      }
-    });
-  };
-  reader.readAsDataURL(blob);
+      else attempt();
+    })
+    .catch(function(){attempt();});
+  }
+  attempt();
 }
 function startRecording(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==="undefined"){
