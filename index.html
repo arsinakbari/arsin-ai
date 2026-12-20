@@ -1717,6 +1717,7 @@ addMsg("bot","سلام! 👋 من Arsin AI هستم، ساخته آرسین اک
 /* ---------------- صدا ---------------- */
 var muted=false;
 var ttsAudio=null;
+function unlockAudio(){try{if(!ttsAudio)ttsAudio=new Audio();ttsAudio.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';var pr=ttsAudio.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}}
 function speechChunks(clean){
   var parts=clean.split(/(?<=[.!؟?؛\n])\s+/),chunks=[],cur="";
   parts.forEach(function(s){
@@ -1744,8 +1745,9 @@ function speakOnline(clean,stage,onDone){
       if(done)return;
       if(j>=urls.length){done=true;next();return;}
       try{
-        if(ttsAudio){ttsAudio.pause();}
-        ttsAudio=new Audio(urls[j++]);
+        if(!ttsAudio)ttsAudio=new Audio();
+        ttsAudio.pause();
+        ttsAudio.src=urls[j++];
         var started=false;
         var timer=setTimeout(function(){if(!started)attempt();},9000);
         ttsAudio.onplaying=function(){started=true;clearTimeout(timer);};
@@ -1976,6 +1978,7 @@ function startListening(){
 function openCall(video){
   callOpen=true;wantVideo=video;
   muted=false;$("muteBtn").textContent="🔇 بی‌صدا";$("muteBtn").setAttribute("aria-pressed","false");
+  unlockAudio();
   try{var AC=window.AudioContext||window.webkitAudioContext;if(AC){var ac=new AC();ac.resume();}}catch(e){}
   try{if("speechSynthesis" in window){var u0=new SpeechSynthesisUtterance(" ");u0.volume=0;window.speechSynthesis.speak(u0);}}catch(e){}
   overlay.classList.add("open");
@@ -2004,7 +2007,7 @@ function closeCall(){
   stopListening();
   stopStream();
   if("speechSynthesis" in window)window.speechSynthesis.cancel();
-  if(ttsAudio){ttsAudio.pause();ttsAudio=null;}
+  if(ttsAudio){ttsAudio.pause();}
   $("callStage").classList.remove("speaking");
   overlay.classList.remove("open");
   document.body.style.overflow="";
@@ -2013,6 +2016,7 @@ $("startVoice").addEventListener("click",function(){openCall(false);});
 $("startVideo").addEventListener("click",function(){openCall(true);});
 $("endCallBtn").addEventListener("click",closeCall);
 $("micBtn").addEventListener("click",function(){
+  unlockAudio();
   if(recording&&mediaRecorder&&mediaRecorder.state==="recording"){mediaRecorder.stop();return;}
   if(listening)stopListening();else startListening();
 });
@@ -2024,7 +2028,7 @@ $("muteBtn").addEventListener("click",function(){
   muted=!muted;
   $("muteBtn").setAttribute("aria-pressed",muted?"true":"false");
   $("muteBtn").textContent=muted?"🔊 صدا روشن":"🔇 بی‌صدا";
-  if(muted){if("speechSynthesis" in window)window.speechSynthesis.cancel();if(ttsAudio){ttsAudio.pause();ttsAudio=null;}$("callStage").classList.remove("speaking");}
+  if(muted){if("speechSynthesis" in window)window.speechSynthesis.cancel();if(ttsAudio){ttsAudio.pause();}$("callStage").classList.remove("speaking");}
 });
 $("callForm").addEventListener("submit",function(e){
   e.preventDefault();
