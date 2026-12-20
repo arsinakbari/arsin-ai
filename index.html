@@ -271,6 +271,31 @@ footer a{color:var(--brand);font-weight:bold;padding:6px 4px;display:inline-bloc
 @media (prefers-color-scheme:dark){.call .controls .end{color:#2a0a06}}
 .call .controls button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .call .composer{width:min(560px,100%)}
+
+/* محیط ساده مثل Muse */
+body{background:var(--panel)}
+.wrap{max-width:760px;padding:14px 14px 40px}
+.creator{justify-content:center;border:0;background:transparent;padding:4px}
+.hero{display:block;text-align:center;background:transparent;border:0;box-shadow:none;padding:10px 4px 4px}
+.avatar-wrap{margin:0 auto}
+.avatar{width:76px;height:76px}
+.avatar-name{display:none}
+.hero-text h1{font-size:26px;margin:8px 0 4px}
+.hero-text p{color:var(--muted);font-size:14px;max-width:520px;margin:0 auto}
+.clock-box{display:none}
+.hero-actions{justify-content:center;margin-top:14px}
+.grid{display:block}
+.card{border:0;box-shadow:none;background:transparent;padding:14px 2px}
+.card h2{font-size:18px}
+.messages{min-height:220px;max-height:52vh;border:0;background:transparent;padding:6px 2px}
+.composer{position:sticky;bottom:10px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:var(--shadow)}
+.composer input{border:0;background:transparent}
+.composer button{border-radius:999px}
+section[aria-label="قابلیت‌های Arsin AI"]{display:none}
+aside .card{border-top:1px solid var(--line)}
+.chips{justify-content:center}
+.btn{border-radius:999px}
+input,select,textarea{border-radius:12px}
 </style>
 </head>
 <body>
@@ -298,7 +323,7 @@ footer a{color:var(--brand);font-weight:bold;padding:6px 4px;display:inline-bloc
     </div>
     <div class="hero-text">
       <h1><span class="latin" dir="ltr">Arsin AI</span> | هوش مصنوعی آرسین اکبری</h1>
-      <p>دستیار فارسی آرسین اکبری برای ساخت عکس و پوستر، ایده سریال، کپشن اینستاگرام، پرامپت ویدیو، کوئیز زیست، ماشین‌حساب و لیست کارها؛ با تماس صوتی و تصویری. همه‌چیز همین‌جا روی دستگاه خودت انجام می‌شود.</p>
+      <p>سلام! من Arsin AI هستم 👋 پیامت رو بنویس، عکس بساز یا تماس بگیر.</p>
       <div class="hero-actions">
         <button class="btn primary" id="startVoice" type="button">📞 تماس صوتی</button>
         <button class="btn video" id="startVideo" type="button">📹 تماس تصویری</button>
@@ -339,7 +364,7 @@ footer a{color:var(--brand);font-weight:bold;padding:6px 4px;display:inline-bloc
 
       <section class="card" id="imageMaker" aria-label="ساخت عکس با Arsin AI">
         <h2>🎨 ساخت عکس</h2>
-        <p class="sub">توضیح عکس و عنوانش را بنویس، سبک و اندازه را انتخاب کن؛ از روی کلمه‌های توضیحت رنگ و صحنه انتخاب می‌شود. این ساخت عکس روی خود دستگاه انجام می‌شود و پوستر هنری می‌سازد؛ عکس واقعیِ مدل‌های بزرگ آنلاین نیست.</p>
+        <p class="sub">توضیح عکس را بنویس تا با مدل هوش مصنوعی آنلاین، عکس واقعی و سینمایی ساخته شود؛ بدون نیاز به API. ساخت عکس آنلاین به اینترنت نیاز دارد و توضیحت برای ساخت عکس به سرویس تصویر فرستاده می‌شود. حالت پوستر هم بدون اینترنت روی دستگاه کار می‌کند.</p>
         <form class="img-form" id="imageForm">
           <div class="full">
             <label for="imgDesc">توضیح عکس</label>
@@ -361,6 +386,13 @@ footer a{color:var(--brand);font-weight:bold;padding:6px 4px;display:inline-bloc
             </select>
           </div>
           <div>
+            <label for="imgMode">نوع ساخت</label>
+            <select id="imgMode">
+              <option value="ai" selected>🤖 عکس واقعی با هوش مصنوعی</option>
+              <option value="poster">🎨 پوستر روی دستگاه</option>
+            </select>
+          </div>
+          <div>
             <label for="imgSize">اندازه</label>
             <select id="imgSize">
               <option value="vertical" selected>عمودی ۹:۱۶ (ریلز)</option>
@@ -375,6 +407,7 @@ footer a{color:var(--brand);font-weight:bold;padding:6px 4px;display:inline-bloc
           <button class="btn video" id="imgDownload" type="button">⬇️ دانلود PNG</button>
         </div>
         <div class="img-stage">
+          <img id="aiImg" alt="عکس ساخته‌شده با هوش مصنوعی Arsin AI" style="display:none;max-width:100%;border-radius:14px">
           <canvas id="imgCanvas" class="vertical" width="1080" height="1920" role="img" aria-label="پیش‌نمایش عکس ساخته‌شده با Arsin AI"></canvas>
           <p class="img-status" id="imgStatus" aria-live="polite"></p>
         </div>
@@ -429,7 +462,7 @@ footer a{color:var(--brand);font-weight:bold;padding:6px 4px;display:inline-bloc
   <section class="card" aria-label="قابلیت‌های Arsin AI">
     <h2>Arsin AI چه کارهایی بلد است؟</h2>
     <div class="features">
-      <div class="feature"><h3>🎨 ساخت عکس</h3><p>پوستر و کاور هنری با توضیح فارسی، در شش سبک و اندازه عمودی ریلز، مربع یا افقی؛ با دانلود PNG.</p></div>
+      <div class="feature"><h3>🎨 ساخت عکس</h3><p>عکس واقعی و سینمایی با مدل هوش مصنوعی آنلاین و توضیح فارسی، در شش سبک و اندازه عمودی ریلز، مربع یا افقی؛ با دانلود عکس.</p></div>
       <div class="feature"><h3>💡 ایده سریال</h3><p>ایده‌های احساسی و خانوادگی برای سریال‌های کوتاه اینستاگرامی، با شروع و پایان‌بندی.</p></div>
       <div class="feature"><h3>✍️ کپشن و هشتگ</h3><p>کپشن فارسی آماده انتشار، همراه هشتگ‌های مرتبط با موضوع ویدیو.</p></div>
       <div class="feature"><h3>🎬 پرامپت ویدیو</h3><p>پرامپت آماده برای ساخت ویدیوی سینمایی عمودی، فارسی و انگلیسی.</p></div>
@@ -695,7 +728,7 @@ function wrapCanvasText(ctx,text,maxWidth,maxLines){
   if(line&&lines.length<maxLines)lines.push(line);
   return lines;
 }
-function generateImage(newVariant){
+function generatePoster(newVariant){
   if(newVariant)imgVariant++;
   var desc=($("imgDesc").value||"").trim()||"منظره‌ای زیبا";
   var title=($("imgTitle").value||"").trim()||"Arsin AI";
@@ -963,6 +996,47 @@ function generateImage(newVariant){
     "، مدل شماره "+toFa(imgVariant+1)+". برای تنوع «یه مدل دیگه بساز» را بزن یا PNG را دانلود کن.";
   return canvas;
 }
+
+var FA_EN={"مادر":"a kind mother","پدر":"a father","کودک":"a child","بچه":"a child","دختر":"a girl","پسر":"a boy","زن":"a woman","مرد":"a man","باران":"rain","دریا":"the sea","ساحل":"a beach","جنگل":"a forest","شهر":"a city","خیابان":"a street","خانه":"a cozy house","خونه":"a cozy house","روستا":"a village","کوه":"mountains","برف":"snow","گل":"flowers","باغ":"a garden","ماه":"the moon","شب":"night","غروب":"sunset","طلوع":"sunrise","خورشید":"the sun","فضا":"outer space","ستاره":"stars","سیاره":"a planet","کهکشان":"a galaxy","عشق":"love","قلب":"a heart","گربه":"a cat","سگ":"a dog","اسب":"a horse","پرنده":"a bird","ماشین":"a car","قصر":"a palace","فقیر":"poor","ثروتمند":"wealthy","گریه":"crying","خنده":"laughing","لبخند":"smiling","چتر":"an umbrella","پنجره":"a window","نور":"warm light","آتش":"fire","رودخانه":"a river","آبشار":"a waterfall","بیابان":"a desert","ابر":"clouds","رنگین‌کمان":"a rainbow","زمستان":"winter","بهار":"spring","پاییز":"autumn","تابستان":"summer","مدرسه":"a school","کتاب":"a book","غذا":"food","نان":"bread","چای":"tea"};
+var STYLE_EN={cinematic:"cinematic photorealistic film still, dramatic warm lighting, ultra detailed, emotional atmosphere",
+neon:"neon cyberpunk city style, glowing pink and cyan lights, cinematic, ultra detailed",
+nature:"beautiful nature photography, fresh green colors, golden sunlight, ultra detailed",
+space:"epic space art, stars and nebula, cinematic, ultra detailed",
+abstract:"abstract digital art, flowing colors and shapes, ultra detailed",
+cover:"emotional cinematic movie poster scene, dramatic lighting, photorealistic, ultra detailed"};
+function aiPrompt(desc,style){
+  var en=[];
+  Object.keys(FA_EN).forEach(function(k){if(desc.indexOf(k)>=0)en.push(FA_EN[k]);});
+  var base=en.length?en.join(", "):desc;
+  return base+", "+(STYLE_EN[style]||STYLE_EN.cinematic)+", no text, no watermark, high quality";
+}
+function generateImage(newVariant){
+  var mode=document.getElementById("imgMode")?$("imgMode").value:"ai";
+  if(mode!=="ai"){ $("aiImg").style.display="none"; $("imgCanvas").style.display=""; generatePoster(newVariant); return; }
+  if(newVariant)imgVariant++;
+  var desc=($("imgDesc").value||"").trim()||"منظره‌ای زیبا";
+  var style=$("imgStyle").value,sizeKey=$("imgSize").value;
+  var dims={vertical:[720,1280],square:[1024,1024],landscape:[1280,720]}[sizeKey]||[720,1280];
+  var seed=hashSeed(desc+style+sizeKey)%100000+imgVariant*7919;
+  var url="https://image.pollinations.ai/prompt/"+encodeURIComponent(aiPrompt(desc,style))+
+    "?width="+dims[0]+"&height="+dims[1]+"&model=flux&seed="+seed+"&nologo=true&referrer=arsinakbari.github.io";
+  var img=$("aiImg"),canvas=$("imgCanvas");
+  canvas.style.display="none";img.style.display="none";
+  $("imgStatus").textContent="🤖 دارم با هوش مصنوعی عکس واقعی می‌سازم… چند ثانیه صبر کن.";
+  $("imgMake").disabled=true;$("imgAgain").disabled=true;
+  var probe=new Image();
+  probe.onload=function(){
+    img.src=url;img.style.display="";canvas.style.display="none";
+    $("imgMake").disabled=false;$("imgAgain").disabled=false;
+    $("imgStatus").textContent="✅ عکس واقعی آماده است — سبک «"+IMG_STYLES[style]+"»، مدل شماره "+toFa(imgVariant+1)+". برای یه مدل دیگه دکمه «یه مدل دیگه بساز» را بزن.";
+  };
+  probe.onerror=function(){
+    $("imgMake").disabled=false;$("imgAgain").disabled=false;
+    $("imgStatus").textContent="⚠️ سرویس عکس آنلاین جواب نداد؛ پوستر روی دستگاه را ساختم. اینترنت را چک کن و دوباره امتحان کن.";
+    img.style.display="none";canvas.style.display="";generatePoster(false);
+  };
+  probe.src=url;
+}
 function makeImageFromChat(desc){
   if(desc)$("imgDesc").value=desc;
   generateImage(true);
@@ -974,6 +1048,16 @@ $("imgStyle").addEventListener("change",function(){generateImage(false);});
 $("imgSize").addEventListener("change",function(){generateImage(false);});
 $("imageForm").addEventListener("submit",function(e){e.preventDefault();generateImage(false);});
 $("imgDownload").addEventListener("click",function(){
+  var ai=$("aiImg");
+  if(ai.style.display!=="none"&&ai.src){
+    $("imgStatus").textContent="⬇️ دارم عکس را برای دانلود آماده می‌کنم…";
+    fetch(ai.src).then(function(r){return r.blob();}).then(function(blob){
+      var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="arsin-ai-image.jpg";
+      document.body.appendChild(a);a.click();a.remove();
+      $("imgStatus").textContent="⬇️ دانلود عکس شروع شد؛ توی گالری یا دانلودها پیداش کن.";
+    }).catch(function(){window.open(ai.src,"_blank","noopener");});
+    return;
+  }
   var canvas=$("imgCanvas");
   function save(url){
     var a=document.createElement("a");
@@ -1141,7 +1225,7 @@ function brain(raw){
     else if(/طبیعت|جنگل/.test(t))$("imgStyle").value="nature";
     if(/(پوستر|کاور)/.test(t)&&idesc&&idesc.length<=30)$("imgTitle").value=idesc;
     makeImageFromChat(idesc);
-    return {text:"🎨 عکس را ساختم"+(idesc?" («"+idesc+"»)":"")+"؛ در بخش «ساخت عکس» پایین چت می‌بینی‌اش.\nسبک و اندازه را همان‌جا عوض کن، «یه مدل دیگه بساز» را برای تنوع بزن و با «دانلود PNG» ذخیره‌اش کن.\nاین پوستر هنری روی خود دستگاه ساخته می‌شود، نه عکس واقعی مدل‌های بزرگ آنلاین."};
+    return {text:"🎨 عکس را ساختم"+(idesc?" («"+idesc+"»)":"")+"؛ در بخش «ساخت عکس» پایین چت می‌بینی‌اش.\nسبک و اندازه را همان‌جا عوض کن، «یه مدل دیگه بساز» را برای تنوع بزن و با «دانلود PNG» ذخیره‌اش کن.\nبا مدل هوش مصنوعی آنلاین ساخته می‌شود و به اینترنت نیاز دارد."};
   }
   if(/(ایده|سریال|داستان|سناریو)/.test(t)){memory.lastKind="idea";return {text:seriesIdea()};}
   if(/(کپشن|هشتگ|متن پست)/.test(t)){memory.lastKind="caption";
