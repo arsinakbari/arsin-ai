@@ -1,0 +1,1455 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Arsin AI، هوش مصنوعی فارسی آرسین اکبری؛ چت فارسی، ساخت عکس و پوستر، ایده سریال، کپشن اینستاگرام، پرامپت ویدیو، کوئیز زیست، ماشین‌حساب، ساعت ایران، لیست کار و تماس صوتی و تصویری با آواتار.">
+<meta name="keywords" content="Arsin AI, آرسین اکبری, هوش مصنوعی فارسی, ایده سریال, کپشن اینستاگرام, پرامپت ویدیو, کوئیز زیست">
+<meta name="author" content="آرسین اکبری">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="lYPH73_ngrhAppcjw1Bk2HL3artgbbsNp8KyKO5Lo4s" />
+<meta property="og:type" content="website">
+<meta property="og:title" content="Arsin AI | هوش مصنوعی آرسین اکبری">
+<meta property="og:description" content="هوش مصنوعی فارسی آرسین اکبری؛ چت، ایده سریال، کپشن، پرامپت ویدیو، کوئیز زیست و تماس صوتی و تصویری.">
+<meta property="og:locale" content="fa_IR">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Arsin AI | هوش مصنوعی آرسین اکبری">
+<meta name="twitter:description" content="هوش مصنوعی فارسی آرسین اکبری؛ چت، ایده سریال، کپشن، پرامپت ویدیو و تماس صوتی و تصویری.">
+<link rel="icon" href="data:,">
+<title>Arsin AI | هوش مصنوعی آرسین اکبری</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#eef3f7; --panel:#ffffff; --panel2:#f4f8fb; --ink:#12222e; --muted:#5a7182;
+  --line:#d7e3ec; --brand:#0b6e7d; --brand2:#0a4f63; --accent:#e8a33d; --accent-ink:#5c3a05;
+  --user:#0b6e7d; --user-ink:#ffffff; --bot:#eef6f8; --danger:#c0392b; --ok:#177245;
+  --shadow:0 10px 30px rgba(10,60,80,.10); --radius:18px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0a141b; --panel:#12222e; --panel2:#0e1c27; --ink:#eaf3f8; --muted:#9db4c4;
+    --line:#24404f; --brand:#2bb3c4; --brand2:#7fd6e2; --accent:#f0b356; --accent-ink:#3d2703;
+    --user:#0e7c8c; --bot:#16303f; --danger:#ff8a7a; --ok:#6fd598;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:Tahoma,"Segoe UI",system-ui,-apple-system,"Noto Sans Arabic",Arial,sans-serif;
+  line-height:1.9;font-size:16px;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px 40px}
+
+/* ---------- header ---------- */
+.creator{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:14px 2px 10px;font-size:.95rem;color:var(--muted);
+}
+.creator strong{color:var(--ink);font-size:1.05rem}
+.creator .badge{
+  background:var(--accent);color:var(--accent-ink);font-weight:bold;
+  padding:2px 14px;border-radius:999px;font-size:.9rem;
+}
+.hero{
+  background:var(--panel);border:1px solid var(--line);border-radius:24px;
+  box-shadow:var(--shadow);padding:26px 24px 22px;margin-bottom:18px;
+  display:flex;gap:22px;align-items:center;flex-wrap:wrap;
+}
+.hero-text{flex:1 1 320px;min-width:260px}
+.hero h1{margin:0 0 4px;font-size:clamp(1.9rem,5vw,2.9rem);line-height:1.35}
+.hero h1 .latin{color:var(--brand);letter-spacing:.5px}
+.hero p{margin:6px 0 0;color:var(--muted);max-width:56ch}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{
+  min-height:48px;padding:10px 20px;border-radius:14px;border:1px solid var(--line);
+  background:var(--panel2);font-weight:bold;display:inline-flex;align-items:center;gap:8px;
+  text-decoration:none;color:var(--ink);font-size:1rem;
+}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+@media (prefers-color-scheme:dark){.btn.primary{color:#06222a}}
+.btn.video{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:active{transform:translateY(1px)}
+.clock-box{
+  background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 18px;text-align:center;min-width:190px;
+}
+.clock-box .t{font-size:1.9rem;font-weight:bold;line-height:1.4;font-variant-numeric:tabular-nums}
+.clock-box .d{color:var(--muted);font-size:.92rem}
+
+/* ---------- avatar ---------- */
+.avatar-wrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+.avatar{width:132px;height:132px;flex:none}
+.avatar .ring{fill:none;stroke:var(--line);stroke-width:3}
+.avatar .face{fill:var(--brand)}
+.avatar .eye{fill:#fff;transform-origin:center;animation:blink 4.6s infinite}
+.avatar .pupil{fill:#0a2e3a}
+.avatar .mouth{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round}
+.avatar .cheek{fill:var(--accent);opacity:.85}
+.avatar .antenna{stroke:var(--brand);stroke-width:5;stroke-linecap:round}
+.avatar .antenna-dot{fill:var(--accent)}
+.speaking .avatar .mouth{animation:talk .28s infinite alternate}
+.listening .avatar .ring{stroke:var(--accent);animation:pulse 1.2s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
+@keyframes talk{from{transform:scaleY(.55)}to{transform:scaleY(1.25)}}
+@keyframes pulse{0%{opacity:1}50%{opacity:.35}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  .avatar .eye,.speaking .avatar .mouth,.listening .avatar .ring{animation:none}
+  html{scroll-behavior:auto}
+}
+.avatar-name{font-weight:bold;color:var(--muted);font-size:.92rem}
+
+/* ---------- layout ---------- */
+.grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:24px;
+  box-shadow:var(--shadow);padding:20px;margin-bottom:18px;
+}
+.card h2{margin:0 0 6px;font-size:1.3rem;line-height:1.6}
+.card .sub{color:var(--muted);margin:0 0 14px;font-size:.95rem}
+
+/* ---------- chat ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{
+  min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel2);font-size:.95rem;font-weight:bold;
+}
+.chip:hover{border-color:var(--brand);color:var(--brand)}
+.messages{
+  display:flex;flex-direction:column;gap:10px;min-height:300px;max-height:520px;
+  overflow-y:auto;padding:6px 2px 12px;scrollbar-width:thin;
+}
+.msg{max-width:88%;padding:10px 16px;border-radius:18px;white-space:pre-wrap;word-break:break-word}
+.msg.bot{background:var(--bot);align-self:flex-start;border-start-start-radius:6px}
+.msg.user{background:var(--user);color:var(--user-ink);align-self:flex-end;border-start-end-radius:6px}
+.msg .who{display:block;font-size:.78rem;font-weight:bold;opacity:.75;margin-bottom:2px}
+.msg a{color:inherit;font-weight:bold;text-decoration:underline}
+.msg .row-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.mini{
+  min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);
+  background:var(--panel);font-size:.9rem;font-weight:bold;color:var(--ink);
+  display:inline-flex;align-items:center;text-decoration:none;
+}
+.typing{align-self:flex-start;color:var(--muted);font-size:.92rem;padding:4px 8px}
+.composer{display:flex;gap:10px;margin-top:6px}
+.composer input{
+  flex:1;min-width:0;min-height:52px;padding:10px 16px;border-radius:14px;
+  border:1px solid var(--line);background:var(--panel2);
+}
+.composer .send{
+  min-height:52px;padding:10px 22px;border-radius:14px;border:none;
+  background:var(--brand);color:#fff;font-weight:bold;font-size:1rem;flex:none;
+}
+@media (prefers-color-scheme:dark){.composer .send{color:#06222a}}
+.hint{color:var(--muted);font-size:.88rem;margin-top:8px}
+
+/* ---------- tools ---------- */
+.tool{padding:16px 0;border-top:1px solid var(--line)}
+.tool:first-of-type{border-top:none;padding-top:4px}
+.tool h3{margin:0 0 8px;font-size:1.08rem}
+.tool p{margin:0 0 10px;color:var(--muted);font-size:.94rem}
+.inline-form{display:flex;gap:8px}
+.inline-form input{
+  flex:1;min-width:0;min-height:48px;padding:8px 14px;border-radius:12px;
+  border:1px solid var(--line);background:var(--panel2);
+}
+.inline-form button{
+  min-height:48px;padding:8px 18px;border-radius:12px;border:none;flex:none;
+  background:var(--brand);color:#fff;font-weight:bold;
+}
+@media (prefers-color-scheme:dark){.inline-form button{color:#06222a}}
+.result{
+  background:var(--panel2);border:1px solid var(--line);border-radius:12px;
+  padding:10px 14px;margin-top:10px;white-space:pre-wrap;word-break:break-word;
+}
+.result:empty{display:none}
+.todo-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.todo-list li{
+  display:flex;align-items:center;gap:8px;background:var(--panel2);
+  border:1px solid var(--line);border-radius:12px;padding:6px 12px;
+}
+.todo-list .txt{flex:1;min-width:0;word-break:break-word}
+.todo-list li.done .txt{text-decoration:line-through;color:var(--muted)}
+.todo-list button{
+  min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);
+  background:var(--panel);font-size:1rem;flex:none;
+}
+.empty{color:var(--muted);font-size:.94rem;margin-top:10px}
+.quiz-opts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.quiz-opts button{
+  min-height:48px;text-align:right;padding:10px 16px;border-radius:12px;
+  border:1px solid var(--line);background:var(--panel2);font-size:1rem;
+}
+.quiz-opts button.correct{border-color:var(--ok);color:var(--ok);font-weight:bold}
+.quiz-opts button.wrong{border-color:var(--danger);color:var(--danger);font-weight:bold}
+.quiz-meta{color:var(--muted);font-size:.92rem}
+
+/* ---------- image maker ---------- */
+.img-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.img-form .full{grid-column:1/-1}
+.img-form label{display:block;font-weight:bold;font-size:.95rem;margin-bottom:4px}
+.img-form input,.img-form textarea,.img-form select{
+  width:100%;min-height:50px;padding:10px 14px;border-radius:12px;
+  border:1px solid var(--line);background:var(--panel2);
+}
+.img-form textarea{resize:vertical;min-height:64px}
+@media (max-width:560px){.img-form{grid-template-columns:1fr}}
+.img-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.img-stage{
+  margin-top:16px;background:var(--panel2);border:1px solid var(--line);
+  border-radius:var(--radius);padding:14px;text-align:center;
+}
+.img-stage canvas{
+  display:block;margin:0 auto;max-width:100%;height:auto;border-radius:12px;
+  box-shadow:var(--shadow);background:#0a2e3a;
+}
+.img-stage canvas.vertical{width:min(340px,100%)}
+.img-stage canvas.square{width:min(520px,100%)}
+.img-stage canvas.landscape{width:100%}
+.img-status{color:var(--muted);font-size:.92rem;margin:10px 0 0}
+
+/* ---------- features / footer ---------- */
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.feature{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.feature h3{margin:0 0 4px;font-size:1.05rem}
+.feature p{margin:0;color:var(--muted);font-size:.94rem}
+.note{
+  border:1px dashed var(--accent);border-radius:var(--radius);padding:14px 18px;
+  background:var(--panel2);margin-top:16px;
+}
+footer{color:var(--muted);text-align:center;padding:8px 0 4px;font-size:.95rem}
+footer a{color:var(--brand);font-weight:bold;padding:6px 4px;display:inline-block}
+
+/* ---------- call overlay ---------- */
+.call{
+  position:fixed;inset:0;z-index:50;background:var(--bg);display:none;
+  flex-direction:column;align-items:center;overflow-y:auto;
+  padding:22px 16px calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+}
+.call.open{display:flex}
+.call h2{margin:0;font-size:1.5rem}
+.call .status{color:var(--muted);min-height:1.9em;text-align:center;max-width:52ch}
+.call .stage{position:relative;margin:14px 0 6px;display:flex;flex-direction:column;align-items:center}
+.call .avatar{width:190px;height:190px}
+.call video{
+  width:min(320px,86vw);aspect-ratio:4/3;object-fit:cover;border-radius:18px;
+  border:2px solid var(--line);background:#000;margin-top:14px;display:none;
+}
+.call.video-on video{display:block}
+.call .transcript{
+  width:min(560px,100%);max-height:180px;overflow-y:auto;background:var(--panel);
+  border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px;margin:14px 0;
+  display:flex;flex-direction:column;gap:8px;
+}
+.call .transcript:empty::after{content:"گفت‌وگوی تماس اینجا دیده می‌شود.";color:var(--muted)}
+.call .transcript .line b{color:var(--brand)}
+.call .error{
+  width:min(560px,100%);background:var(--panel);border:1px solid var(--danger);
+  color:var(--danger);border-radius:var(--radius);padding:12px 16px;margin-bottom:14px;
+  display:none;font-weight:bold;
+}
+.call .error.show{display:block}
+.call .controls{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:6px 0 16px}
+.call .controls button{
+  min-width:56px;min-height:56px;padding:10px 22px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel);font-weight:bold;font-size:1rem;
+}
+.call .controls .end{background:var(--danger);border-color:var(--danger);color:#fff}
+@media (prefers-color-scheme:dark){.call .controls .end{color:#2a0a06}}
+.call .controls button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.call .composer{width:min(560px,100%)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="creator">
+    <span>سازنده: <strong>آرسین اکبری</strong></span>
+    <span class="badge">نسخه عمومی</span>
+  </div>
+
+  <header class="hero">
+    <div class="avatar-wrap" id="heroAvatarWrap">
+      <svg class="avatar" viewBox="0 0 160 160" role="img" aria-label="آواتار Arsin AI">
+        <circle class="ring" cx="80" cy="84" r="66"/>
+        <line class="antenna" x1="80" y1="34" x2="80" y2="16"/>
+        <circle class="antenna-dot" cx="80" cy="13" r="6"/>
+        <circle class="face" cx="80" cy="86" r="52"/>
+        <g class="eye"><circle cx="60" cy="78" r="11"/><circle class="pupil" cx="60" cy="79" r="5"/></g>
+        <g class="eye"><circle cx="100" cy="78" r="11"/><circle class="pupil" cx="100" cy="79" r="5"/></g>
+        <circle class="cheek" cx="48" cy="98" r="7"/>
+        <circle class="cheek" cx="112" cy="98" r="7"/>
+        <path class="mouth" d="M62 104 Q80 118 98 104"/>
+      </svg>
+      <span class="avatar-name">Arsin AI</span>
+    </div>
+    <div class="hero-text">
+      <h1><span class="latin" dir="ltr">Arsin AI</span> | هوش مصنوعی آرسین اکبری</h1>
+      <p>دستیار فارسی آرسین اکبری برای ساخت عکس و پوستر، ایده سریال، کپشن اینستاگرام، پرامپت ویدیو، کوئیز زیست، ماشین‌حساب و لیست کارها؛ با تماس صوتی و تصویری. همه‌چیز همین‌جا روی دستگاه خودت انجام می‌شود.</p>
+      <div class="hero-actions">
+        <button class="btn primary" id="startVoice" type="button">📞 تماس صوتی</button>
+        <button class="btn video" id="startVideo" type="button">📹 تماس تصویری</button>
+        <a class="btn" href="#imageMaker">🎨 ساخت عکس</a>
+        <a class="btn" href="#chat">💬 شروع چت</a>
+      </div>
+    </div>
+    <div class="clock-box" aria-label="ساعت ایران">
+      <div>ساعت ایران</div>
+      <div class="t" id="iranClock">--:--:--</div>
+      <div class="d" id="iranDate">در حال بارگذاری…</div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <main>
+      <section class="card" id="chat" aria-label="چت فارسی با Arsin AI">
+        <h2>چت فارسی</h2>
+        <p class="sub">فارسی بنویس؛ مثلاً «یه ایده سریال احساسی بده» یا «۱۲ × ۸ چنده؟»</p>
+        <div class="chips" id="chips">
+          <button class="chip" type="button">🎨 یه عکس از غروب دریا بساز</button>
+          <button class="chip" type="button">💡 ایده سریال بده</button>
+          <button class="chip" type="button">✍️ کپشن اینستاگرام بنویس</button>
+          <button class="chip" type="button">🎬 پرامپت ویدیو بساز</button>
+          <button class="chip" type="button">🧬 کوئیز زیست شروع کن</button>
+          <button class="chip" type="button">🕐 ساعت ایران چنده؟</button>
+          <button class="chip" type="button">🧮 ۴۵ × ۱۲ چنده؟</button>
+        </div>
+        <div class="messages" id="messages" aria-live="polite"></div>
+        <form class="composer" id="chatForm">
+          <input id="chatInput" type="text" placeholder="پیامت را فارسی بنویس…" autocomplete="off" aria-label="پیام چت">
+          <button class="send" type="submit">ارسال</button>
+        </form>
+        <p class="hint">برای کارها بنویس: «کار اضافه کن: تمرین زیست» — برای جست‌وجو در گوگل بنویس: «در گوگل جست‌وجو کن: …» — برای عکس بنویس: «یه عکس از … بساز»</p>
+      </section>
+
+      <section class="card" id="imageMaker" aria-label="ساخت عکس با Arsin AI">
+        <h2>🎨 ساخت عکس</h2>
+        <p class="sub">توضیح عکس و عنوانش را بنویس، سبک و اندازه را انتخاب کن؛ از روی کلمه‌های توضیحت رنگ و صحنه انتخاب می‌شود. این ساخت عکس روی خود دستگاه انجام می‌شود و پوستر هنری می‌سازد؛ عکس واقعیِ مدل‌های بزرگ آنلاین نیست.</p>
+        <form class="img-form" id="imageForm">
+          <div class="full">
+            <label for="imgDesc">توضیح عکس</label>
+            <textarea id="imgDesc" rows="2" placeholder="مثلاً: غروب دریا با باران ملایم و خانه‌ای گرم">غروب دریا با باران ملایم و خانه‌ای گرم</textarea>
+          </div>
+          <div class="full">
+            <label for="imgTitle">عنوان روی عکس</label>
+            <input id="imgTitle" type="text" placeholder="مثلاً: مادر مهربان" value="مادر مهربان">
+          </div>
+          <div>
+            <label for="imgStyle">سبک</label>
+            <select id="imgStyle">
+              <option value="cinematic" selected>🎬 پوستر سینمایی</option>
+              <option value="neon">🌆 نئون</option>
+              <option value="nature">🌿 طبیعت</option>
+              <option value="space">🪐 فضا</option>
+              <option value="abstract">🌀 انتزاعی</option>
+              <option value="cover">📺 کاور سریال</option>
+            </select>
+          </div>
+          <div>
+            <label for="imgSize">اندازه</label>
+            <select id="imgSize">
+              <option value="vertical" selected>عمودی ۹:۱۶ (ریلز)</option>
+              <option value="square">مربع ۱:۱</option>
+              <option value="landscape">افقی ۱۶:۹</option>
+            </select>
+          </div>
+        </form>
+        <div class="img-actions">
+          <button class="btn primary" id="imgMake" type="button">🎨 بساز عکس</button>
+          <button class="btn" id="imgAgain" type="button">🔀 یه مدل دیگه بساز</button>
+          <button class="btn video" id="imgDownload" type="button">⬇️ دانلود PNG</button>
+        </div>
+        <div class="img-stage">
+          <canvas id="imgCanvas" class="vertical" width="1080" height="1920" role="img" aria-label="پیش‌نمایش عکس ساخته‌شده با Arsin AI"></canvas>
+          <p class="img-status" id="imgStatus" aria-live="polite"></p>
+        </div>
+        <p class="hint">کلمه‌هایی مثل «باران»، «دریا»، «جنگل»، «شهر»، «فضا»، «ماه»، «برف»، «گل»، «خانه» و «عشق» صحنه و رنگ عکس را عوض می‌کنند.</p>
+      </section>
+    </main>
+
+    <aside>
+      <section class="card" aria-label="ابزارها">
+        <h2>ابزارها</h2>
+
+        <div class="tool">
+          <h3>🧬 کوئیز زیست</h3>
+          <p>خودت را با سؤال‌های زیست امتحان کن.</p>
+          <button class="mini" id="quizStart" type="button">شروع کوئیز</button>
+          <div id="quizBox"></div>
+        </div>
+
+        <div class="tool">
+          <h3>✅ لیست کارها</h3>
+          <p>کارهایت را اینجا نگه دار؛ با بستن صفحه پاک می‌شوند.</p>
+          <form class="inline-form" id="todoForm">
+            <input id="todoInput" type="text" placeholder="کار جدید…" aria-label="کار جدید">
+            <button type="submit">افزودن</button>
+          </form>
+          <ul class="todo-list" id="todoList"></ul>
+          <p class="empty" id="todoEmpty">هنوز کاری ثبت نشده.</p>
+        </div>
+
+        <div class="tool">
+          <h3>🧮 ماشین‌حساب</h3>
+          <p>مثلاً: ۱۲٫۵ × (۳ + ۴)</p>
+          <form class="inline-form" id="calcForm">
+            <input id="calcInput" type="text" inputmode="text" placeholder="عبارت ریاضی…" aria-label="عبارت ریاضی">
+            <button type="submit">حساب کن</button>
+          </form>
+          <div class="result" id="calcResult" aria-live="polite"></div>
+        </div>
+
+        <div class="tool">
+          <h3>🔎 جست‌وجو در گوگل</h3>
+          <p>هرچه می‌خواهی در گوگل پیدا کن.</p>
+          <form class="inline-form" id="googleForm">
+            <input id="googleInput" type="text" placeholder="دنبال چه می‌گردی؟" aria-label="عبارت جست‌وجو در گوگل">
+            <button type="submit">جست‌وجو</button>
+          </form>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="card" aria-label="قابلیت‌های Arsin AI">
+    <h2>Arsin AI چه کارهایی بلد است؟</h2>
+    <div class="features">
+      <div class="feature"><h3>🎨 ساخت عکس</h3><p>پوستر و کاور هنری با توضیح فارسی، در شش سبک و اندازه عمودی ریلز، مربع یا افقی؛ با دانلود PNG.</p></div>
+      <div class="feature"><h3>💡 ایده سریال</h3><p>ایده‌های احساسی و خانوادگی برای سریال‌های کوتاه اینستاگرامی، با شروع و پایان‌بندی.</p></div>
+      <div class="feature"><h3>✍️ کپشن و هشتگ</h3><p>کپشن فارسی آماده انتشار، همراه هشتگ‌های مرتبط با موضوع ویدیو.</p></div>
+      <div class="feature"><h3>🎬 پرامپت ویدیو</h3><p>پرامپت آماده برای ساخت ویدیوی سینمایی عمودی، فارسی و انگلیسی.</p></div>
+      <div class="feature"><h3>📞 تماس صوتی و تصویری</h3><p>با آواتار حرف بزن؛ اگر میکروفون کار نکرد، داخل تماس تایپ کن و جواب را با صدا بشنو.</p></div>
+      <div class="feature"><h3>🧬 کوئیز زیست</h3><p>سؤال‌های چهارگزینه‌ای زیست با پاسخ و توضیح، برای تمرین قبل از کلاس.</p></div>
+      <div class="feature"><h3>🧮 ساعت، حساب و کارها</h3><p>ساعت ایران، ماشین‌حساب و لیست کارهای روزانه، همه در یک صفحه.</p></div>
+    </div>
+    <div class="note">
+      <strong>درباره تشخیص وسایل جلوی دوربین:</strong>
+      در نسخه عمومی، تشخیص وسایل وجود ندارد؛ این قابلیت در نسخه خصوصی Arsin AI هست. در تماس تصویری این نسخه، دوربین خودت را می‌بینی و با آواتار حرف می‌زنی.
+    </div>
+    <div class="note">
+      <strong>هوش Arsin AI در این نسخه:</strong>
+      همه‌چیز روی خود دستگاه و بدون نیاز به هیچ حسابی کار می‌کند؛ مغز فارسی آن برای ایده، کپشن، درس و گفت‌وگوی روزمره ساخته شده و حرف‌های همین نشست را به یاد می‌سپارد. مدل زبانی خیلی بزرگ نیست، پس اگر سؤالی را نداند صادقانه می‌گوید و راه جست‌وجو در گوگل را نشان می‌دهد.
+    </div>
+  </section>
+
+  <footer>
+    <p>Arsin AI — ساخته آرسین اکبری</p>
+    <a href="https://www.google.com/search?q=Arsin+AI+%D8%A2%D8%B1%D8%B3%DB%8C%D9%86+%D8%A7%DA%A9%D8%A8%D8%B1%DB%8C" target="_blank" rel="noopener">Arsin AI در گوگل</a>
+  </footer>
+</div>
+
+<!-- call overlay -->
+<div class="call" id="callOverlay" aria-labelledby="callTitle">
+  <h2 id="callTitle">تماس با Arsin AI</h2>
+  <p class="status" id="callStatus">در حال آماده‌سازی…</p>
+  <div class="stage" id="callStage">
+    <svg class="avatar" viewBox="0 0 160 160" role="img" aria-label="آواتار Arsin AI">
+      <circle class="ring" cx="80" cy="84" r="66"/>
+      <line class="antenna" x1="80" y1="34" x2="80" y2="16"/>
+      <circle class="antenna-dot" cx="80" cy="13" r="6"/>
+      <circle class="face" cx="80" cy="86" r="52"/>
+      <g class="eye"><circle cx="60" cy="78" r="11"/><circle class="pupil" cx="60" cy="79" r="5"/></g>
+      <g class="eye"><circle cx="100" cy="78" r="11"/><circle class="pupil" cx="100" cy="79" r="5"/></g>
+      <circle class="cheek" cx="48" cy="98" r="7"/>
+      <circle class="cheek" cx="112" cy="98" r="7"/>
+      <path class="mouth" d="M62 104 Q80 118 98 104"/>
+    </svg>
+    <video id="callVideo" autoplay playsinline muted aria-label="تصویر دوربین شما"></video>
+  </div>
+  <div class="error" id="callError" aria-live="polite"></div>
+  <div class="transcript" id="callTranscript" aria-live="polite"></div>
+  <div class="controls">
+    <button id="micBtn" type="button" aria-pressed="false">🎙️ حرف بزن</button>
+    <button id="camBtn" type="button" aria-pressed="false">📹 دوربین</button>
+    <button id="muteBtn" type="button" aria-pressed="false">🔇 بی‌صدا</button>
+    <button class="end" id="endCallBtn" type="button">📴 پایان تماس</button>
+  </div>
+  <form class="composer" id="callForm">
+    <input id="callInput" type="text" placeholder="اینجا تایپ کن و جواب را با صدا بشنو…" autocomplete="off" aria-label="پیام داخل تماس">
+    <button class="send" type="submit">ارسال</button>
+  </form>
+  <p class="hint">اگر میکروفون یا دوربین کار نکرد، همین کادر تایپ همیشه کار می‌کند.</p>
+</div>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var FA_DIGITS="۰۱۲۳۴۵۶۷۸۹", AR_DIGITS="٠١٢٣٤٥٦٧٨٩";
+function toEn(s){return String(s).replace(/[۰-۹٠-٩]/g,function(c){
+  var i=FA_DIGITS.indexOf(c); if(i>-1)return String(i);
+  return String(AR_DIGITS.indexOf(c));});}
+function toFa(s){return String(s).replace(/[0-9]/g,function(c){return FA_DIGITS[+c];});}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+/* ---------------- ساعت ایران ---------------- */
+function iranNow(){
+  var d=new Date();
+  var time=new Intl.DateTimeFormat("fa-IR",{timeZone:"Asia/Tehran",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(d);
+  var date=new Intl.DateTimeFormat("fa-IR",{timeZone:"Asia/Tehran",weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(d);
+  return {time:time,date:date};
+}
+function tickClock(){var n=iranNow();$("iranClock").textContent=n.time;$("iranDate").textContent=n.date;}
+tickClock();setInterval(tickClock,1000);
+
+/* ---------------- ماشین‌حساب امن ---------------- */
+function calc(expr){
+  var s=toEn(expr).replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-")
+    .replace(/٫/g,".").replace(/،/g,".").replace(/%/g,"/100").replace(/\s+/g,"");
+  if(!s||!/^[0-9+\-*/().]+$/.test(s))return null;
+  var pos=0;
+  function parseExpr(){var v=parseTerm();while(s[pos]==="+"||s[pos]==="-"){var op=s[pos++];var r=parseTerm();v=(op==="+")?v+r:v-r;}return v;}
+  function parseTerm(){var v=parseFactor();while(s[pos]==="*"||s[pos]==="/"){var op=s[pos++];var r=parseFactor();v=(op==="*")?v*r:v/r;}return v;}
+  function parseFactor(){
+    if(s[pos]==="-"){pos++;return -parseFactor();}
+    if(s[pos]==="+"){pos++;return parseFactor();}
+    if(s[pos]==="("){pos++;var v=parseExpr();if(s[pos]!==")")throw new Error("پرانتز");pos++;return v;}
+    var start=pos;
+    while(pos<s.length&&/[0-9.]/.test(s[pos]))pos++;
+    if(start===pos)throw new Error("عدد");
+    return parseFloat(s.slice(start,pos));
+  }
+  try{
+    var v=parseExpr();
+    if(pos!==s.length||!isFinite(v))return null;
+    return Math.round(v*1e10)/1e10;
+  }catch(e){return null;}
+}
+function fmtNum(n){return toFa(String(n).replace(".", "٫"));}
+
+/* ---------------- مولدها ---------------- */
+var SERIES=[
+ {t:"«نامه‌ای که دیر رسید»",b:"مادری پیر هر روز دم در می‌نشیند و منتظر نامه پسرش است که سال‌هاست مهاجرت کرده. یک روز پستچی جوانی می‌آید که راز بزرگی دارد: نامه‌ها را خودش می‌نوشته تا مادر تنها نماند.",e:"در قسمت آخر، پسر واقعی برمی‌گردد و مادر هر دو را در آغوش می‌گیرد."},
+ {t:"«نان و نمک»",b:"پسر فقیری که در نانوایی کار می‌کند، هر شب یک نان اضافه برای پیرمردی می‌برد که هیچ‌کس را ندارد. پیرمرد در واقع صاحب قدیمی همان محله است.",e:"پیرمرد نانوایی را به نام پسر می‌کند و محله جشن می‌گیرد."},
+ {t:"«بارانِ آخرین دیدار»",b:"دو دوست قدیمی بعد از ده سال قهر، زیر باران در یک ایستگاه اتوبوس به هم می‌رسند. هر کدام رازی را پنهان کرده‌اند که دیگری باید بداند.",e:"با یک چتر مشترک، قهر تمام می‌شود و خاطره‌ها برمی‌گردند."},
+ {t:"«چراغ خانه مادربزرگ»",b:"نوه‌ای که برای کار به شهر رفته، هر شب از دور چراغ خانه مادربزرگ را در عکس‌های گوشی‌اش نگاه می‌کند. یک شب چراغ خاموش است…",e:"نوه نیمه‌شب برمی‌گردد؛ مادربزرگ فقط خوابش برده بود و چای دم می‌کند."},
+ {t:"«کفش‌های کهنه»",b:"دختری کفش‌های کهنه پدر کارگرش را پنهانی تعمیر می‌کند و کنار در می‌گذارد. پدر فکر می‌کند همسایه‌ها لطف کرده‌اند.",e:"پدر حقیقت را می‌فهمد و اولین حقوقش را برای دخترش کتاب می‌خرد."},
+ {t:"«عشق در کوچه بن‌بست»",b:"پسر دست‌فروش و دختر کتاب‌فروش هر روز در یک کوچه همدیگر را می‌بینند، اما هیچ‌کدام جرئت حرف‌زدن ندارند؛ تا روزی که باران همه‌چیز را عوض می‌کند.",e:"یک کتاب خیس، اولین حرف را می‌زند."}
+];
+var CAPTIONS=[
+ "گاهی یک لبخند مادر، از هزار تا حرف قشنگ‌تره ❤️\nقسمت جدید «مادر مهربان» رو دیدی؟ نظرت رو برام بنویس 👇",
+ "فقیر بود، اما دلش از همه ثروتمندتر بود… 🥹\nاین صحنه رو تا آخر ببین، آخرش اشکت درمیاد.",
+ "بعضی دیدارها، دیر می‌رسن اما قشنگ‌ترینن 🌧️❤️\nاگه دلت لرزید، برای کسی که دوستش داری بفرست.",
+ "مادر یعنی خونه، یعنی امنیت، یعنی همه‌چیز 🏠❤️\nقسمت بعدی رو از دست نده!",
+ "یه روزی می‌فهمیم قشنگ‌ترین ثروت، آدم‌های کنارمونن ✨\nتو هم این حس رو داشتی؟"
+];
+var TAGS="#مادر_مهربان #سریال_کوتاه #عشق_فقیر #احساسی #اینستاگرام #ریلز #داستان_کوتاه #ArsinAI";
+function seriesIdea(){
+  if(Math.random()<0.5)return comboIdea();
+  var s=pick(SERIES);
+  return "💡 ایده سریال: "+s.t+"\n\n"+s.b+"\n\n🎬 پایان‌بندی: "+s.e+"\n\nاگه خواستی، بگو «یکی دیگه» تا ایده بعدی رو بدم، یا بگو «کپشنش رو بنویس».";
+}
+function caption(topic){
+  if(Math.random()<0.5)return comboCaption(topic);
+  var c=pick(CAPTIONS);
+  if(topic)c="برای «"+topic+"»:\n\n"+c;
+  return "✍️ کپشن آماده:\n\n"+c+"\n\n"+TAGS;
+}
+function makeVideoText(topic){
+  var t=topic||"مادری مهربان در خانه‌ای قدیمی، زیر نور گرم غروب";
+  return "🎬 پرامپت ویدیو (فارسی):\n«ویدیوی عمودی ۹:۱۶، سینمایی و فوق‌واقعی: "+t+". نورپردازی گرم و احساسی، بازی طبیعی و بدون اغراق، دیالوگ فارسی محاوره‌ای هماهنگ با حرکت لب، صدای محیط واقعی، موسیقی پیانو و ویولن که کم‌کم اوج می‌گیرد، پایان احساسی، بدون زیرنویس و بدون واترمارک، کیفیت بالا.»\n\n🎬 English version:\n\"Vertical 9:16 cinematic hyper-realistic video: "+t+". Warm emotional lighting, natural acting, colloquial Persian speech synced to lip movement, realistic ambient sound, gradually building piano and violin music, emotional ending, no subtitles, no watermark, high quality.\"";
+}
+
+/* ---------------- کوئیز زیست ---------------- */
+var QUIZ=[
+ {q:"کدام اندامک، نیروگاه سلول است و انرژی (ATP) تولید می‌کند؟",o:["هسته","میتوکندری","ریبوزوم","دستگاه گلژی"],a:1,x:"میتوکندری با تنفس سلولی ATP می‌سازد."},
+ {q:"فتوسنتز در کدام اندامک گیاه انجام می‌شود؟",o:["کلروپلاست","واکوئل","میتوکندری","هسته"],a:0,x:"کلروپلاست کلروفیل دارد و نور را به انرژی شیمیایی تبدیل می‌کند."},
+ {q:"DNA بیشتر در کدام بخش سلول جانوری قرار دارد؟",o:["سیتوپلاسم","غشا","هسته","لیزوزوم"],a:2,x:"اطلاعات وراثتی در هسته و روی کروموزوم‌هاست."},
+ {q:"کدام مولکول، دستور ساخت پروتئین را از DNA به ریبوزوم می‌برد؟",o:["tRNA","mRNA","rRNA","ATP"],a:1,x:"mRNA یا RNA پیام‌رسان، پیام DNA را حمل می‌کند."},
+ {q:"واحد سازنده پروتئین‌ها چیست؟",o:["اسید چرب","نوکلئوتید","آمینواسید","گلوکز"],a:2,x:"پروتئین‌ها از زنجیره آمینواسیدها ساخته می‌شوند."},
+ {q:"کدام گاز در فتوسنتز آزاد می‌شود؟",o:["دی‌اکسید کربن","اکسیژن","نیتروژن","هیدروژن"],a:1,x:"گیاه CO₂ می‌گیرد و O₂ آزاد می‌کند."},
+ {q:"تقسیم میتوز چند سلول دختری می‌سازد؟",o:["یک","دو","سه","چهار"],a:1,x:"میتوز دو سلول با همان تعداد کروموزوم می‌سازد؛ میوز چهار سلول می‌سازد."},
+ {q:"هورمون انسولین از کدام غده ترشح می‌شود؟",o:["تیروئید","هیپوفیز","لوزالمعده (پانکراس)","فوق کلیه"],a:2,x:"سلول‌های بتای پانکراس انسولین ترشح می‌کنند و قند خون را پایین می‌آورد."}
+];
+var quizState=null;
+function renderQuiz(){
+  var box=$("quizBox");
+  if(!quizState){box.innerHTML="";return;}
+  if(quizState.i>=QUIZ.length){
+    box.innerHTML='<div class="result">🏁 کوئیز تمام شد!\nنمره تو: '+toFa(quizState.score)+" از "+toFa(QUIZ.length)+
+      (quizState.score===QUIZ.length?"\nآفرین، همه را درست گفتی! 🎉":quizState.score>=QUIZ.length/2?"\nخوب بود! باز هم تمرین کن.":"\nاشکالی ندارد؛ دوباره شروع کن و بهتر شو.")+"</div>";
+    return;
+  }
+  var item=QUIZ[quizState.i];
+  var html='<p class="quiz-meta">سؤال '+toFa(quizState.i+1)+" از "+toFa(QUIZ.length)+" — نمره: "+toFa(quizState.score)+'</p>';
+  html+='<div class="result">'+esc(item.q)+'</div><div class="quiz-opts">';
+  item.o.forEach(function(opt,idx){
+    var cls="";
+    if(quizState.answered){if(idx===item.a)cls="correct";else if(idx===quizState.chosen)cls="wrong";}
+    html+='<button type="button" data-opt="'+idx+'" class="'+cls+'"'+(quizState.answered?" disabled":"")+">"+esc(opt)+"</button>";
+  });
+  html+="</div>";
+  if(quizState.answered){
+    html+='<div class="result">'+(quizState.chosen===item.a?"✅ درست گفتی! ":"❌ پاسخ درست: "+esc(item.o[item.a])+"\n")+esc(item.x)+"</div>";
+    html+='<button class="mini" id="quizNext" type="button" style="margin-top:10px">'+(quizState.i===QUIZ.length-1?"دیدن نتیجه":"سؤال بعدی")+"</button>";
+  }
+  box.innerHTML=html;
+  Array.prototype.forEach.call(box.querySelectorAll("[data-opt]"),function(b){
+    b.addEventListener("click",function(){
+      quizState.chosen=+b.getAttribute("data-opt");
+      quizState.answered=true;
+      if(quizState.chosen===item.a)quizState.score++;
+      renderQuiz();
+    });
+  });
+  var next=$("quizNext");
+  if(next)next.addEventListener("click",function(){
+    quizState.i++;quizState.answered=false;quizState.chosen=-1;renderQuiz();
+  });
+}
+function startQuiz(){
+  quizState={i:0,score:0,answered:false,chosen:-1};
+  renderQuiz();
+  $("quizBox").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+$("quizStart").addEventListener("click",startQuiz);
+
+/* ---------------- لیست کارها ---------------- */
+var todos=[];
+function renderTodos(){
+  var ul=$("todoList");ul.innerHTML="";
+  $("todoEmpty").style.display=todos.length?"none":"block";
+  todos.forEach(function(t,idx){
+    var li=document.createElement("li");
+    if(t.done)li.className="done";
+    var span=document.createElement("span");span.className="txt";span.textContent=t.text;
+    var doneBtn=document.createElement("button");doneBtn.type="button";
+    doneBtn.textContent=t.done?"↩️":"✔️";
+    doneBtn.setAttribute("aria-label",(t.done?"برگرداندن کار: ":"انجام‌شده: ")+t.text);
+    doneBtn.addEventListener("click",function(){t.done=!t.done;renderTodos();});
+    var delBtn=document.createElement("button");delBtn.type="button";delBtn.textContent="🗑️";
+    delBtn.setAttribute("aria-label","حذف کار: "+t.text);
+    delBtn.addEventListener("click",function(){todos.splice(idx,1);renderTodos();});
+    li.appendChild(span);li.appendChild(doneBtn);li.appendChild(delBtn);
+    ul.appendChild(li);
+  });
+}
+function addTodo(text){
+  text=String(text||"").trim();if(!text)return false;
+  todos.push({text:text,done:false});renderTodos();return true;
+}
+$("todoForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  if(addTodo($("todoInput").value))$("todoInput").value="";
+});
+renderTodos();
+
+/* ---------------- ماشین‌حساب و گوگل (ابزار) ---------------- */
+$("calcForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var expr=$("calcInput").value.trim();
+  var v=calc(expr);
+  $("calcResult").textContent=(v===null)
+    ?"این عبارت را نفهمیدم. مثلاً بنویس: ۱۲ × (۳ + ۴)"
+    :toFa(toEn(expr))+" = "+fmtNum(v);
+});
+function googleUrl(q){return "https://www.google.com/search?q="+encodeURIComponent(q);}
+$("googleForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var q=$("googleInput").value.trim();if(!q)return;
+  window.open(googleUrl(q),"_blank","noopener");
+});
+
+/* ---------------- ساخت عکس روی دستگاه (Canvas) ---------------- */
+var imgVariant=0;
+var IMG_STYLES={cinematic:"پوستر سینمایی",neon:"نئون",nature:"طبیعت",space:"فضا",abstract:"انتزاعی",cover:"کاور سریال"};
+var IMG_SIZES={vertical:{w:1080,h:1920,label:"عمودی ۹:۱۶"},square:{w:1080,h:1080,label:"مربع ۱:۱"},landscape:{w:1920,h:1080,label:"افقی ۱۶:۹"}};
+function hashSeed(s){
+  var h=2166136261;
+  for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}
+  return h>>>0;
+}
+function seededRng(seed){
+  var a=seed>>>0;
+  return function(){
+    a|=0;a=(a+0x6D2B79F5)|0;
+    var t=Math.imul(a^(a>>>15),1|a);
+    t=(t+Math.imul(t^(t>>>7),61|t))^t;
+    return ((t^(t>>>14))>>>0)/4294967296;
+  };
+}
+function wrapCanvasText(ctx,text,maxWidth,maxLines){
+  var words=String(text).split(/\s+/).filter(Boolean),lines=[],line="";
+  for(var i=0;i<words.length;i++){
+    var test=line?line+" "+words[i]:words[i];
+    if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=words[i];}
+    else line=test;
+    if(lines.length===maxLines)break;
+  }
+  if(line&&lines.length<maxLines)lines.push(line);
+  return lines;
+}
+function generateImage(newVariant){
+  if(newVariant)imgVariant++;
+  var desc=($("imgDesc").value||"").trim()||"منظره‌ای زیبا";
+  var title=($("imgTitle").value||"").trim()||"Arsin AI";
+  var style=$("imgStyle").value,sizeKey=$("imgSize").value;
+  var size=IMG_SIZES[sizeKey]||IMG_SIZES.vertical;
+  var canvas=$("imgCanvas");
+  canvas.width=size.w;canvas.height=size.h;
+  canvas.className=sizeKey;
+  var ctx=canvas.getContext("2d");
+  var w=size.w,h=size.h,u=Math.min(w,h)/1080;
+  var R=seededRng(hashSeed(desc+"|"+title+"|"+style+"|"+sizeKey+"|"+imgVariant));
+  var d=desc.toLowerCase();
+  var scene={
+    rain:/باران|rain/.test(d), sea:/دریا|ساحل|موج|اقیانوس|sea|ocean/.test(d),
+    forest:/جنگل|درخت|طبیعت|کوه|سبز|forest|mountain/.test(d),
+    city:/شهر|خیابان|ساختمان|نئون|city/.test(d)||style==="neon",
+    space:/فضا|ستاره|سیاره|کهکشان|space|star/.test(d)||style==="space",
+    snow:/برف|زمستان|snow/.test(d), flowers:/گل|بهار|باغ|flower/.test(d),
+    home:/خانه|خونه|مادر|خانواده|روستا|home|house/.test(d)||style==="cover",
+    heart:/عشق|قلب|دوست|love|heart/.test(d),
+    sunset:/غروب|طلوع|خورشید|sunset/.test(d),
+    moon:/ماه|شب|moon|night/.test(d)||style==="space"||style==="neon"
+  };
+  var pal={
+    cinematic:{sky:["#0b3542","#14606e","#e8a33d"],far:"#12414f",near:"#081e28",accent:"#f0b356",accent2:"#7fd6e2"},
+    neon:{sky:["#120826","#2a0a4a","#0b1e4b"],far:"#1d0b38",near:"#0a0518",accent:"#ff4fd8",accent2:"#22d3ee"},
+    nature:{sky:["#5fb4dd","#bfe9f7","#fff3c4"],far:"#5b9279",near:"#2e5d43",accent:"#ffb703",accent2:"#ffffff"},
+    space:{sky:["#020617","#0b1230","#1e1b4b"],far:"#111827",near:"#030712",accent:"#93c5fd",accent2:"#f0abfc"},
+    abstract:{sky:["#0f766e","#155e75","#7c2d12"],far:"#134e4a",near:"#042f2e",accent:"#fbbf24",accent2:"#f472b6"},
+    cover:{sky:["#160b26","#5b2333","#e8a33d"],far:"#2a1530",near:"#12081c",accent:"#f0b356",accent2:"#ff8a7a"}
+  }[style]||{};
+  if(scene.sunset&&style!=="neon"&&style!=="space")
+    pal.sky=["#2b1055","#b83a5e","#f59e0b"];
+  if(scene.rain&&style!=="neon")
+    pal.sky=["#243447","#3d5a73","#8fb4c7"];
+  if(scene.snow)
+    pal.sky=["#7aa7c7","#c9e2f2","#ffffff"];
+
+  /* آسمان */
+  var sky=ctx.createLinearGradient(0,0,0,h);
+  sky.addColorStop(0,pal.sky[0]);sky.addColorStop(.55,pal.sky[1]);sky.addColorStop(1,pal.sky[2]);
+  ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+
+  if(style==="abstract"){
+    var hues=[pal.accent,pal.accent2,"#2bb3c4","#f59e0b","#a78bfa"];
+    for(var ri=0;ri<7;ri++){
+      ctx.beginPath();
+      var y0=h*(0.12+0.13*ri)+R()*60*u;
+      ctx.moveTo(-50*u,y0);
+      ctx.bezierCurveTo(w*0.3,y0-(140+R()*220)*u,w*0.65,y0+(140+R()*220)*u,w+50*u,y0-(60+R()*160)*u);
+      ctx.strokeStyle=hues[ri%hues.length];ctx.globalAlpha=.5+R()*.4;
+      ctx.lineWidth=(26+R()*70)*u;ctx.lineCap="round";ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+    for(var ci=0;ci<26;ci++){
+      ctx.beginPath();
+      ctx.arc(R()*w,R()*h*0.82,(6+R()*46)*u,0,Math.PI*2);
+      ctx.fillStyle=hues[ci%hues.length];ctx.globalAlpha=.25+R()*.55;ctx.fill();
+    }
+    ctx.globalAlpha=1;
+  }else{
+    /* ستاره‌ها */
+    if(scene.space||scene.moon){
+      for(var si=0;si<220;si++){
+        ctx.beginPath();
+        ctx.arc(R()*w,R()*h*0.7,(1+R()*3.2)*u,0,Math.PI*2);
+        ctx.fillStyle="#ffffff";ctx.globalAlpha=.35+R()*.65;ctx.fill();
+      }
+      ctx.globalAlpha=1;
+    }
+    /* خورشید یا ماه */
+    var orbX=w*(0.28+R()*0.44),orbY=h*(scene.sunset?0.52:0.26+R()*0.12),orbR=(scene.moon&&!scene.sunset?70:105)*u;
+    var glow=ctx.createRadialGradient(orbX,orbY,orbR*0.2,orbX,orbY,orbR*4.2);
+    glow.addColorStop(0,scene.moon&&!scene.sunset?"rgba(230,240,255,.85)":"rgba(255,190,90,.9)");
+    glow.addColorStop(1,"rgba(255,190,90,0)");
+    ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+    ctx.beginPath();ctx.arc(orbX,orbY,orbR,0,Math.PI*2);
+    ctx.fillStyle=scene.moon&&!scene.sunset?"#eef4ff":"#ffd98a";ctx.fill();
+    if(scene.moon&&!scene.sunset){
+      ctx.beginPath();ctx.arc(orbX+orbR*0.42,orbY-orbR*0.22,orbR*0.82,0,Math.PI*2);
+      ctx.fillStyle=pal.sky[0];ctx.globalAlpha=.88;ctx.fill();ctx.globalAlpha=1;
+    }
+    /* سیاره */
+    if(scene.space){
+      var px=w*(0.24+R()*0.5),py=h*0.34,pr=150*u;
+      var pg=ctx.createRadialGradient(px-pr*0.4,py-pr*0.4,pr*0.1,px,py,pr);
+      pg.addColorStop(0,"#c4b5fd");pg.addColorStop(.6,"#6366f1");pg.addColorStop(1,"#1e1b4b");
+      ctx.beginPath();ctx.arc(px,py,pr,0,Math.PI*2);ctx.fillStyle=pg;ctx.fill();
+      ctx.save();ctx.translate(px,py);ctx.rotate(-0.32);
+      ctx.beginPath();ctx.ellipse(0,0,pr*1.75,pr*0.42,0,0,Math.PI*2);
+      ctx.strokeStyle=pal.accent;ctx.globalAlpha=.85;ctx.lineWidth=16*u;ctx.stroke();
+      ctx.restore();ctx.globalAlpha=1;
+    }
+    /* کوه‌ها */
+    function mountains(baseY,amp,color){
+      ctx.beginPath();ctx.moveTo(0,h);
+      var steps=7;
+      for(var i=0;i<=steps;i++){
+        var x=(w/steps)*i,y=baseY-(R()*amp+amp*0.35);
+        ctx.lineTo(x,y);
+        if(i<steps)ctx.lineTo(x+w/steps/2,baseY-R()*amp*0.35);
+      }
+      ctx.lineTo(w,h);ctx.closePath();ctx.fillStyle=color;ctx.fill();
+    }
+    if(!scene.city)mountains(h*0.72,190*u,pal.far);
+    /* دریا یا زمین */
+    if(scene.sea){
+      var seaY=h*0.62;
+      var sea=ctx.createLinearGradient(0,seaY,0,h);
+      sea.addColorStop(0,style==="neon"?"#0b1e4b":"#1b7f96");sea.addColorStop(1,"#062a3a");
+      ctx.fillStyle=sea;ctx.fillRect(0,seaY,w,h-seaY);
+      ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineCap="round";
+      for(var wi=0;wi<46;wi++){
+        var wy=seaY+R()*(h-seaY)*0.92,wx=R()*w,wl=(40+R()*150)*u;
+        ctx.beginPath();ctx.moveTo(wx,wy);
+        ctx.quadraticCurveTo(wx+wl/2,wy-12*u,wx+wl,wy);
+        ctx.globalAlpha=.25+R()*.55;ctx.lineWidth=(3+R()*5)*u;ctx.stroke();
+      }
+      ctx.globalAlpha=1;
+      ctx.fillStyle="rgba(255,205,110,.5)";
+      for(var gi=0;gi<34;gi++){
+        var gy=seaY+14*u+gi*((h-seaY)/36);
+        ctx.fillRect(orbX-(30+R()*90)*u,gy,(60+R()*180)*u,5*u);
+      }
+    }else if(!scene.city){
+      mountains(h*0.86,120*u,pal.near);
+    }
+    /* شهر */
+    if(scene.city){
+      var bx=-20*u;
+      while(bx<w){
+        var bw=(90+R()*150)*u,bh=h*(0.24+R()*0.34),by=h-bh;
+        ctx.fillStyle=pal.near;ctx.fillRect(bx,by,bw,bh);
+        if(style==="neon"){
+          ctx.strokeStyle=R()>.5?pal.accent:pal.accent2;ctx.globalAlpha=.8;
+          ctx.lineWidth=4*u;ctx.strokeRect(bx+4*u,by+4*u,bw-8*u,bh-8*u);ctx.globalAlpha=1;
+        }
+        for(var wy2=by+26*u;wy2<h-30*u;wy2+=44*u)
+          for(var wx2=bx+18*u;wx2<bx+bw-24*u;wx2+=38*u)
+            if(R()>.45){
+              ctx.fillStyle=R()>.25?"#ffd98a":pal.accent2;
+              ctx.globalAlpha=.55+R()*.45;ctx.fillRect(wx2,wy2,18*u,24*u);
+            }
+        ctx.globalAlpha=1;
+        bx+=bw+14*u;
+      }
+    }
+    /* درخت‌ها */
+    if(scene.forest||style==="nature"){
+      for(var ti=0;ti<16;ti++){
+        var tx=R()*w,ty=h*(0.8+R()*0.15),ts=(0.7+R()*0.9)*u;
+        ctx.fillStyle="#3b2a1a";ctx.fillRect(tx-7*ts,ty-52*ts,14*ts,56*ts);
+        ctx.fillStyle=pal.near;
+        for(var li=0;li<3;li++){
+          ctx.beginPath();
+          ctx.moveTo(tx-(62-li*15)*ts,ty-(40+li*52)*ts);
+          ctx.lineTo(tx,ty-(150+li*52)*ts);
+          ctx.lineTo(tx+(62-li*15)*ts,ty-(40+li*52)*ts);
+          ctx.closePath();ctx.fill();
+        }
+      }
+    }
+    /* خانه گرم */
+    if(scene.home&&!scene.city){
+      var hx=w*(0.34+R()*0.2),hy=h*0.8,hw=330*u,hh=240*u;
+      ctx.fillStyle="rgba(255,190,90,.28)";
+      ctx.beginPath();ctx.arc(hx+hw/2,hy-hh/2,300*u,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#2b1a12";ctx.fillRect(hx,hy-hh,hw,hh);
+      ctx.beginPath();
+      ctx.moveTo(hx-46*u,hy-hh);ctx.lineTo(hx+hw/2,hy-hh-170*u);ctx.lineTo(hx+hw+46*u,hy-hh);
+      ctx.closePath();ctx.fillStyle="#160d08";ctx.fill();
+      ctx.fillStyle="#ffcf87";
+      ctx.fillRect(hx+44*u,hy-hh+62*u,74*u,86*u);
+      ctx.fillRect(hx+hw-118*u,hy-hh+62*u,74*u,86*u);
+      ctx.fillStyle="#4a2c17";ctx.fillRect(hx+hw/2-38*u,hy-128*u,76*u,128*u);
+      ctx.fillStyle="rgba(255,255,255,.5)";
+      for(var smi=0;smi<5;smi++){
+        ctx.beginPath();
+        ctx.arc(hx+hw-52*u+smi*16*u,hy-hh-196*u-smi*44*u,(20+smi*10)*u,0,Math.PI*2);ctx.fill();
+      }
+    }
+    /* قلب */
+    if(scene.heart){
+      var hcx=w/2,hcy=h*0.4,hs=150*u;
+      ctx.save();
+      ctx.shadowColor=pal.accent2;ctx.shadowBlur=70*u;
+      ctx.beginPath();
+      ctx.moveTo(hcx,hcy+hs*0.95);
+      ctx.bezierCurveTo(hcx-hs*1.5,hcy, hcx-hs*0.72,hcy-hs*1.05, hcx,hcy-hs*0.38);
+      ctx.bezierCurveTo(hcx+hs*0.72,hcy-hs*1.05, hcx+hs*1.5,hcy, hcx,hcy+hs*0.95);
+      ctx.fillStyle="#e5486c";ctx.fill();
+      ctx.restore();
+    }
+    /* گل‌ها */
+    if(scene.flowers){
+      var cols=["#ff8fab","#ffd166","#ffffff","#c084fc","#fb7185"];
+      for(var fi=0;fi<90;fi++){
+        var fx=R()*w,fy=h*(0.82+R()*0.16);
+        ctx.strokeStyle="#2e7d4f";ctx.lineWidth=4*u;
+        ctx.beginPath();ctx.moveTo(fx,fy+26*u);ctx.lineTo(fx,fy);ctx.stroke();
+        ctx.fillStyle=cols[fi%cols.length];
+        for(var pi=0;pi<5;pi++){
+          ctx.beginPath();
+          ctx.arc(fx+Math.cos(pi/5*Math.PI*2)*13*u,fy+Math.sin(pi/5*Math.PI*2)*13*u,11*u,0,Math.PI*2);ctx.fill();
+        }
+        ctx.beginPath();ctx.arc(fx,fy,8*u,0,Math.PI*2);ctx.fillStyle="#ffcf3f";ctx.fill();
+      }
+    }
+    /* باران و برف */
+    if(scene.rain){
+      ctx.strokeStyle="rgba(220,240,255,.75)";ctx.lineCap="round";
+      for(var rdi=0;rdi<240;rdi++){
+        var rx=R()*w,ry=R()*h,rl=(36+R()*70)*u;
+        ctx.beginPath();ctx.moveTo(rx,ry);ctx.lineTo(rx-rl*0.28,ry+rl);
+        ctx.globalAlpha=.25+R()*.6;ctx.lineWidth=(2+R()*3)*u;ctx.stroke();
+      }
+      ctx.globalAlpha=1;
+    }
+    if(scene.snow){
+      for(var sni=0;sni<260;sni++){
+        ctx.beginPath();ctx.arc(R()*w,R()*h,(3+R()*8)*u,0,Math.PI*2);
+        ctx.fillStyle="#ffffff";ctx.globalAlpha=.5+R()*.5;ctx.fill();
+      }
+      ctx.globalAlpha=1;
+    }
+  }
+
+  /* قاب و سایه لبه‌ها */
+  var vig=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*0.42,w/2,h/2,Math.max(w,h)*0.78);
+  vig.addColorStop(0,"rgba(0,0,0,0)");vig.addColorStop(1,"rgba(0,0,0,.42)");
+  ctx.fillStyle=vig;ctx.fillRect(0,0,w,h);
+  if(style==="cinematic"||style==="cover"||style==="neon"){
+    ctx.strokeStyle=pal.accent;ctx.globalAlpha=.85;ctx.lineWidth=6*u;
+    ctx.strokeRect(30*u,30*u,w-60*u,h-60*u);ctx.globalAlpha=1;
+  }
+
+  /* متن روی عکس */
+  var fade=ctx.createLinearGradient(0,h*0.62,0,h);
+  fade.addColorStop(0,"rgba(0,0,0,0)");fade.addColorStop(1,"rgba(0,0,0,.72)");
+  ctx.fillStyle=fade;ctx.fillRect(0,h*0.62,w,h*0.38);
+  ctx.direction="rtl";ctx.textAlign="center";ctx.textBaseline="alphabetic";
+  ctx.shadowColor="rgba(0,0,0,.65)";ctx.shadowBlur=18*u;ctx.shadowOffsetY=4*u;
+  var titleSize=title.length>22?72*u:title.length>14?88*u:108*u;
+  ctx.font="bold "+titleSize+"px Tahoma, 'Segoe UI', sans-serif";
+  if(style==="neon"){ctx.shadowColor=pal.accent;ctx.shadowBlur=42*u;}
+  ctx.fillStyle="#ffffff";
+  var titleLines=wrapCanvasText(ctx,title,w-170*u,2);
+  var creditY=h-64*u,subY=creditY-58*u;
+  var titleBaseY=subY-58*u-(titleLines.length-1)*(titleSize*1.25);
+  titleLines.forEach(function(line,i){
+    ctx.fillText(line,w/2,titleBaseY+i*titleSize*1.25);
+  });
+  ctx.shadowColor="rgba(0,0,0,.65)";ctx.shadowBlur=12*u;
+  ctx.font=(40*u)+"px Tahoma, 'Segoe UI', sans-serif";
+  ctx.fillStyle="rgba(255,255,255,.92)";
+  var sub=desc.length>64?desc.slice(0,64)+"…":desc;
+  ctx.fillText(sub,w/2,subY,w-170*u);
+  ctx.font="bold "+(34*u)+"px Tahoma, 'Segoe UI', sans-serif";
+  ctx.fillStyle=pal.accent;
+  ctx.fillText("Arsin AI • ساخته آرسین اکبری",w/2,creditY);
+  ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+
+  canvas.setAttribute("aria-label","عکس ساخته‌شده: "+title+" — "+desc);
+  $("imgStatus").textContent="✅ عکس آماده است — سبک «"+IMG_STYLES[style]+"»، اندازه "+size.label+
+    "، مدل شماره "+toFa(imgVariant+1)+". برای تنوع «یه مدل دیگه بساز» را بزن یا PNG را دانلود کن.";
+  return canvas;
+}
+function makeImageFromChat(desc){
+  if(desc)$("imgDesc").value=desc;
+  generateImage(true);
+  setTimeout(function(){$("imageMaker").scrollIntoView({behavior:"smooth",block:"start"});},650);
+}
+$("imgMake").addEventListener("click",function(){generateImage(false);});
+$("imgAgain").addEventListener("click",function(){generateImage(true);});
+$("imgStyle").addEventListener("change",function(){generateImage(false);});
+$("imgSize").addEventListener("change",function(){generateImage(false);});
+$("imageForm").addEventListener("submit",function(e){e.preventDefault();generateImage(false);});
+$("imgDownload").addEventListener("click",function(){
+  var canvas=$("imgCanvas");
+  function save(url){
+    var a=document.createElement("a");
+    a.href=url;a.download="arsin-ai-image.png";
+    document.body.appendChild(a);a.click();a.remove();
+    $("imgStatus").textContent="⬇️ دانلود PNG شروع شد. عکس «arsin-ai-image.png» را در گالری یا فایل‌هایت پیدا کن.";
+  }
+  if(canvas.toBlob){
+    canvas.toBlob(function(blob){
+      if(!blob){save(canvas.toDataURL("image/png"));return;}
+      var url=URL.createObjectURL(blob);
+      save(url);
+      setTimeout(function(){URL.revokeObjectURL(url);},4000);
+    },"image/png");
+  }else save(canvas.toDataURL("image/png"));
+});
+generateImage(false);
+
+/* ---------------- مغز چت آفلاین ---------------- */
+
+/* تولید ترکیبی ایده و کپشن + حافظه نشست */
+var memory={name:"",lastKind:"",lastTopic:"",turns:0};
+var IDEA_PARTS={
+ who:["مادری پیر و مهربان","پسر فقیری که دست‌فروشی می‌کند","دختری که در کتاب‌فروشی کار می‌کند","پیرمردی تنها در محله قدیمی","نوجوانی که آرزوی فیلم‌ساز شدن دارد","زنی که نانوایی کوچکی دارد","پسری که از شهر برگشته","مادربزرگی که قصه‌گوی محله است"],
+ where:["در کوچه‌ای قدیمی زیر باران","در خانه‌ای کوچک با حیاطی پر از گل","در ایستگاه اتوبوسِ آخر شب","در بازار شلوغ شهر","کنار رودخانه‌ای آرام","در روستایی دورافتاده","در مغازه‌ای که قرار است بسته شود","در مدرسه‌ای قدیمی"],
+ problem:["نامه‌ای قدیمی پیدا می‌کند که راز خانواده را فاش می‌کند","هر روز برای کسی که نمی‌شناسد غذا می‌برد","منتظر کسی است که سال‌هاست نیامده","باید بین رفتن و ماندن یکی را انتخاب کند","چیزی گران‌بها را گم کرده و همه محله دنبالش می‌گردند","رازی را پنهان کرده تا دل کسی نشکند","در آخرین روز کاری‌اش با یک مشتری عجیب روبه‌رو می‌شود","عکسی قدیمی او را به گذشته برمی‌گرداند"],
+ twist:["در پایان معلوم می‌شود غریبه، همان عزیز گمشده است","یک نامه دیررسیده همه‌چیز را عوض می‌کند","همسایه‌ها دست‌به‌دست هم می‌دهند و مشکل حل می‌شود","اشک و لبخند با هم می‌آیند و خانواده دوباره دور هم جمع می‌شوند","راز فاش می‌شود و قهر چندساله تمام می‌شود","کوچک‌ترین عضو خانواده، بزرگ‌ترین کار را می‌کند"]
+};
+function comboIdea(){
+  var who=pick(IDEA_PARTS.who),where=pick(IDEA_PARTS.where),
+      problem=pick(IDEA_PARTS.problem),twist=pick(IDEA_PARTS.twist);
+  return "💡 ایده سریال تازه:\n\n"+who+" "+where+"، "+problem+".\n\n🎬 پایان‌بندی: "+twist+".\n\nاگر خواستی بگو «یکی دیگه» تا ایده بعدی را بسازم، یا «کپشنش را بنویس».";
+}
+var CAPTION_PARTS={
+ hook:["گاهی یک نگاه، از هزار تا حرف قشنگ‌تره ❤️","این صحنه رو تا آخر ببین، آخرش اشکت درمیاد 🥹","بعضی دیدارها دیر می‌رسن، اما قشنگ‌ترینن 🌧️","فقیر بود، اما دلش از همه ثروتمندتر بود ✨","مادر یعنی خونه، یعنی امنیت، یعنی همه‌چیز 🏠❤️","یه روزی می‌فهمیم قشنگ‌ترین ثروت، آدم‌های کنارمونن 🌿"],
+ cta:["نظرت رو برام بنویس 👇","برای کسی که دوستش داری بفرست ❤️","قسمت بعدی رو از دست نده!","تو هم این حس رو داشتی؟","اگه دلت لرزید، یه ❤️ بذار"]
+};
+function comboCaption(topic){
+  var c=pick(CAPTION_PARTS.hook)+"\n"+pick(CAPTION_PARTS.cta);
+  if(topic)c="برای «"+topic+"»:\n\n"+c;
+  return "✍️ کپشن آماده:\n\n"+c+"\n\n"+TAGS;
+}
+
+var KNOWLEDGE=[
+ [/حالت چطور|چطوری|خوبی/, "من خوبم، ممنون که پرسیدی! 😊 تو چطوری؟ امروز چه کاری داری؛ درس، ایده سریال یا کپشن؟"],
+ [/اسمت چیه|اسم تو|تو کی هستی|خودت رو معرفی|خودتو معرفی/, "من Arsin AI هستم، هوش مصنوعی فارسی آرسین اکبری ✨\nایده سریال، کپشن، پرامپت ویدیو، کوئیز زیست و کمک درسی با من است."],
+ [/چند سالته|سنت چنده/, "من برنامه‌ام و سن ندارم؛ اما تازه ساخته شده‌ام و هر روز با ایده‌های آرسین اکبری بهتر می‌شوم. 😊"],
+ [/کجا زندگی|خونه‌ات کجاست|اهل کجایی/, "من روی همین صفحه زندگی می‌کنم و سازنده‌ام آرسین اکبری از ایران است. 🇮🇷"],
+ [/دوستت دارم|دوستم داری/, "چه مهربان! ❤️ من هم برای کمک به تو اینجام. بگو امروز چه چیزی بسازیم؟"],
+ [/خسته|حوصله‌ام سر|حوصلم سر|بی‌حوصله/, "بیا یک کار باحال کنیم: یک ایده سریال بدهم، یک جوک بگویم یا کوئیز زیست بگیریم؟ فقط بنویس «ایده» یا «جوک» یا «کوئیز»."],
+ [/ناراحت|غمگین|دلم گرفته|گریه/, "متأسفم که ناراحتی 🫂 یک نفس عمیق بکش. اگر خواستی حرف بزن، من گوش می‌دهم؛ یا یک ایده سریال احساسی می‌سازیم تا دلت سبک شود."],
+ [/درس بخونم|درس خواندن|چطور درس|مطالعه|امتحان دارم|برای امتحان/, "📚 روش درس‌خواندن خوب:\n۱. ۲۵ دقیقه درس، ۵ دقیقه استراحت.\n۲. بعد از هر بخش، با صدای بلند برای خودت توضیح بده.\n۳. سؤال‌های مهم را روی کاغذ بنویس و فردا دوباره مرور کن.\n۴. شب امتحان خواب کافی مهم‌تر از بیدار ماندن است.\nکدام درس را داری؟ زیست را با کوئیز تمرین می‌کنیم."],
+ [/مساحت دایره/, "مساحت دایره = π × شعاع × شعاع\nمثلاً شعاع ۵ باشد: ۳٫۱۴ × ۲۵ = ۷۸٫۵"],
+ [/محیط دایره/, "محیط دایره = ۲ × π × شعاع\nمثلاً شعاع ۵ باشد: ۲ × ۳٫۱۴ × ۵ = ۳۱٫۴"],
+ [/فیثاغورس/, "قضیه فیثاغورس در مثلث قائم‌الزاویه: وتر² = ضلع اول² + ضلع دوم²\nمثلاً ۳ و ۴ باشند، وتر می‌شود ۵، چون ۹+۱۶=۲۵."],
+ [/درصد/, "برای درصد: عدد × درصد ÷ ۱۰۰\nمثلاً ۲۰٪ از ۱۵۰ می‌شود: ۱۵۰ × ۲۰ ÷ ۱۰۰ = ۳۰.\nاگر عددت را بنویسی حسابش می‌کنم؛ مثلاً «۱۵۰ × ۲۰ ÷ ۱۰۰»."],
+ [/جذر|ریشه دوم/, "جذر یعنی عددی که در خودش ضرب شود تا عدد اصلی به دست آید؛ جذر ۲۵ می‌شود ۵ و جذر ۱۴۴ می‌شود ۱۲."],
+ [/معادله/, "برای حل معادله، مجهول (x) را یک طرف تنها کن.\nمثلاً x+۵=۱۲ ← x=۱۲−۵=۷\nمعادله‌ات را بنویس تا با هم حلش کنیم."],
+ [/کسر/, "در جمع کسرها اول مخرج مشترک بگیر؛ مثلاً ۱/۲ + ۱/۳ = ۳/۶ + ۲/۶ = ۵/۶.\nکسرت را بنویس تا حساب کنم."],
+ [/سرعت/, "سرعت = مسافت ÷ زمان\nمثلاً ۱۰۰ کیلومتر در ۲ ساعت یعنی سرعت ۵۰ کیلومتر بر ساعت."],
+ [/گرانش|جاذبه/, "گرانش نیرویی است که زمین همه‌چیز را به سمت خودش می‌کشد؛ برای همین وقتی چیزی را رها می‌کنی می‌افتد. شتاب گرانش زمین حدود ۹٫۸ متر بر مجذور ثانیه است."],
+ [/نیرو/, "نیرو یعنی هل‌دادن یا کشیدن. قانون دوم نیوتن: نیرو = جرم × شتاب (F=ma) و واحدش نیوتن است."],
+ [/برق|الکتریسیته|ولتاژ/, "برق یعنی حرکت الکترون‌ها در سیم. ولتاژ فشار برق است، جریان مقدار عبور آن و مقاومت جلوی عبور را می‌گیرد: V = I × R."],
+ [/نور/, "نور با سرعت حدود ۳۰۰ هزار کیلومتر بر ثانیه حرکت می‌کند و از خورشید حدود ۸ دقیقه طول می‌کشد تا به زمین برسد. ☀️"],
+ [/آب از چی|فرمول آب|h2o/i, "فرمول شیمیایی آب H₂O است؛ یعنی هر مولکول آب از ۲ اتم هیدروژن و ۱ اتم اکسیژن ساخته شده. 💧"],
+ [/اسید/, "اسیدها مزه ترش دارند و pH آن‌ها کمتر از ۷ است؛ مثل آب‌لیمو و سرکه. بازها pH بیشتر از ۷ دارند؛ مثل صابون."],
+ [/جدول تناوبی|عنصر/, "جدول تناوبی همه عنصرهای شیمیایی را مرتب کرده؛ اولین عنصر هیدروژن (H) و دومین هلیوم (He) است. اکسیژن O و آهن Fe است."],
+ [/قلب/, "قلب انسان چهار حفره دارد: دو دهلیز و دو بطن. سمت راست خون کم‌اکسیژن را به شش‌ها می‌فرستد و سمت چپ خون پراکسیژن را به بدن پمپ می‌کند. ❤️"],
+ [/مغز/, "مغز مرکز فرمان بدن است؛ فکر، حافظه، احساس و حرکت را کنترل می‌کند و حدود ۸۶ میلیارد سلول عصبی دارد. 🧠"],
+ [/خون/, "خون از پلاسما، گلبول قرمز (حمل اکسیژن)، گلبول سفید (دفاع از بدن) و پلاکت (لخته‌شدن) ساخته شده است."],
+ [/سلول/, "سلول کوچک‌ترین واحد زنده است. بخش‌های مهمش: هسته (مرکز فرمان)، میتوکندری (تولید انرژی)، غشا (مرز سلول) و سیتوپلاسم. برای تمرین بنویس «کوئیز زیست»."],
+ [/گیاه|فتوسنتز/, "گیاهان با فتوسنتز نور خورشید، آب و دی‌اکسید کربن را به غذا (گلوکز) و اکسیژن تبدیل می‌کنند. 🌱"],
+ [/حافظ/, "حافظ شیرازی از بزرگ‌ترین شاعران ایران است و دیوان غزلیاتش معروف است؛ به او «لسان‌الغیب» می‌گویند."],
+ [/سعدی/, "سعدی شیرازی نویسنده «گلستان» و «بوستان» است؛ جمله معروفش: «بنی‌آدم اعضای یکدیگرند»."],
+ [/فردوسی|شاهنامه/, "فردوسی سراینده «شاهنامه» است؛ داستان‌های رستم و سهراب و سیاوش از شاهنامه‌اند و زبان فارسی را زنده نگه داشت."],
+ [/مولوی|مولانا/, "مولانا جلال‌الدین بلخی سراینده «مثنوی معنوی» و دیوان شمس است؛ شعرهایش درباره عشق و معنویت‌اند."],
+ [/پایتخت ایران|تهران/, "پایتخت ایران تهران است و بزرگ‌ترین شهر کشور هم هست. 🇮🇷"],
+ [/بلندترین کوه|دماوند|اورست/, "بلندترین کوه ایران دماوند (۵۶۱۰ متر) و بلندترین کوه جهان اورست (۸۸۴۹ متر) است. 🏔️"],
+ [/بزرگ‌ترین سیاره|مشتری/, "بزرگ‌ترین سیاره منظومه شمسی مشتری (ژوپیتر) است و نزدیک‌ترین سیاره به خورشید عطارد است. 🪐"],
+ [/خورشید|زمین/, "زمین در یک سال دور خورشید می‌چرخد و در ۲۴ ساعت دور خودش؛ همین چرخش، شب و روز را می‌سازد. 🌍"],
+ [/ماه/, "ماه قمر زمین است و در حدود ۲۷ روز دور زمین می‌چرخد؛ جزر و مد دریا بیشتر به‌خاطر گرانش ماه است. 🌙"],
+ [/انگلیسی.*سلام|سلام.*انگلیسی|hello/i, "«سلام» به انگلیسی می‌شود Hello و «خداحافظ» می‌شود Goodbye. «ممنون» هم Thank you است."],
+ [/ترجمه/, "چند کلمه پرکاربرد: کتاب=Book، مدرسه=School، دوست=Friend، مادر=Mother، عشق=Love، آب=Water.\nکلمه‌ای را بنویس تا اگر بلد بودم ترجمه کنم."],
+ [/اینستاگرام|فالوور|بازدید|ویو/, "📱 برای رشد اینستاگرام:\n۱. سه ثانیه اول ویدیو باید قلاب داشته باشد.\n۲. منظم منتشر کن، مثلاً روزی یک ریلز.\n۳. کپشن احساسی و سؤال در آخر کپشن بنویس تا کامنت بگیری.\n۴. به کامنت‌ها سریع جواب بده.\nاگر کپشن خواستی بنویس «کپشن بنویس»."],
+ [/ویدیو بسازم|ساخت ویدیو|فیلم بسازم/, "🎬 برای ویدیوی خوب: ایده احساسی، شروع قوی در ۳ ثانیه اول، دیالوگ فارسی طبیعی، نور گرم و پایان‌بندی احساسی.\nبنویس «ایده سریال بده» و بعد «پرامپت ویدیو بساز» تا هر دو را آماده کنم."],
+ [/برنامه‌نویسی|برنامه نویسی|کد بزنم|کدنویسی/, "برای شروع برنامه‌نویسی، اول منطق و الگوریتم را یاد بگیر، بعد یک زبان مثل پایتون. روزی نیم ساعت تمرین کوچک بهتر از هفته‌ای یک بار تمرین بزرگ است. 💻"],
+ [/ورزش|بدنسازی|فوتبال/, "ورزش روزانه حتی ۲۰ دقیقه پیاده‌روی، هم بدن را قوی می‌کند هم ذهن را. قبل از ورزش گرم کن و آب کافی بخور. ⚽"],
+ [/خوابم نمی|خواب/, "برای خواب بهتر: یک ساعت قبل از خواب گوشی را کنار بگذار، اتاق را تاریک و خنک کن و هر شب سر یک ساعت بخواب. 🌙"],
+ [/غذا|گرسنه|چی بخورم/, "یک غذای ساده و خوشمزه: املت گوجه با نان تازه! 🍳 یا اگر سریال می‌سازی، اول ایده بگیر بعد غذا."],
+ [/آب‌وهوا|اب و هوا|هوا چطور/, "هوای امروز را از اینجا نمی‌بینم، اما می‌توانی در گوگل جست‌وجو کنی؛ بنویس «در گوگل جست‌وجو کن: آب‌وهوای تهران»."],
+ [/چند روز|هفته|ماه چند/, "یک هفته ۷ روز، یک سال ۱۲ ماه و ۳۶۵ روز است؛ سال کبیسه ۳۶۶ روز دارد."],
+ [/رنگ مورد علاقه/, "رنگ مورد علاقه من فیروزه‌ای است؛ همان رنگ آواتارم! 🩵 تو چه رنگی دوست داری؟"],
+ [/غذای مورد علاقه/, "من غذا نمی‌خورم، اما اگر می‌خوردم قرمه‌سبزی مادرپز را انتخاب می‌کردم! 😋"],
+ [/شعر بگو|یه شعر|یک شعر/, "«بنی‌آدم اعضای یکدیگرند / که در آفرینش ز یک گوهرند» — سعدی 🌿\nاگر شعر دیگری خواستی بگو «شعر بگو»."],
+ [/داستان بگو|قصه بگو/, null], /* handled below with series ideas */
+ [/سؤال دارم|سوال دارم|یه سؤال/, "بپرس! 😊 سؤال درسی، ایده، کپشن یا هرچه باشد؛ فارسی بنویس."],
+ [/بازی کنیم|بازی/, "بیا کوئیز زیست بازی کنیم! بنویس «کوئیز زیست شروع کن» و ببین چند تا درست می‌گویی. 🧬"],
+ [/آهنگ|موسیقی/, "برای سریال‌های احساسی، پیانو و ویولن آرام بهترین‌اند و کم‌کم اوج می‌گیرند. 🎹 اگر پرامپت ویدیو با موسیقی خواستی بنویس «پرامپت ویدیو بساز»."],
+ [/کوروش|هخامنشی/, "کوروش بزرگ بنیان‌گذار شاهنشاهی هخامنشی و از نامدارترین پادشاهان ایران باستان است؛ آرامگاهش در پاسارگاد است."],
+ [/داریوش/, "داریوش بزرگ از پادشاهان هخامنشی بود؛ تخت جمشید در زمان او ساخته شد و راه شاهی را گسترش داد."],
+ [/مشروطه/, "نهضت مشروطه در سال ۱۲۸۵ خورشیدی به فرمان مشروطیت مظفرالدین‌شاه انجامید و مجلس شورای ملی تشکیل شد."],
+ [/قاره|اقیانوس/, "زمین ۷ قاره دارد و بزرگ‌ترین اقیانوس آن آرام (پاسیفیک) است؛ بزرگ‌ترین قاره هم آسیاست."],
+ [/پایتخت فرانسه|پاریس/, "پایتخت فرانسه پاریس است و برج ایفل نماد آن شهر است. 🗼"],
+ [/پایتخت ژاپن|توکیو/, "پایتخت ژاپن توکیو است؛ از بزرگ‌ترین شهرهای جهان."],
+ [/نیل|کارون/, "طولانی‌ترین رود جهان نیل در آفریقاست و کارون پرآب‌ترین رود ایران است."],
+ [/حیوان|سگ|گربه/, "سگ‌ها و گربه‌ها از وفادارترین حیوان‌های خانگی‌اند؛ سریع‌ترین حیوان خشکی یوزپلنگ است. 🐆"],
+ [/پرنده|عقاب/, "عقاب از تیزبین‌ترین پرندگان شکاری است و شترمرغ بزرگ‌ترین پرنده جهان است، اما پرواز نمی‌کند."],
+ [/درخت|جنگل/, "درخت‌ها با فتوسنتز اکسیژن تولید می‌کنند و خانه بسیاری از جانوران‌اند؛ جنگل‌های هیرکانی شمال ایران بسیار قدیمی‌اند. 🌲"],
+ [/کامپیوتر|رایانه|لپ‌تاپ|موبایل|گوشی/, "موبایل و کامپیوتر با پردازنده (مغز دستگاه)، حافظه و برنامه‌ها کار می‌کنند. برای سریال‌سازی، نور خوب و صدای واضح از خود دوربین مهم‌ترند. 📱"],
+ [/هوش مصنوعی/, "هوش مصنوعی یعنی برنامه‌ای که از داده و الگو یاد می‌گیرد و کارهایی مثل نوشتن و ساختن تصویر و ویدیو انجام می‌دهد. من نسخه فارسی و روی دستگاهِ آن هستم؛ ساخته آرسین اکبری. ✨"],
+ [/اینترنت/, "اینترنت شبکه‌ای جهانی از کامپیوترهاست که با آن پیام، ویدیو و اطلاعات جابه‌جا می‌شود. 🌐"],
+ [/بدن انسان|استخوان/, "بدن انسان ۲۰۶ استخوان دارد و بیش از نیمی از آن‌ها در دست‌ها و پاها هستند. 🦴"],
+ [/ویتامین|تغذیه سالم/, "برای بدن سالم: میوه و سبزی، آب کافی، خواب منظم و ورزش. ویتامین D از نور خورشید و ویتامین C از مرکبات می‌آید. 🍊"],
+ [/زلزله/, "هنگام زلزله زیر میز محکم یا کنار دیوار داخلی پناه بگیر، از پنجره دور شو و بعد از لرزش از ساختمان بیرون برو."],
+ [/فصل|بهار|تابستان|پاییز|زمستان/, "چهار فصل به‌خاطر کج‌بودن محور زمین و گردش آن دور خورشید پدید می‌آیند؛ در ایران بهار از نوروز شروع می‌شود. 🌸"],
+ [/نوروز/, "نوروز آغاز سال خورشیدی و جشن باستانی ایرانیان است؛ سفره هفت‌سین و دیدوبازدید از رسم‌های آن است. 🌷"],
+ [/یلدا/, "شب یلدا بلندترین شب سال است؛ خانواده‌ها دور هم جمع می‌شوند، انار و هندوانه می‌خورند و حافظ می‌خوانند. 🍉"],
+ [/جام جهانی/, "جام جهانی فوتبال هر چهار سال یک بار برگزار می‌شود و پرطرفدارترین مسابقه ورزشی جهان است. ⚽"],
+ [/سینما|فیلم‌سازی|کارگردان/, "در فیلم‌سازی سه چیز مهم است: داستان خوب، تصویر و نور درست، و صدای واضح. برای سریال کوتاه اینستاگرامی، قلاب سه ثانیه اول از همه مهم‌تر است. 🎬"],
+ [/بازیگری|بازیگر/, "بازی طبیعی یعنی اغراق نکردن؛ با چشم و سکوت هم می‌شود احساس را نشان داد. در ویدیوهای احساسی، مکث کوتاه قبل از جمله مهم، اثرش را بیشتر می‌کند."],
+ [/نویسندگی|داستان‌نویسی|فیلمنامه/, "داستان خوب سه بخش دارد: شروع با یک سؤال یا مشکل، میانه با کشمکش، و پایان با یک غافلگیری یا احساس. اگر ایده خواستی بنویس «ایده سریال بده»."]
+];
+function brain(raw){
+  var text=String(raw||"").trim();
+  var t=text.replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/‌/g," ");
+  var low=t.toLowerCase();
+  t=t.replace(/میخوام/g,"می‌خواهم").replace(/میخوای/g,"می‌خواهی")
+     .replace(/چیه/g,"چیست").replace(/بگو ببینم/g,"بگو");
+  memory.turns++;
+
+  var nameMatch=t.match(/اسمم\s+([\u0600-\u06FF]{2,20})/)||t.match(/من\s+([\u0600-\u06FF]{2,20})\s+هستم/);
+  if(nameMatch&&!/خوب|ناراحت|خسته|اینجا|آماده/.test(nameMatch[1])){
+    memory.name=nameMatch[1];
+    return {text:"خوشحالم "+memory.name+"! 😊 اسمت را در همین نشست به یاد سپردم. حالا بگو چه کاری کنیم؛ ایده، کپشن، درس یا کوئیز؟"};
+  }
+  if(/اسمم چیست|اسم من چیست|یادت هست کی/.test(t)){
+    return {text:memory.name?("معلوم است، تو "+memory.name+" هستی! 😊"):"هنوز اسمت را نگفته‌ای؛ بگو «اسمم … است» تا در همین نشست یادم بماند."};
+  }
+  if(/^(یکی دیگه|یکی دیگر|دوباره|ادامه بده|بازم|باز هم)/.test(t)){
+    if(memory.lastKind==="image"){makeImageFromChat("");return {text:"🎨 یه مدل دیگه ساختم؛ در بخش «ساخت عکس» ببینش و اگر خوشت آمد PNG را دانلود کن."};}
+    if(memory.lastKind==="idea")return {text:seriesIdea()};
+    if(memory.lastKind==="caption")return {text:caption(memory.lastTopic)};
+    if(memory.lastKind==="video")return {text:makeVideoText(memory.lastTopic)};
+    if(memory.lastKind==="joke")return {text:pick(["چرا ماهی‌ها مدرسه نمی‌روند؟ چون زیر آب درس خواندن سخت است! 🐟","به دیوار می‌گن چرا ساکتی؟ می‌گه: چون آجرم! 😄","چرا پرنده‌ها به جنوب می‌روند؟ چون پیاده خیلی طول می‌کشد! 🐦"])};
+    return {text:"یکی دیگر از چه چیزی؟ ایده، کپشن یا جوک؟ فقط اسمش را بنویس. 😊"};
+  }
+
+  if(/^(سلام|درود|هی|hello|hi)\b/.test(low)||low==="سلام")
+    return {text:pick(["سلام","درود","سلام سلام"])+(memory.name?" "+memory.name:"")+"! 👋 من Arsin AI هستم، ساخته آرسین اکبری.\nایده سریال، کپشن، پرامپت ویدیو، کوئیز زیست، حساب و ساعت ایران با من است. چی لازم داری؟"};
+  if(/(سازنده|کی ساخت|ساخته|آرسین اکبری|ارسین اکبری)/.test(t))
+    return {text:"سازنده من آرسین اکبری است ✨\nمن Arsin AI هستم؛ دستیار فارسی او برای سریال‌های کوتاه و کارهای روزانه."};
+  if(/(ساعت|وقت|تاریخ|امروز)/.test(t)){
+    var n=iranNow();
+    return {text:"🕐 ساعت ایران: "+n.time+"\n📅 "+n.date};
+  }
+  if(/(عکس|تصویر|پوستر|کاور)/.test(t)&&/(بساز|درست کن|بکش|می‌خواهم|میخوام|بده)/.test(t)){
+    memory.lastKind="image";
+    var idesc=t.replace(/یه|یک/g," ").replace(/عکس|تصویر|پوستر|کاور/g," ")
+      .replace(/بساز|درست کن|بکش|بده|می‌خواهم/g," ")
+      .replace(/^\s*(از|درباره|برای)\s+/,"").replace(/\s+/g," ").trim();
+    if(/نئون/.test(t))$("imgStyle").value="neon";
+    else if(/انتزاعی/.test(t))$("imgStyle").value="abstract";
+    else if(/کاور/.test(t))$("imgStyle").value="cover";
+    else if(/فضا|سیاره|کهکشان/.test(t))$("imgStyle").value="space";
+    else if(/طبیعت|جنگل/.test(t))$("imgStyle").value="nature";
+    if(/(پوستر|کاور)/.test(t)&&idesc&&idesc.length<=30)$("imgTitle").value=idesc;
+    makeImageFromChat(idesc);
+    return {text:"🎨 عکس را ساختم"+(idesc?" («"+idesc+"»)":"")+"؛ در بخش «ساخت عکس» پایین چت می‌بینی‌اش.\nسبک و اندازه را همان‌جا عوض کن، «یه مدل دیگه بساز» را برای تنوع بزن و با «دانلود PNG» ذخیره‌اش کن.\nاین پوستر هنری روی خود دستگاه ساخته می‌شود، نه عکس واقعی مدل‌های بزرگ آنلاین."};
+  }
+  if(/(ایده|سریال|داستان|سناریو)/.test(t)){memory.lastKind="idea";return {text:seriesIdea()};}
+  if(/(کپشن|هشتگ|متن پست)/.test(t)){memory.lastKind="caption";
+    var topic=t.replace(/.*(کپشن|هشتگ)( برای| درباره)?/,"").trim();
+    if(topic.length>40||/بنویس|بده|بساز/.test(topic))topic="";
+    return {text:caption(topic)};
+  }
+  if(/پرامپت|دستور ساخت ویدیو/.test(t)){memory.lastKind="video";
+    var ptopic=t.replace(/.*پرامپت( برای| درباره)?/i,"").replace(/بساز|بنویس|بده/g,"").trim();
+    return {text:makeVideoText(ptopic.length>3?ptopic:"")};
+  }
+  if(/(کوئیز|کوییز|زیست|امتحان)/.test(t)){
+    setTimeout(startQuiz,50);
+    return {text:"🧬 کوئیز زیست را در بخش «ابزارها» شروع کردم؛ سؤال اول آنجاست. موفق باشی!"};
+  }
+  var todoMatch=t.match(/کار اضافه کن[:：]?\s*(.+)/)||t.match(/به لیست.*اضافه کن[:：]?\s*(.+)/);
+  if(todoMatch){
+    addTodo(todoMatch[1]);
+    return {text:"✅ به لیست کارها اضافه شد: «"+todoMatch[1].trim()+"»"};
+  }
+  if(/(لیست کار|کارها|کارام|کارهای من)/.test(t)){
+    if(!todos.length)return {text:"لیست کارهایت خالی است. بنویس: «کار اضافه کن: تمرین زیست»"};
+    return {text:"✅ کارهای تو:\n"+todos.map(function(x,i){return toFa(i+1)+". "+(x.done?"✔️ ":"")+x.text;}).join("\n")};
+  }
+  var gMatch=t.match(/(?:در گوگل|گوگل)\s*(?:جست‌وجو|جستجو|سرچ)?\s*(?:کن)?[:：]?\s*(.+)/);
+  if(gMatch&&gMatch[1].trim().length>1){
+    var q=gMatch[1].trim();
+    return {text:"🔎 برای جست‌وجوی «"+q+"» در گوگل، روی دکمه زیر بزن:",google:q};
+  }
+  if(/(جوک|بخندون|خنده)/.test(t)){memory.lastKind="joke";
+    return {text:pick([
+      "چرا کتاب ریاضی ناراحت بود؟ چون پر از مسئله بود! 😄",
+      "به ماهی می‌گن چرا حرف نمی‌زنی؟ می‌گه: چون زیر آبم، صدا نمی‌رسه! 🐟",
+      "چرا کامپیوتر سردش شد؟ چون پنجره‌هاش باز بود! 🪟😄"])};}
+  if(/(ممنون|مرسی|تشکر|دمت گرم)/.test(t))
+    return {text:"خواهش می‌کنم! 😊 هر وقت ایده، کپشن یا کوئیز خواستی، من اینجام."};
+  if(/(خداحافظ|بای|فعلا|فعلاً)/.test(t))
+    return {text:"خداحافظ! 👋 باز هم به Arsin AI سر بزن."};
+  if(/(تماس|زنگ)/.test(t))
+    return {text:"📞 برای تماس، دکمه «تماس صوتی» یا «تماس تصویری» بالای صفحه را بزن. داخل تماس هم می‌توانی تایپ کنی."};
+  if(/(تشخیص|وسایل|جلو دوربین)/.test(t))
+    return {text:"در نسخه عمومی تشخیص وسایل جلوی دوربین وجود ندارد؛ این قابلیت در نسخه خصوصی Arsin AI هست. اینجا در تماس تصویری دوربین خودت را می‌بینی و با آواتار حرف می‌زنی."};
+  if(/(چیکار|چه کار|بلدی|قابلیت|کمک)/.test(t))
+    return {text:"من این کارها را بلدم:\n🎨 ساخت عکس و پوستر (بنویس: «یه عکس از غروب دریا بساز»)\n💡 ایده سریال\n✍️ کپشن و هشتگ اینستاگرام\n🎬 پرامپت ویدیو\n🧬 کوئیز زیست\n🧮 ماشین‌حساب\n🕐 ساعت ایران\n✅ لیست کارها\n📞 تماس صوتی و تصویری\n\nیکی را انتخاب کن یا فارسی بنویس."};
+
+  for(var k=0;k<KNOWLEDGE.length;k++){
+    if(KNOWLEDGE[k][0].test(t)){
+      return {text:KNOWLEDGE[k][1]||seriesIdea()};
+    }
+  }
+
+  /* عبارت ریاضی؟ */
+  var mathText=toEn(t).replace(/چنده|چند میشه|چند می‌شود|حساب کن|مساوی|=|\?|؟/g,"").trim();
+  if(/[0-9]/.test(mathText)&&/[+\-*/×÷()]/.test(mathText)){
+    var v=calc(mathText);
+    if(v!==null)return {text:"🧮 "+toFa(mathText)+" = "+fmtNum(v)};
+  }
+  var numOnly=calc(mathText);
+  if(numOnly!==null&&/^[0-9۰-۹٠-٩\s.٫]+$/.test(t))
+    return {text:"🧮 "+toFa(mathText)+" = "+fmtNum(numOnly)};
+
+  return {text:"این را دقیق نفهمیدم 🤔 اما این کارها را بلدم: ایده سریال، کپشن، پرامپت ویدیو، کوئیز زیست، ماشین‌حساب، ساعت ایران و لیست کار.\nبرای پاسخ‌های بیشتر می‌توانی همین را در گوگل جست‌وجو کنی:",google:text};
+}
+
+/* ---------------- چت ---------------- */
+var messages=$("messages");
+function addMsg(who,text,googleQ){
+  var div=document.createElement("div");
+  div.className="msg "+who;
+  var whoSpan=document.createElement("span");whoSpan.className="who";
+  whoSpan.textContent=(who==="user")?"تو":"Arsin AI";
+  div.appendChild(whoSpan);
+  div.appendChild(document.createTextNode(text));
+  if(googleQ){
+    var row=document.createElement("div");row.className="row-actions";
+    var a=document.createElement("a");a.className="mini";
+    a.href=googleUrl(googleQ);a.target="_blank";a.rel="noopener";
+    a.textContent="🔎 جست‌وجو در گوگل";
+    row.appendChild(a);div.appendChild(row);
+  }
+  messages.appendChild(div);
+  messages.scrollTop=messages.scrollHeight;
+  return div;
+}
+function sendChat(text){
+  text=String(text||"").trim();if(!text)return;
+  addMsg("user",text);
+  var typing=document.createElement("div");
+  typing.className="typing";typing.textContent="Arsin AI در حال نوشتن است…";
+  messages.appendChild(typing);messages.scrollTop=messages.scrollHeight;
+  setTimeout(function(){
+    typing.remove();
+    var r=brain(text);
+    addMsg("bot",r.text,r.google);
+  },450);
+}
+$("chatForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var v=$("chatInput").value;$("chatInput").value="";
+  sendChat(v);
+});
+Array.prototype.forEach.call($("chips").querySelectorAll(".chip"),function(chip){
+  chip.addEventListener("click",function(){
+    sendChat(chip.textContent.replace(/^[^\u0600-\u06FFA-Za-z0-9]+/,"").trim());
+  });
+});
+addMsg("bot","سلام! 👋 من Arsin AI هستم، ساخته آرسین اکبری.\nساخت عکس، ایده سریال، کپشن، پرامپت ویدیو، کوئیز زیست، حساب و ساعت ایران با من است. از دکمه‌های بالا شروع کن یا فارسی بنویس؛ مثلاً «یه عکس از غروب دریا بساز».");
+
+/* ---------------- صدا ---------------- */
+var muted=false;
+function speak(text,onDone){
+  var stage=$("callStage");
+  if(muted||!("speechSynthesis" in window)){if(onDone)onDone();return;}
+  try{
+    window.speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(String(text).replace(/[💡✍️🎬🧬🕐🧮📞📹✅🔎👋😊🎉🏁❌✔️↩️🗑️🔇🎙️📴✨🥹🌧️🏠🪟🐟😄🤔📅]/g,""));
+    u.lang="fa-IR";u.rate=0.98;
+    var voices=window.speechSynthesis.getVoices()||[];
+    for(var i=0;i<voices.length;i++){
+      if(voices[i].lang&&voices[i].lang.toLowerCase().indexOf("fa")===0){u.voice=voices[i];break;}
+    }
+    u.onstart=function(){stage.classList.add("speaking");};
+    u.onend=u.onerror=function(){stage.classList.remove("speaking");if(onDone)onDone();};
+    window.speechSynthesis.speak(u);
+  }catch(e){stage.classList.remove("speaking");if(onDone)onDone();}
+}
+if("speechSynthesis" in window){window.speechSynthesis.getVoices();}
+
+/* ---------------- تماس ---------------- */
+var overlay=$("callOverlay"),statusEl=$("callStatus"),errorEl=$("callError"),
+    transcriptEl=$("callTranscript"),videoEl=$("callVideo");
+var stream=null,recognition=null,listening=false,callOpen=false,wantVideo=false;
+
+function setStatus(s){statusEl.textContent=s;}
+function showError(s){errorEl.textContent=s;errorEl.classList.add("show");}
+function clearError(){errorEl.textContent="";errorEl.classList.remove("show");}
+function addLine(who,text){
+  var div=document.createElement("div");div.className="line";
+  var b=document.createElement("b");b.textContent=who+": ";
+  div.appendChild(b);div.appendChild(document.createTextNode(text));
+  transcriptEl.appendChild(div);
+  transcriptEl.scrollTop=transcriptEl.scrollHeight;
+}
+function micErrorFa(err){
+  var name=err&&err.name?err.name:"";
+  if(name==="NotAllowedError"||name==="PermissionDeniedError")
+    return "اجازه میکروفون داده نشد. در مرورگر روی Allow بزن؛ یا همین‌جا پایین تماس تایپ کن، جواب را با صدا می‌شنوی.";
+  if(name==="NotFoundError"||name==="DevicesNotFoundError")
+    return "میکروفونی روی این دستگاه پیدا نشد. اشکالی ندارد؛ پایین تماس تایپ کن.";
+  if(name==="NotReadableError")
+    return "میکروفون در برنامه دیگری در حال استفاده است. آن را ببند یا اینجا تایپ کن.";
+  return "میکروفون شروع نشد. پایین تماس تایپ کن تا گفت‌وگو ادامه پیدا کند.";
+}
+function camErrorFa(err){
+  var name=err&&err.name?err.name:"";
+  if(name==="NotAllowedError"||name==="PermissionDeniedError")
+    return "اجازه دوربین داده نشد. در مرورگر روی Allow بزن؛ تماس صوتی و تایپ‌کردن همچنان کار می‌کند.";
+  if(name==="NotFoundError"||name==="DevicesNotFoundError")
+    return "دوربینی روی این دستگاه پیدا نشد. تماس صوتی و تایپ‌کردن همچنان کار می‌کند.";
+  if(name==="NotReadableError")
+    return "دوربین در برنامه دیگری در حال استفاده است. آن را ببند و دوباره دکمه دوربین را بزن.";
+  return "دوربین شروع نشد. تماس صوتی و تایپ‌کردن همچنان کار می‌کند.";
+}
+function stopStream(){
+  if(stream){stream.getTracks().forEach(function(tr){tr.stop();});stream=null;}
+  videoEl.srcObject=null;
+  overlay.classList.remove("video-on");
+  $("camBtn").setAttribute("aria-pressed","false");
+}
+function startCamera(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    showError("این مرورگر دوربین را پشتیبانی نمی‌کند. تماس صوتی و تایپ‌کردن همچنان کار می‌کند.");
+    return Promise.resolve(false);
+  }
+  return navigator.mediaDevices.getUserMedia({video:true,audio:false}).then(function(s){
+    stream=s;videoEl.srcObject=s;
+    overlay.classList.add("video-on");
+    $("camBtn").setAttribute("aria-pressed","true");
+    clearError();
+    return true;
+  }).catch(function(err){
+    showError(camErrorFa(err));
+    return false;
+  });
+}
+function stopListening(){
+  listening=false;
+  $("callStage").classList.remove("listening");
+  $("micBtn").setAttribute("aria-pressed","false");
+  $("micBtn").textContent="🎙️ حرف بزن";
+  if(recognition){try{recognition.stop();}catch(e){} recognition=null;}
+}
+function answerInCall(text){
+  addLine("تو",text);
+  var r=brain(text);
+  setStatus("Arsin AI در حال پاسخ است…");
+  setTimeout(function(){
+    addLine("Arsin AI",r.text);
+    if(r.google)addLine("Arsin AI","برای جست‌وجو در گوگل، بعد از تماس در چت بنویس: «در گوگل جست‌وجو کن: "+r.google+"»");
+    speak(r.text,function(){if(callOpen)setStatus("گوش می‌دهم؛ حرف بزن یا تایپ کن.");});
+  },350);
+}
+function startListening(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){
+    showError("تشخیص گفتار در این مرورگر نیست. پایین تماس تایپ کن؛ جواب را با صدا می‌شنوی.");
+    $("callInput").focus();
+    return;
+  }
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    showError("این مرورگر میکروفون را پشتیبانی نمی‌کند. پایین تماس تایپ کن.");
+    $("callInput").focus();
+    return;
+  }
+  setStatus("در حال گرفتن اجازه میکروفون…");
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
+    s.getTracks().forEach(function(tr){tr.stop();});
+    clearError();
+    recognition=new SR();
+    recognition.lang="fa-IR";
+    recognition.interimResults=false;
+    recognition.maxAlternatives=1;
+    recognition.onstart=function(){
+      listening=true;
+      $("callStage").classList.add("listening");
+      $("micBtn").setAttribute("aria-pressed","true");
+      $("micBtn").textContent="⏹️ توقف";
+      setStatus("🎙️ گوش می‌دهم… فارسی حرف بزن.");
+    };
+    recognition.onresult=function(ev){
+      var said=ev.results[0][0].transcript;
+      stopListening();
+      answerInCall(said);
+    };
+    recognition.onerror=function(ev){
+      stopListening();
+      var code=ev&&ev.error?ev.error:"";
+      if(code==="not-allowed"||code==="service-not-allowed")
+        showError("اجازه میکروفون داده نشد. در مرورگر روی Allow بزن؛ یا پایین تماس تایپ کن.");
+      else if(code==="no-speech")
+        showError("صدایی نشنیدم. دوباره دکمه «حرف بزن» را بزن و نزدیک میکروفون حرف بزن، یا تایپ کن.");
+      else if(code==="audio-capture")
+        showError("میکروفونی پیدا نشد. پایین تماس تایپ کن تا گفت‌وگو ادامه پیدا کند.");
+      else if(code==="network")
+        showError("تشخیص گفتار به اینترنت نیاز دارد و الان در دسترس نیست. پایین تماس تایپ کن.");
+      else if(code!=="aborted")
+        showError("تشخیص گفتار متوقف شد. دوباره تلاش کن یا پایین تماس تایپ کن.");
+      setStatus("حرف بزن یا تایپ کن.");
+    };
+    recognition.onend=function(){
+      if(listening)stopListening();
+    };
+    try{recognition.start();}
+    catch(e){stopListening();showError("میکروفون شروع نشد. پایین تماس تایپ کن.");}
+  }).catch(function(err){
+    showError(micErrorFa(err));
+    setStatus("میکروفون در دسترس نیست؛ تایپ کن.");
+    $("callInput").focus();
+  });
+}
+function openCall(video){
+  callOpen=true;wantVideo=video;
+  overlay.classList.add("open");
+  document.body.style.overflow="hidden";
+  clearError();
+  transcriptEl.innerHTML="";
+  $("callTitle").textContent=video?"تماس تصویری با Arsin AI":"تماس صوتی با Arsin AI";
+  setStatus(video?"در حال روشن‌کردن دوربین…":"تماس وصل شد.");
+  var greet="سلام! من Arsin AI هستم، ساخته آرسین اکبری. حرف بزن یا تایپ کن.";
+  addLine("Arsin AI",greet);
+  if(video){
+    startCamera().then(function(ok){
+      if(!callOpen)return;
+      setStatus(ok?"دوربین روشن است؛ حرف بزن یا تایپ کن.":"بدون دوربین ادامه می‌دهیم؛ حرف بزن یا تایپ کن.");
+      speak(greet);
+    });
+  }else{
+    speak(greet,function(){if(callOpen)setStatus("گوش می‌دهم؛ حرف بزن یا تایپ کن.");});
+  }
+}
+function closeCall(){
+  callOpen=false;
+  stopListening();
+  stopStream();
+  if("speechSynthesis" in window)window.speechSynthesis.cancel();
+  $("callStage").classList.remove("speaking");
+  overlay.classList.remove("open");
+  document.body.style.overflow="";
+}
+$("startVoice").addEventListener("click",function(){openCall(false);});
+$("startVideo").addEventListener("click",function(){openCall(true);});
+$("endCallBtn").addEventListener("click",closeCall);
+$("micBtn").addEventListener("click",function(){
+  if(listening)stopListening();else startListening();
+});
+$("camBtn").addEventListener("click",function(){
+  if(stream){stopStream();setStatus("دوربین خاموش شد؛ حرف بزن یا تایپ کن.");}
+  else startCamera().then(function(ok){if(ok)setStatus("دوربین روشن است؛ حرف بزن یا تایپ کن.");});
+});
+$("muteBtn").addEventListener("click",function(){
+  muted=!muted;
+  $("muteBtn").setAttribute("aria-pressed",muted?"true":"false");
+  $("muteBtn").textContent=muted?"🔊 صدا روشن":"🔇 بی‌صدا";
+  if(muted&&"speechSynthesis" in window)window.speechSynthesis.cancel();
+});
+$("callForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var v=$("callInput").value.trim();if(!v)return;
+  $("callInput").value="";
+  clearError();
+  answerInCall(v);
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&callOpen)closeCall();
+});
+})();
+</script>
+</body>
+</html>
