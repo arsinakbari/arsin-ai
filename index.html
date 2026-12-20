@@ -601,7 +601,7 @@ footer a:hover{text-decoration:underline}
       <div class="feature"><h3>💡 ایده سریال</h3><p>ایده‌های احساسی و خانوادگی برای سریال‌های کوتاه اینستاگرامی، با شروع و پایان‌بندی.</p></div>
       <div class="feature"><h3>✍️ کپشن و هشتگ</h3><p>کپشن فارسی آماده انتشار، همراه هشتگ‌های مرتبط با موضوع ویدیو.</p></div>
       <div class="feature"><h3>🎬 پرامپت ویدیو</h3><p>پرامپت آماده برای ساخت ویدیوی سینمایی عمودی، فارسی و انگلیسی.</p></div>
-      <div class="feature"><h3>📞 تماس صوتی و تصویری</h3><p>با آواتار حرف بزن؛ اگر میکروفون کار نکرد، داخل تماس تایپ کن و جواب را با صدا بشنو.</p></div>
+      <div class="feature"><h3>📞 تماس صوتی و تصویری</h3><p>با آواتار حرف بزن؛ جواب را فقط با صدا می‌شنوی، تایپ نمی‌کند.</p></div>
       <div class="feature"><h3>🧬 کوئیز زیست</h3><p>سؤال‌های چهارگزینه‌ای زیست با پاسخ و توضیح، برای تمرین قبل از کلاس.</p></div>
       <div class="feature"><h3>🧮 ساعت، حساب و کارها</h3><p>ساعت ایران، ماشین‌حساب و لیست کارهای روزانه، همه در یک صفحه.</p></div>
     </div>
@@ -640,18 +640,18 @@ footer a:hover{text-decoration:underline}
     <video id="callVideo" autoplay playsinline muted aria-label="تصویر دوربین شما"></video>
   </div>
   <div class="error" id="callError" aria-live="polite"></div>
-  <div class="transcript" id="callTranscript" aria-live="polite"></div>
+  <div class="transcript" id="callTranscript" style="display:none"></div>
   <div class="controls">
     <button id="micBtn" type="button" aria-pressed="false">🎙️ حرف بزن</button>
     <button id="camBtn" type="button" aria-pressed="false">📹 دوربین</button>
     <button id="muteBtn" type="button" aria-pressed="false">🔇 بی‌صدا</button>
     <button class="end" id="endCallBtn" type="button">📴 پایان تماس</button>
   </div>
-  <form class="composer" id="callForm">
+  <form class="composer" id="callForm" style="display:none">
     <input id="callInput" type="text" placeholder="اینجا تایپ کن و جواب را با صدا بشنو…" autocomplete="off" aria-label="پیام داخل تماس">
     <button class="send" type="submit">ارسال</button>
   </form>
-  <p class="hint">اگر میکروفون یا دوربین کار نکرد، همین کادر تایپ همیشه کار می‌کند.</p>
+  <p class="hint">فقط حرف بزن؛ Arsin AI جواب را با صدا می‌گوید، تایپ نمی‌کند.</p>
 </div>
 <script>
 (function(){
@@ -1690,16 +1690,31 @@ addMsg("bot","سلام! 👋 من Arsin AI هستم، ساخته آرسین اک
 /* ---------------- صدا ---------------- */
 var muted=false;
 var ttsAudio=null;
+function speechChunks(clean){
+  var parts=clean.split(/(?<=[.!؟?؛\n])\s+/),chunks=[],cur="";
+  parts.forEach(function(s){
+    while(s.length>180){chunks.push(s.slice(0,180));s=s.slice(180);}
+    if((cur+" "+s).trim().length>180){if(cur)chunks.push(cur);cur=s;}
+    else cur=(cur+" "+s).trim();
+  });
+  if(cur)chunks.push(cur);
+  return chunks.length?chunks:[clean];
+}
 function speakOnline(clean,stage,onDone){
-  try{
-    if(ttsAudio){ttsAudio.pause();ttsAudio=null;}
-    var short=clean.length>220?clean.slice(0,220):clean;
-    ttsAudio=new Audio("https://text.pollinations.ai/"+encodeURIComponent("به فارسی بخوان: "+short)+"?model=openai-audio&voice=nova");
-    stage.classList.add("speaking");
-    ttsAudio.onended=ttsAudio.onerror=function(){stage.classList.remove("speaking");if(onDone)onDone();};
-    var pr=ttsAudio.play();
-    if(pr&&pr.catch)pr.catch(function(){stage.classList.remove("speaking");if(onDone)onDone();});
-  }catch(e){stage.classList.remove("speaking");if(onDone)onDone();}
+  var chunks=speechChunks(clean),i=0;
+  stage.classList.add("speaking");
+  function next(){
+    if(muted||i>=chunks.length){stage.classList.remove("speaking");if(onDone)onDone();return;}
+    try{
+      if(ttsAudio){ttsAudio.pause();ttsAudio=null;}
+      ttsAudio=new Audio("https://text.pollinations.ai/"+encodeURIComponent("به فارسی بخوان: "+chunks[i++])+"?model=openai-audio&voice=nova");
+      ttsAudio.onended=next;
+      ttsAudio.onerror=function(){setTimeout(next,600);};
+      var pr=ttsAudio.play();
+      if(pr&&pr.catch)pr.catch(function(){setTimeout(next,600);});
+    }catch(e){setTimeout(next,600);}
+  }
+  next();
 }
 function speak(text,onDone){
   var stage=$("callStage");
@@ -1716,11 +1731,14 @@ function speak(text,onDone){
   if(!faVoice){speakOnline(clean,stage,onDone);return;}
   try{
     window.speechSynthesis.cancel();
-    var u=new SpeechSynthesisUtterance(clean);
-    u.lang="fa-IR";u.rate=0.98;u.voice=faVoice;
-    u.onstart=function(){stage.classList.add("speaking");};
-    u.onend=u.onerror=function(){stage.classList.remove("speaking");if(onDone)onDone();};
-    window.speechSynthesis.speak(u);
+    var chunks=speechChunks(clean);
+    chunks.forEach(function(c,idx){
+      var u=new SpeechSynthesisUtterance(c);
+      u.lang="fa-IR";u.rate=0.98;u.voice=faVoice;
+      u.onstart=function(){stage.classList.add("speaking");};
+      if(idx===chunks.length-1)u.onend=u.onerror=function(){stage.classList.remove("speaking");if(onDone)onDone();};
+      window.speechSynthesis.speak(u);
+    });
   }catch(e){speakOnline(clean,stage,onDone);}
 }
 if("speechSynthesis" in window){window.speechSynthesis.getVoices();}
@@ -1733,13 +1751,7 @@ var stream=null,recognition=null,listening=false,callOpen=false,wantVideo=false;
 function setStatus(s){statusEl.textContent=s;}
 function showError(s){errorEl.textContent=s;errorEl.classList.add("show");}
 function clearError(){errorEl.textContent="";errorEl.classList.remove("show");}
-function addLine(who,text){
-  var div=document.createElement("div");div.className="line";
-  var b=document.createElement("b");b.textContent=who+": ";
-  div.appendChild(b);div.appendChild(document.createTextNode(text));
-  transcriptEl.appendChild(div);
-  transcriptEl.scrollTop=transcriptEl.scrollHeight;
-}
+function addLine(who,text){/* در تماس فقط صدا؛ هیچ متنی تایپ نمی‌شود */}
 function micErrorFa(err){
   var name=err&&err.name?err.name:"";
   if(name==="NotAllowedError"||name==="PermissionDeniedError")
@@ -1790,11 +1802,15 @@ function stopListening(){
   if(recognition){try{recognition.stop();}catch(e){} recognition=null;}
 }
 function answerInCall(text){
-  addLine("تو",text);
   setStatus("Arsin AI در حال فکر کردن است…");
   smartBrain(text,function(r){
-    addLine("Arsin AI",r.text);
-    speak(r.text,function(){if(callOpen)setStatus("گوش می‌دهم؛ حرف بزن یا تایپ کن.");});
+    if(!callOpen)return;
+    setStatus("🔊 Arsin AI در حال حرف زدن است…");
+    speak(r.text,function(){
+      if(!callOpen)return;
+      setStatus("🎙️ گوش می‌دهم؛ حرف بزن.");
+      startListening();
+    });
   });
 }
 function startListening(){
@@ -1863,16 +1879,17 @@ function openCall(video){
   transcriptEl.innerHTML="";
   $("callTitle").textContent=video?"تماس تصویری با Arsin AI":"تماس صوتی با Arsin AI";
   setStatus(video?"در حال روشن‌کردن دوربین…":"تماس وصل شد.");
-  var greet="سلام! من Arsin AI هستم، ساخته آرسین اکبری. حرف بزن یا تایپ کن.";
+  var greet="سلام! من Arsin AI هستم، ساخته آرسین اکبری. حرف بزن، گوش می‌دهم.";
   addLine("Arsin AI",greet);
   if(video){
     startCamera().then(function(ok){
       if(!callOpen)return;
-      setStatus(ok?"دوربین روشن است؛ حرف بزن یا تایپ کن.":"بدون دوربین ادامه می‌دهیم؛ حرف بزن یا تایپ کن.");
-      speak(greet);
+      setStatus("🔊 Arsin AI در حال حرف زدن است…");
+      speak(greet,function(){if(callOpen){setStatus("🎙️ گوش می‌دهم؛ حرف بزن.");startListening();}});
     });
   }else{
-    speak(greet,function(){if(callOpen)setStatus("گوش می‌دهم؛ حرف بزن یا تایپ کن.");});
+    setStatus("🔊 Arsin AI در حال حرف زدن است…");
+    speak(greet,function(){if(callOpen){setStatus("🎙️ گوش می‌دهم؛ حرف بزن.");startListening();}});
   }
 }
 function closeCall(){
@@ -1880,6 +1897,7 @@ function closeCall(){
   stopListening();
   stopStream();
   if("speechSynthesis" in window)window.speechSynthesis.cancel();
+  if(ttsAudio){ttsAudio.pause();ttsAudio=null;}
   $("callStage").classList.remove("speaking");
   overlay.classList.remove("open");
   document.body.style.overflow="";
@@ -1898,7 +1916,7 @@ $("muteBtn").addEventListener("click",function(){
   muted=!muted;
   $("muteBtn").setAttribute("aria-pressed",muted?"true":"false");
   $("muteBtn").textContent=muted?"🔊 صدا روشن":"🔇 بی‌صدا";
-  if(muted&&"speechSynthesis" in window)window.speechSynthesis.cancel();
+  if(muted){if("speechSynthesis" in window)window.speechSynthesis.cancel();if(ttsAudio){ttsAudio.pause();ttsAudio=null;}$("callStage").classList.remove("speaking");}
 });
 $("callForm").addEventListener("submit",function(e){
   e.preventDefault();
@@ -1925,7 +1943,7 @@ document.addEventListener("keydown",function(e){
 })();
 </script>
 <script>
-var APP_VERSION_CODE=12;
+var APP_VERSION_CODE=13;
 fetch("version.json?t="+Date.now()).then(function(r){return r.json();}).then(function(v){
   if(v.versionCode>APP_VERSION_CODE)document.getElementById("updateBanner").style.display="";
 }).catch(function(){});
