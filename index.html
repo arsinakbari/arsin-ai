@@ -356,7 +356,9 @@ input,select,textarea{border-radius:12px}
         </div>
         <div class="messages" id="messages" aria-live="polite"></div>
         <form class="composer" id="chatForm">
-          <input id="chatInput" type="text" placeholder="پیامت را فارسی بنویس…" autocomplete="off" aria-label="پیام چت">
+          <button class="send" id="voiceToggle" type="button" aria-pressed="true" title="صدای Arsin AI">🔊</button>
+          <input id="chatInput" type="text" placeholder="پیامت را بنویس یا با میکروفون حرف بزن…" autocomplete="off" aria-label="پیام چت">
+          <button class="send" id="micChat" type="button" title="حرف بزن">🎙️</button>
           <button class="send" type="submit">ارسال</button>
         </form>
         <p class="hint">برای کارها بنویس: «کار اضافه کن: تمرین زیست» — برای جست‌وجو در گوگل بنویس: «در گوگل جست‌وجو کن: …» — برای عکس بنویس: «یه عکس از … بساز»</p>
@@ -1310,6 +1312,7 @@ function addMsg(who,text,googleQ){
   messages.scrollTop=messages.scrollHeight;
   return div;
 }
+var voiceOn=true;
 function sendChat(text){
   text=String(text||"").trim();if(!text)return;
   addMsg("user",text);
@@ -1320,6 +1323,7 @@ function sendChat(text){
     typing.remove();
     var r=brain(text);
     addMsg("bot",r.text,r.google);
+    if(voiceOn)speak(r.text);
   },450);
 }
 $("chatForm").addEventListener("submit",function(e){
@@ -1331,6 +1335,23 @@ Array.prototype.forEach.call($("chips").querySelectorAll(".chip"),function(chip)
   chip.addEventListener("click",function(){
     sendChat(chip.textContent.replace(/^[^\u0600-\u06FFA-Za-z0-9]+/,"").trim());
   });
+});
+
+$("voiceToggle").addEventListener("click",function(){
+  voiceOn=!voiceOn;
+  this.textContent=voiceOn?"🔊":"🔇";this.setAttribute("aria-pressed",voiceOn?"true":"false");
+  if(!voiceOn&&"speechSynthesis" in window)window.speechSynthesis.cancel();
+  if(voiceOn)speak("سلام! صدای من روشن شد.");
+});
+$("micChat").addEventListener("click",function(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){addMsg("bot","🎙️ این مرورگر تشخیص صدا ندارد؛ با Chrome بازم کن یا تایپ کن.");return;}
+  var rec=new SR();rec.lang="fa-IR";rec.interimResults=false;
+  var btn=this;btn.textContent="🔴";
+  rec.onresult=function(e){btn.textContent="🎙️";sendChat(e.results[0][0].transcript);};
+  rec.onerror=function(){btn.textContent="🎙️";addMsg("bot","🎙️ صدایت را نشنیدم؛ اجازه میکروفون را بده و دوباره امتحان کن.");};
+  rec.onend=function(){btn.textContent="🎙️";};
+  try{rec.start();}catch(e){btn.textContent="🎙️";}
 });
 addMsg("bot","سلام! 👋 من Arsin AI هستم، ساخته آرسین اکبری.\nساخت عکس، ایده سریال، کپشن، پرامپت ویدیو، کوئیز زیست، حساب و ساعت ایران با من است. از دکمه‌های بالا شروع کن یا فارسی بنویس؛ مثلاً «یه عکس از غروب دریا بساز».");
 
