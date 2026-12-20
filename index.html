@@ -1038,18 +1038,31 @@ function generateImage(newVariant){
   canvas.style.display="none";img.style.display="none";
   $("imgStatus").textContent="🤖 دارم با هوش مصنوعی عکس واقعی می‌سازم… چند ثانیه صبر کن.";
   $("imgMake").disabled=true;$("imgAgain").disabled=true;
-  var probe=new Image();
-  probe.onload=function(){
-    img.src=url;img.style.display="";canvas.style.display="none";
-    $("imgMake").disabled=false;$("imgAgain").disabled=false;
-    $("imgStatus").textContent="✅ عکس واقعی آماده است — سبک «"+IMG_STYLES[style]+"»، مدل شماره "+toFa(imgVariant+1)+". برای یه مدل دیگه دکمه «یه مدل دیگه بساز» را بزن.";
-  };
-  probe.onerror=function(){
-    $("imgMake").disabled=false;$("imgAgain").disabled=false;
-    $("imgStatus").textContent="⚠️ سرویس عکس آنلاین جواب نداد؛ پوستر روی دستگاه را ساختم. اینترنت را چک کن و دوباره امتحان کن.";
-    img.style.display="none";canvas.style.display="";generatePoster(false);
-  };
-  probe.src=url;
+  var attempt=0;
+  function tryLoad(u){
+    attempt++;
+    var probe=new Image();
+    var timer=setTimeout(function(){
+      if(attempt<2){$("imgStatus").textContent="⏳ کمی طول کشید؛ دارم با مدل سریع‌تر دوباره می‌سازم…";
+        tryLoad(u.replace("model=flux","model=turbo").replace(/seed=\d+/,"seed="+(seed+attempt*131)));}
+    },30000);
+    probe.onload=function(){
+      clearTimeout(timer);
+      img.src=u;img.style.display="";canvas.style.display="none";
+      $("imgMake").disabled=false;$("imgAgain").disabled=false;
+      $("imgStatus").textContent="✅ عکس واقعی آماده است — سبک «"+IMG_STYLES[style]+"»، مدل شماره "+toFa(imgVariant+1)+". برای یه مدل دیگه دکمه «یه مدل دیگه بساز» را بزن.";
+    };
+    probe.onerror=function(){
+      clearTimeout(timer);
+      if(attempt<2){$("imgStatus").textContent="⏳ نشد؛ دارم دوباره امتحان می‌کنم…";
+        setTimeout(function(){tryLoad(u.replace("model=flux","model=turbo").replace(/seed=\d+/,"seed="+(seed+attempt*131)));},3000);return;}
+      $("imgMake").disabled=false;$("imgAgain").disabled=false;
+      $("imgStatus").textContent="⚠️ سرویس عکس آنلاین جواب نداد؛ پوستر روی دستگاه را ساختم. اینترنت را چک کن و دوباره امتحان کن.";
+      img.style.display="none";canvas.style.display="";generatePoster(false);
+    };
+    probe.src=u;
+  }
+  tryLoad(url);
 }
 function makeImageFromChat(desc){
   if(desc)$("imgDesc").value=desc;
@@ -1589,7 +1602,7 @@ document.addEventListener("keydown",function(e){
 })();
 </script>
 <script>
-var APP_VERSION_CODE=6;
+var APP_VERSION_CODE=7;
 fetch("version.json?t="+Date.now()).then(function(r){return r.json();}).then(function(v){
   if(v.versionCode>APP_VERSION_CODE)document.getElementById("updateBanner").style.display="";
 }).catch(function(){});
