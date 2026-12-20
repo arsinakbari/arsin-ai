@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>پنل مدیریت Arsin AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#07131c;color:#eaf6f8;padding:18px}
+.card{max-width:900px;margin:0 auto;background:#0d2231;border:1px solid #1d4356;border-radius:18px;padding:20px}
+h1{font-size:22px;margin:0 0 6px}.sub{color:#9fc3cf;font-size:13px;margin-bottom:16px}
+input,select,button{font:inherit;border-radius:12px;border:1px solid #2a5a70;background:#081a26;color:#eaf6f8;padding:11px 13px}
+button{background:linear-gradient(135deg,#0e9db5,#f2a93b);color:#07131c;font-weight:700;border:0;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.stat{background:#081a26;border-radius:14px;padding:14px;text-align:center}.stat b{font-size:24px;display:block}
+.log{background:#081a26;border:1px solid #1d4356;border-radius:14px;padding:12px;margin:10px 0}
+.meta{color:#9fc3cf;font-size:12px;margin-bottom:6px}.msg{white-space:pre-wrap;word-break:break-word}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;background:#12394c;font-size:12px}
+#err{color:#ff9c9c;min-height:20px}.hidden{display:none}
+</style></head><body><div class="card">
+<h1>🔐 پنل مدیریت Arsin AI</h1><div class="sub">فقط آرسین اکبری — بازدیدها، گوشی‌ها و پیام‌های کاربران</div>
+<div id="loginBox">
+ <div class="row"><input id="email" type="email" dir="ltr" placeholder="ایمیل" value="a65407118@gmail.com">
+ <input id="pass" type="password" dir="ltr" placeholder="رمز عبور"></div>
+ <p id="err"></p><button id="loginBtn" style="width:100%">ورود</button>
+</div>
+<div id="panel" class="hidden">
+ <div class="stats"><div class="stat"><b id="stVisit">۰</b>بازدید</div>
+ <div class="stat"><b id="stMsg">۰</b>پیام</div><div class="stat"><b id="stUser">۰</b>کاربر (نشست)</div></div>
+ <div class="row"><select id="filter"><option value="">همه</option><option value="visit">فقط بازدید</option><option value="message">فقط پیام</option></select>
+ <input id="q" placeholder="جستجو در پیام یا گوشی…"><button id="refresh">🔄 تازه‌سازی</button><button id="logout">خروج</button></div>
+ <div id="list"></div>
+</div></div>
+<script>
+var SB_URL="https://utsvimdvoubtaomocoex.supabase.co";
+var SB_KEY="sb_publishable_W2WlOhqkcY63ZmLnbB6AEw_5q3_-Tpb";
+var ADMIN_EMAIL="a65407118@gmail.com";
+var token=sessionStorage.getItem("arsinAdminToken")||"";
+var logs=[];
+function $(id){return document.getElementById(id)}
+function fa(n){return Number(n).toLocaleString("fa-IR")}
+function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+$("loginBtn").onclick=function(){
+  var email=$("email").value.trim().toLowerCase(),pass=$("pass").value;
+  if(email!==ADMIN_EMAIL){$("err").textContent="این پنل فقط برای آرسین است.";return;}
+  if(SB_KEY.indexOf("__SB_")===0){$("err").textContent="کلید Supabase هنوز وصل نشده است.";return;}
+  $("err").textContent="در حال ورود…";
+  fetch(SB_URL+"/auth/v1/token?grant_type=password",{method:"POST",
+    headers:{"Content-Type":"application/json","apikey":SB_KEY},
+    body:JSON.stringify({email:email,password:pass})})
+  .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error_description||j.msg||"رمز اشتباه است");return j;});})
+  .then(function(j){token=j.access_token;sessionStorage.setItem("arsinAdminToken",token);show();})
+  .catch(function(e){$("err").textContent="❌ "+e.message;});
+};
+function show(){$("loginBox").classList.add("hidden");$("panel").classList.remove("hidden");load();}
+function load(){
+  fetch(SB_URL+"/rest/v1/logs?select=*&order=created_at.desc&limit=500",
+    {headers:{"apikey":SB_KEY,"Authorization":"Bearer "+token}})
+  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+  .then(function(rows){logs=rows;render();})
+  .catch(function(){$("list").innerHTML="<p>❌ خواندن لاگ‌ها نشد؛ دوباره وارد شو.</p>";});
+}
+function render(){
+  var f=$("filter").value,q=$("q").value.trim();
+  $("stVisit").textContent=fa(logs.filter(function(l){return l.kind==="visit"}).length);
+  $("stMsg").textContent=fa(logs.filter(function(l){return l.kind==="message"}).length);
+  $("stUser").textContent=fa(new Set(logs.map(function(l){return l.session_id})).size);
+  var rows=logs.filter(function(l){return(!f||l.kind===f)&&(!q||(l.message+" "+l.device+" "+l.user_agent).indexOf(q)>-1);});
+  $("list").innerHTML=rows.length?rows.map(function(l){
+    var d=new Date(l.created_at).toLocaleString("fa-IR");
+    return '<div class="log"><div class="meta"><span class="badge">'+(l.kind==="visit"?"👀 بازدید":"💬 پیام")+'</span> '+
+      esc(d)+' • 📱 '+esc(l.device||"نامشخص")+' • '+esc(l.lang||"")+' • '+esc(l.screen||"")+
+      '<br><span dir="ltr">'+esc(l.user_agent||"")+'</span></div>'+
+      (l.message?'<div class="msg">'+esc(l.message)+'</div>':"")+'</div>';
+  }).join(""):"<p>هنوز چیزی ثبت نشده است.</p>";
+}
+$("filter").onchange=render;$("q").oninput=render;$("refresh").onclick=load;
+$("logout").onclick=function(){token="";sessionStorage.removeItem("arsinAdminToken");location.reload();};
+if(token)show();
+</script></body></html>

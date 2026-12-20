@@ -2096,5 +2096,39 @@ document.getElementById("vidMake").addEventListener("click",async function(){
  }catch(e){st.textContent="⚠️ "+(e&&e.message?e.message:"نشد");}
 });
 </script>
+
+<script>
+/* Arsin AI admin logging: visit + chat messages -> Supabase logs (insert-only for anon) */
+(function(){
+  var SB_URL="https://utsvimdvoubtaomocoex.supabase.co";
+  var SB_KEY="sb_publishable_W2WlOhqkcY63ZmLnbB6AEw_5q3_-Tpb";
+  if(SB_KEY.indexOf("__SB_")===0)return;
+  var sid=localStorage.getItem("arsinSessionId");
+  if(!sid){sid="s"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);try{localStorage.setItem("arsinSessionId",sid);}catch(e){}}
+  function device(ua){
+    ua=ua||navigator.userAgent;
+    if(/iPhone/i.test(ua))return "iPhone";
+    if(/iPad/i.test(ua))return "iPad";
+    if(/Android/i.test(ua)){var m=ua.match(/Android[^;]*;\s*([^;)]+)/);return "Android"+(m?" - "+m[1].trim():"");}
+    if(/Windows/i.test(ua))return "Windows";
+    if(/Macintosh|Mac OS/i.test(ua))return "Mac";
+    if(/Linux/i.test(ua))return "Linux";
+    return "نامشخص";
+  }
+  window.__arsinLog=function(kind,message){
+    try{
+      fetch(SB_URL+"/rest/v1/logs",{method:"POST",keepalive:true,
+        headers:{"Content-Type":"application/json","apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Prefer":"return=minimal"},
+        body:JSON.stringify({kind:kind,message:String(message||"").slice(0,2000),user_agent:navigator.userAgent.slice(0,500),
+          device:device(),session_id:sid,page:location.pathname,lang:navigator.language||"",
+          screen:(screen.width+"x"+screen.height)})}).catch(function(){});
+    }catch(e){}
+  };
+  __arsinLog("visit","");
+  if(typeof sendChat==="function"){var _sc=sendChat;sendChat=function(t){__arsinLog("message",t);return _sc(t);};}
+  if(typeof sendPhotosChat==="function"){var _sp=sendPhotosChat;sendPhotosChat=function(t,p){__arsinLog("message",(t||"")+" [📷 "+((p&&p.length)||0)+" عکس]");return _sp(t,p);};}
+  if(typeof answerInCall==="function"){var _ac=answerInCall;answerInCall=function(t){__arsinLog("message","🎙️ تماس: "+t);return _ac(t);};}
+})();
+</script>
 </body>
 </html>
