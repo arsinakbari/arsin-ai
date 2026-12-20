@@ -2069,5 +2069,6 @@ fetch("version.json?t="+Date.now()).then(function(r){return r.json();}).then(fun
   if(v.versionCode>APP_VERSION_CODE)document.getElementById("updateBanner").style.display="";
 }).catch(function(){});
 </script>
+<div style="text-align:center;padding:14px;color:#8aa">👀 بازدید سایت: <span id="visitCount">…</span></div><script>fetch("https://api.counterapi.dev/v2/arsin-ai/visits/up").then(r=>r.json()).then(d=>{document.getElementById("visitCount").textContent=(d.count||d.data?.count||d.value||"").toLocaleString("fa-IR")}).catch(()=>{})</script>
 </body>
 </html>
