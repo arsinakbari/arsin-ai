@@ -1172,7 +1172,7 @@ function enrichPrompt(desc,style,cb){
     if(done)return;done=true;clearTimeout(timer);
     var t=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
     t=t?String(t).trim():"";
-    if(t.length>20&&t.length<1200)cb(t+", "+(STYLE_EN[style]||STYLE_EN.cinematic)+", masterpiece, ultra detailed, sharp focus, no text, no watermark");
+    if(t.length>20&&t.length<1200)cb(t+", "+(STYLE_EN[style]||STYLE_EN.cinematic)+", masterpiece, ultra detailed, sharp focus, professional photography, cinematic lighting, rich colors, high resolution, no text, no watermark, no blur");
     else cb(fallback);
   })
   .catch(function(){if(!done){done=true;clearTimeout(timer);cb(fallback);}});
@@ -1201,8 +1201,8 @@ function generateImage(newVariant){
   $("imgStatus").textContent="✍️ دارم توضیحت را به پرامپت حرفه‌ای تبدیل می‌کنم…";
   enrichPrompt(desc,style,function(prompt){
   var urls=[
-    "https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+"?width="+dims[0]+"&height="+dims[1]+"&model=flux&seed="+seed+"&nologo=true&referrer=arsinakbari.github.io",
-    "https://gen.pollinations.ai/image/"+encodeURIComponent(prompt)+"?width="+dims[0]+"&height="+dims[1]+"&model=flux&seed="+(seed+7)+"&nologo=true",
+    "https://gen.pollinations.ai/image/"+encodeURIComponent(prompt)+"?width="+dims[0]+"&height="+dims[1]+"&model=flux&seed="+seed+"&nologo=true&enhance=true",
+    "https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+"?width="+dims[0]+"&height="+dims[1]+"&model=flux&seed="+(seed+7)+"&nologo=true&enhance=true&referrer=arsinakbari.github.io",
     "https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+"?width="+dims[0]+"&height="+dims[1]+"&model=sana&seed="+(seed+13)+"&nologo=true&referrer=arsinakbari.github.io",
     "https://gen.pollinations.ai/image/"+encodeURIComponent(prompt)+"?width="+dims[0]+"&height="+dims[1]+"&model=zimage&seed="+(seed+21)+"&nologo=true"
   ];
