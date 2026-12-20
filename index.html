@@ -1200,35 +1200,52 @@ function generateImage(newVariant){
   startProg();
   $("imgStatus").textContent="✍️ دارم توضیحت را به پرامپت حرفه‌ای تبدیل می‌کنم…";
   enrichPrompt(desc,style,function(prompt){
-  var url="https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+
-    "?width="+dims[0]+"&height="+dims[1]+"&model=flux&seed="+seed+"&nologo=true&referrer=arsinakbari.github.io";
+  var urls=[
+    "https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+"?width="+dims[0]+"&height="+dims[1]+"&model=flux&seed="+seed+"&nologo=true&referrer=arsinakbari.github.io",
+    "https://gen.pollinations.ai/image/"+encodeURIComponent(prompt)+"?width="+dims[0]+"&height="+dims[1]+"&model=flux&seed="+(seed+7)+"&nologo=true",
+    "https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+"?width="+dims[0]+"&height="+dims[1]+"&model=sana&seed="+(seed+13)+"&nologo=true&referrer=arsinakbari.github.io",
+    "https://gen.pollinations.ai/image/"+encodeURIComponent(prompt)+"?width="+dims[0]+"&height="+dims[1]+"&model=zimage&seed="+(seed+21)+"&nologo=true"
+  ];
   $("imgStatus").textContent="🤖 دارم با هوش مصنوعی عکس واقعی می‌سازم… چند ثانیه صبر کن.";
   var attempt=0;
-  function tryLoad(u){
-    attempt++;
-    var probe=new Image();
-    var timer=setTimeout(function(){
-      if(attempt<3){$("imgStatus").textContent="⏳ کمی طول کشید؛ دارم با مدل سریع‌تر دوباره می‌سازم…";
-        tryLoad(u.replace("model=flux","model=turbo").replace(/seed=\d+/,"seed="+(seed+attempt*131)));}
-    },30000);
-    probe.onload=function(){
-      clearTimeout(timer);
-      img.src=u;img.style.display="";canvas.style.display="none";stopProg(true);
-      $("imgMake").disabled=false;$("imgAgain").disabled=false;if($("imgEnhance"))$("imgEnhance").disabled=false;
-      $("imgStatus").textContent="✅ عکس واقعی آماده است — سبک «"+IMG_STYLES[style]+"»، مدل شماره "+toFa(imgVariant+1)+". برای یه مدل دیگه دکمه «یه مدل دیگه بساز» را بزن.";
-    };
-    probe.onerror=function(){
-      clearTimeout(timer);
-      if(attempt<3){$("imgStatus").textContent="⏳ سرویس عکس شلوغ است؛ چند ثانیه دیگر خودش دوباره امتحان می‌کند…";
-        setTimeout(function(){tryLoad(u.replace("model=flux","model=turbo").replace(/seed=\d+/,"seed="+(seed+attempt*131+Math.floor(Math.random()*9999))));},16000);return;}
-      stopProg(false);
-      $("imgMake").disabled=false;$("imgAgain").disabled=false;if($("imgEnhance"))$("imgEnhance").disabled=false;
-      $("imgStatus").textContent="⚠️ سرویس عکس آنلاین جواب نداد؛ پوستر روی دستگاه را ساختم. اینترنت را چک کن و دوباره امتحان کن.";
-      img.style.display="none";canvas.style.display="";generatePoster(false);
-    };
-    probe.src=u;
+  function finishOk(src){
+    img.src=src;img.style.display="";canvas.style.display="none";stopProg(true);
+    $("imgMake").disabled=false;$("imgAgain").disabled=false;if($("imgEnhance"))$("imgEnhance").disabled=false;
+    $("imgStatus").textContent="✅ عکس واقعی آماده است — سبک «"+IMG_STYLES[style]+"»، مدل شماره "+toFa(imgVariant+1)+".";
   }
-  tryLoad(url);
+  function finishFail(){
+    stopProg(false);
+    $("imgMake").disabled=false;$("imgAgain").disabled=false;if($("imgEnhance"))$("imgEnhance").disabled=false;
+    $("imgStatus").textContent="⚠️ سرویس عکس آنلاین جواب نداد؛ پوستر روی دستگاه را ساختم. دوباره امتحان کن.";
+    img.style.display="none";canvas.style.display="";generatePoster(false);
+  }
+  function waitRetry(sec){
+    var left=sec;
+    var iv=setInterval(function(){
+      $("imgStatus").textContent="⏳ سرویس عکس رایگان هر ۴۵ ثانیه یک عکس می‌دهد؛ "+toFa(left)+" ثانیه دیگر خودش دوباره می‌سازد…";
+      left--;
+      if(left<0){clearInterval(iv);tryLoad();}
+    },1000);
+  }
+  function tryLoad(){
+    if(attempt>=urls.length){waitRetry(46);attempt=0;return;}
+    var u=urls[attempt++];
+    fetch(u).then(function(r){
+      if(r.status===402||r.status===429)throw new Error("rate");
+      if(!r.ok)throw new Error(r.status);
+      return r.blob();
+    }).then(function(blob){
+      if(blob.size<60000)throw new Error("rate");
+      finishOk(URL.createObjectURL(blob));
+    }).catch(function(e){
+      if(e&&e.message==="rate"){
+        if(attempt<urls.length){$("imgStatus").textContent="⏳ یک سرور شلوغ است؛ دارم سرور بعدی را امتحان می‌کنم…";setTimeout(tryLoad,1500);}
+        else{attempt=0;waitRetry(46);}
+      }else if(attempt<urls.length)setTimeout(tryLoad,1500);
+      else finishFail();
+    });
+  }
+  tryLoad();
   });
 }
 function makeImageFromChat(desc){
