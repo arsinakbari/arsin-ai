@@ -2088,12 +2088,12 @@ document.getElementById("vidMake").addEventListener("click",async function(){
   var r=await fetch("https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+"?width=720&height=1280&model=flux&seed="+Math.floor(Math.random()*99999)+"&nologo=true");
   var blob=await r.blob();var img=new Image();img.src=URL.createObjectURL(blob);await img.decode();
   var c=document.createElement("canvas");c.width=720;c.height=1280;var x=c.getContext("2d");
-  var stream=c.captureStream(30),rec=new MediaRecorder(stream,{mimeType:MediaRecorder.isTypeSupported("video/mp4")?"video/mp4":"video/webm"}),chunks=[];
+  if(!c.captureStream||typeof MediaRecorder==="undefined"){v.poster=img.src;v.style.display="block";st.textContent="⚠️ گوشی‌ات ضبط ویدیو رو پشتیبانی نمی‌کنه؛ عکسش رو ساختم";return;}var stream=c.captureStream(30),rec=new MediaRecorder(stream,{mimeType:MediaRecorder.isTypeSupported("video/mp4")?"video/mp4":"video/webm"}),chunks=[];
   rec.ondataavailable=function(e){chunks.push(e.data)};
   rec.onstop=function(){var b=new Blob(chunks,{type:rec.mimeType});var u=URL.createObjectURL(b);v.src=u;v.style.display="block";dl.href=u;dl.download="arsin-ai-video."+(rec.mimeType.includes("mp4")?"mp4":"webm");dl.style.display="inline-block";st.textContent="✅ ویدیو آماده شد"};
   rec.start();var t0=performance.now();
   (function frame(t){var k=Math.min(1,(t-t0)/5000),s=1+0.18*k,w=720*s,h2=1280*s;x.drawImage(img,(720-w)/2,(1280-h2)/2,w,h2);if(k<1)requestAnimationFrame(frame);else rec.stop();})(t0);
- }catch(e){st.textContent="⚠️ نشد؛ دوباره بزن";}
+ }catch(e){st.textContent="⚠️ "+(e&&e.message?e.message:"نشد");}
 });
 </script>
 </body>
