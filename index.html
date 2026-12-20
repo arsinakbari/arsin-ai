@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark">
 <meta name="description" content="Arsin AI، هوش مصنوعی فارسی آرسین اکبری؛ چت فارسی، ساخت عکس و پوستر، ایده سریال، کپشن اینستاگرام، پرامپت ویدیو، کوئیز زیست، ماشین‌حساب، ساعت ایران، لیست کار و تماس صوتی و تصویری با آواتار.">
 <meta name="keywords" content="Arsin AI, آرسین اکبری, هوش مصنوعی فارسی, ایده سریال, کپشن اینستاگرام, پرامپت ویدیو, کوئیز زیست">
 <meta name="author" content="آرسین اکبری">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Arsin AI | هوش مصنوعی آرسین اکبری">
 <meta name="twitter:description" content="هوش مصنوعی فارسی آرسین اکبری؛ چت، ایده سریال، کپشن، پرامپت ویدیو و تماس صوتی و تصویری.">
-<meta name="theme-color" content="#0b6e7d">
+<meta name="theme-color" content="#081521">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Arsin AI">
@@ -26,78 +26,84 @@
 <title>Arsin AI | هوش مصنوعی آرسین اکبری</title>
 <style>
 :root{
-  color-scheme:light dark;
-  --bg:#eef3f7; --panel:#ffffff; --panel2:#f4f8fb; --ink:#12222e; --muted:#5a7182;
-  --line:#d7e3ec; --brand:#0b6e7d; --brand2:#0a4f63; --accent:#e8a33d; --accent-ink:#5c3a05;
-  --user:#0b6e7d; --user-ink:#ffffff; --bot:#eef6f8; --danger:#c0392b; --ok:#177245;
-  --shadow:0 10px 30px rgba(10,60,80,.10); --radius:18px;
-}
-@media (prefers-color-scheme:dark){
-  :root{
-    --bg:#0a141b; --panel:#12222e; --panel2:#0e1c27; --ink:#eaf3f8; --muted:#9db4c4;
-    --line:#24404f; --brand:#2bb3c4; --brand2:#7fd6e2; --accent:#f0b356; --accent-ink:#3d2703;
-    --user:#0e7c8c; --bot:#16303f; --danger:#ff8a7a; --ok:#6fd598;
-    --shadow:0 10px 30px rgba(0,0,0,.35);
-  }
+  color-scheme:dark;
+  --bg:#050c13; --bg2:#081521;
+  --panel:rgba(16,34,48,.72); --panel-solid:#0d1f2e; --panel2:rgba(255,255,255,.045);
+  --ink:#f2f8fb; --muted:#a7bfcc; --faint:#7e99a9;
+  --line:rgba(255,255,255,.09); --line-strong:rgba(255,255,255,.16);
+  --brand:#19b8c9; --brand2:#0b7f96; --brand-deep:#075a73;
+  --accent:#f2b04e; --accent-ink:#3a2402;
+  --user-ink:#ffffff; --danger:#ff8a7a; --ok:#5fd69a;
+  --shadow:0 24px 60px rgba(0,0,0,.45);
+  --shadow-soft:0 12px 34px rgba(0,0,0,.32);
+  --radius:26px;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
-  margin:0;background:var(--bg);color:var(--ink);
+  margin:0;color:var(--ink);
   font-family:Tahoma,"Segoe UI",system-ui,-apple-system,"Noto Sans Arabic",Arial,sans-serif;
   line-height:1.9;font-size:16px;
+  background:
+    radial-gradient(900px 520px at 85% -10%,rgba(25,184,201,.20),transparent 60%),
+    radial-gradient(760px 480px at 8% 4%,rgba(242,176,78,.12),transparent 58%),
+    radial-gradient(1000px 700px at 50% 115%,rgba(11,127,150,.16),transparent 62%),
+    linear-gradient(180deg,var(--bg2),var(--bg) 340px);
+  background-attachment:fixed;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(rgba(255,255,255,.055) 1px,transparent 1px);
+  background-size:26px 26px;
+  mask-image:linear-gradient(180deg,rgba(0,0,0,.55),transparent 420px);
+  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.55),transparent 420px);
 }
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
-button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.wrap{max-width:1120px;margin:0 auto;padding:0 16px 40px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+::selection{background:rgba(25,184,201,.4)}
+.wrap{position:relative;z-index:1;max-width:1140px;margin:0 auto;padding:18px 18px 48px}
 
-/* ---------- header ---------- */
+/* ---------- top bar ---------- */
 .creator{
+  position:sticky;top:12px;z-index:40;
   display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-  padding:14px 2px 10px;font-size:.95rem;color:var(--muted);
+  padding:10px 18px;font-size:.95rem;color:var(--muted);
+  background:rgba(8,21,33,.72);border:1px solid var(--line);border-radius:999px;
+  backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);
+  box-shadow:var(--shadow-soft);
 }
-.creator strong{color:var(--ink);font-size:1.05rem}
+.creator strong{color:var(--ink);font-size:1.02rem}
 .creator .badge{
-  background:var(--accent);color:var(--accent-ink);font-weight:bold;
-  padding:2px 14px;border-radius:999px;font-size:.9rem;
+  background:linear-gradient(135deg,var(--accent),#e08f2e);color:var(--accent-ink);font-weight:bold;
+  padding:2px 16px;border-radius:999px;font-size:.88rem;
 }
-.hero{
-  background:var(--panel);border:1px solid var(--line);border-radius:24px;
-  box-shadow:var(--shadow);padding:26px 24px 22px;margin-bottom:18px;
-  display:flex;gap:22px;align-items:center;flex-wrap:wrap;
-}
-.hero-text{flex:1 1 320px;min-width:260px}
-.hero h1{margin:0 0 4px;font-size:clamp(1.9rem,5vw,2.9rem);line-height:1.35}
-.hero h1 .latin{color:var(--brand);letter-spacing:.5px}
-.hero p{margin:6px 0 0;color:var(--muted);max-width:56ch}
-.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.btn{
-  min-height:48px;padding:10px 20px;border-radius:14px;border:1px solid var(--line);
-  background:var(--panel2);font-weight:bold;display:inline-flex;align-items:center;gap:8px;
-  text-decoration:none;color:var(--ink);font-size:1rem;
-}
-.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
-@media (prefers-color-scheme:dark){.btn.primary{color:#06222a}}
-.btn.video{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.btn:active{transform:translateY(1px)}
-.clock-box{
-  background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);
-  padding:14px 18px;text-align:center;min-width:190px;
-}
-.clock-box .t{font-size:1.9rem;font-weight:bold;line-height:1.4;font-variant-numeric:tabular-nums}
-.clock-box .d{color:var(--muted);font-size:.92rem}
 
-/* ---------- avatar ---------- */
-.avatar-wrap{display:flex;flex-direction:column;align-items:center;gap:6px}
-.avatar{width:132px;height:132px;flex:none}
-.avatar .ring{fill:none;stroke:var(--line);stroke-width:3}
-.avatar .face{fill:var(--brand)}
+/* ---------- hero ---------- */
+.hero{
+  margin-top:22px;padding:44px 40px 36px;text-align:center;
+  background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015) 55%),var(--panel);
+  border:1px solid var(--line);border-radius:34px;box-shadow:var(--shadow);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  animation:rise .7s cubic-bezier(.2,.8,.25,1) both;
+}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.avatar-wrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px}
+.avatar-wrap::before{
+  content:"";position:absolute;inset:-22px;border-radius:50%;
+  background:radial-gradient(circle,rgba(25,184,201,.32),transparent 68%);
+  filter:blur(6px);animation:glow 4.5s ease-in-out infinite;
+}
+@keyframes glow{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.07)}}
+.avatar{position:relative;width:118px;height:118px;flex:none;filter:drop-shadow(0 14px 28px rgba(0,0,0,.45))}
+.avatar .ring{fill:rgba(255,255,255,.05);stroke:rgba(255,255,255,.22);stroke-width:2.5}
+.avatar .face{fill:#0e8ba0}
 .avatar .eye{fill:#fff;transform-origin:center;animation:blink 4.6s infinite}
-.avatar .pupil{fill:#0a2e3a}
+.avatar .pupil{fill:#06222c}
 .avatar .mouth{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round}
-.avatar .cheek{fill:var(--accent);opacity:.85}
+.avatar .cheek{fill:var(--accent);opacity:.9}
 .avatar .antenna{stroke:var(--brand);stroke-width:5;stroke-linecap:round}
 .avatar .antenna-dot{fill:var(--accent)}
 .speaking .avatar .mouth{animation:talk .28s infinite alternate}
@@ -105,206 +111,297 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
 @keyframes talk{from{transform:scaleY(.55)}to{transform:scaleY(1.25)}}
 @keyframes pulse{0%{opacity:1}50%{opacity:.35}100%{opacity:1}}
-@media (prefers-reduced-motion:reduce){
-  .avatar .eye,.speaking .avatar .mouth,.listening .avatar .ring{animation:none}
-  html{scroll-behavior:auto}
+.avatar-name{font-weight:bold;color:var(--faint);font-size:.85rem;letter-spacing:2.5px;text-transform:uppercase}
+.hero-text{max-width:720px}
+.hero h1{margin:10px 0 6px;font-size:clamp(2rem,5.6vw,3.4rem);line-height:1.4;font-weight:800;letter-spacing:-.5px}
+.hero h1 .latin{
+  background:linear-gradient(92deg,#5fe3f2,var(--brand) 55%,var(--accent));
+  -webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.5px;
 }
-.avatar-name{font-weight:bold;color:var(--muted);font-size:.92rem}
+.hero p{margin:4px auto 0;color:var(--muted);font-size:1.06rem;max-width:52ch}
+.hero-actions{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
+  width:100%;max-width:760px;margin-top:28px;
+}
+.btn{
+  min-height:58px;padding:12px 18px;border-radius:18px;border:1px solid var(--line);
+  background:rgba(255,255,255,.05);font-weight:bold;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  text-decoration:none;color:var(--ink);font-size:1rem;text-align:center;
+  transition:transform .22s ease,border-color .22s ease,background .22s ease,box-shadow .22s ease;
+}
+.btn:hover{transform:translateY(-3px);border-color:rgba(95,227,242,.45);background:rgba(255,255,255,.085);box-shadow:0 16px 34px rgba(0,0,0,.35)}
+.btn:active{transform:translateY(-1px) scale(.99)}
+.btn.primary{background:linear-gradient(135deg,#22c6d8,var(--brand2));border-color:transparent;color:#fff;box-shadow:0 14px 32px rgba(11,127,150,.4)}
+.btn.primary:hover{background:linear-gradient(135deg,#2fd3e6,#0d8fab)}
+.btn.video{background:linear-gradient(135deg,#ffc46b,#e89a35);border-color:transparent;color:var(--accent-ink);box-shadow:0 14px 32px rgba(232,154,53,.28)}
+.clock-box{
+  margin-top:26px;display:inline-flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;
+  background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:6px 22px;
+  color:var(--muted);font-size:.94rem;
+}
+.clock-box .t{font-size:1.25rem;font-weight:800;color:var(--ink);line-height:1.5;font-variant-numeric:tabular-nums}
+.clock-box .d{color:var(--faint)}
 
-/* ---------- layout ---------- */
-.grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:18px;align-items:start}
-@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+/* update banner */
+#updateBanner{margin:18px auto 0;max-width:560px}
+#updateBanner .btn{width:100%;border-radius:999px}
+
+/* ---------- layout / cards ---------- */
+.grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:22px}
 .card{
-  background:var(--panel);border:1px solid var(--line);border-radius:24px;
-  box-shadow:var(--shadow);padding:20px;margin-bottom:18px;
+  background:linear-gradient(165deg,rgba(255,255,255,.05),rgba(255,255,255,.012) 55%),var(--panel);
+  border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-soft);
+  padding:26px;margin-bottom:20px;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  animation:rise .7s cubic-bezier(.2,.8,.25,1) both;
 }
-.card h2{margin:0 0 6px;font-size:1.3rem;line-height:1.6}
-.card .sub{color:var(--muted);margin:0 0 14px;font-size:.95rem}
+main .card:nth-child(2){animation-delay:.08s}
+aside .card{animation-delay:.14s;position:sticky;top:86px}
+.card h2{margin:0 0 6px;font-size:1.35rem;line-height:1.6;font-weight:800}
+.card .sub{color:var(--muted);margin:0 0 16px;font-size:.96rem}
 
 /* ---------- chat ---------- */
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .chip{
-  min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);
-  background:var(--panel2);font-size:.95rem;font-weight:bold;
+  min-height:42px;padding:7px 16px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(255,255,255,.04);font-size:.93rem;font-weight:bold;color:var(--muted);
+  transition:all .2s ease;
 }
-.chip:hover{border-color:var(--brand);color:var(--brand)}
+.chip:hover{border-color:rgba(95,227,242,.5);color:var(--ink);background:rgba(25,184,201,.12);transform:translateY(-2px)}
 .messages{
-  display:flex;flex-direction:column;gap:10px;min-height:300px;max-height:520px;
-  overflow-y:auto;padding:6px 2px 12px;scrollbar-width:thin;
+  display:flex;flex-direction:column;gap:12px;min-height:320px;max-height:56vh;
+  overflow-y:auto;padding:8px 4px 14px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent;
 }
-.msg{max-width:88%;padding:10px 16px;border-radius:18px;white-space:pre-wrap;word-break:break-word}
-.msg.bot{background:var(--bot);align-self:flex-start;border-start-start-radius:6px}
-.msg.user{background:var(--user);color:var(--user-ink);align-self:flex-end;border-start-end-radius:6px}
-.msg .who{display:block;font-size:.78rem;font-weight:bold;opacity:.75;margin-bottom:2px}
-.msg a{color:inherit;font-weight:bold;text-decoration:underline}
+.messages::-webkit-scrollbar{width:6px}
+.messages::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:99px}
+.msg{
+  max-width:86%;padding:12px 18px;border-radius:22px;white-space:pre-wrap;word-break:break-word;
+  font-size:1.01rem;animation:msgIn .38s cubic-bezier(.2,.8,.25,1) both;
+}
+@keyframes msgIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.msg.bot{background:rgba(255,255,255,.06);border:1px solid var(--line);align-self:flex-start;border-start-start-radius:8px}
+.msg.user{
+  background:linear-gradient(135deg,#1db9cc,var(--brand-deep));color:var(--user-ink);
+  align-self:flex-end;border-start-end-radius:8px;box-shadow:0 12px 28px rgba(11,127,150,.35);
+}
+.msg .who{display:block;font-size:.76rem;font-weight:bold;opacity:.7;margin-bottom:2px;letter-spacing:.4px}
+.msg a{color:#7fe7f5;font-weight:bold;text-decoration:underline}
+.msg.user a{color:#fff}
 .msg .row-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .mini{
-  min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);
-  background:var(--panel);font-size:.9rem;font-weight:bold;color:var(--ink);
-  display:inline-flex;align-items:center;text-decoration:none;
+  min-height:42px;padding:7px 16px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(255,255,255,.05);font-size:.9rem;font-weight:bold;color:var(--ink);
+  display:inline-flex;align-items:center;text-decoration:none;transition:all .2s ease;
 }
-.typing{align-self:flex-start;color:var(--muted);font-size:.92rem;padding:4px 8px}
-.composer{display:flex;gap:10px;margin-top:6px}
+.mini:hover{border-color:rgba(95,227,242,.5);background:rgba(25,184,201,.14)}
+.typing{align-self:flex-start;color:var(--muted);font-size:.93rem;padding:6px 10px;animation:pulse 1.4s infinite}
+.composer{
+  position:sticky;bottom:14px;z-index:30;
+  display:flex;align-items:center;gap:8px;margin-top:10px;padding:8px;
+  background:rgba(10,26,39,.82);border:1px solid var(--line-strong);border-radius:999px;
+  backdrop-filter:blur(18px) saturate(1.35);-webkit-backdrop-filter:blur(18px) saturate(1.35);
+  box-shadow:0 20px 46px rgba(0,0,0,.5);
+  transition:border-color .25s ease,box-shadow .25s ease;
+}
+.composer:focus-within{border-color:rgba(95,227,242,.55);box-shadow:0 20px 46px rgba(0,0,0,.5),0 0 0 4px rgba(25,184,201,.14)}
 .composer input{
-  flex:1;min-width:0;min-height:52px;padding:10px 16px;border-radius:14px;
-  border:1px solid var(--line);background:var(--panel2);
+  flex:1;min-width:0;min-height:50px;padding:10px 16px;border-radius:999px;
+  border:none;background:transparent;outline:none;
 }
+.composer input::placeholder{color:var(--faint)}
 .composer .send{
-  min-height:52px;padding:10px 22px;border-radius:14px;border:none;
-  background:var(--brand);color:#fff;font-weight:bold;font-size:1rem;flex:none;
+  min-height:50px;min-width:50px;padding:10px 20px;border-radius:999px;border:none;flex:none;
+  background:rgba(255,255,255,.07);color:var(--ink);font-weight:bold;font-size:1rem;
+  display:inline-flex;align-items:center;justify-content:center;transition:all .2s ease;
 }
-@media (prefers-color-scheme:dark){.composer .send{color:#06222a}}
-.hint{color:var(--muted);font-size:.88rem;margin-top:8px}
+.composer .send:hover{background:rgba(255,255,255,.13);transform:translateY(-1px)}
+.composer .send[type="submit"]{
+  background:linear-gradient(135deg,#22c6d8,var(--brand2));color:#fff;padding:10px 28px;
+  box-shadow:0 10px 26px rgba(11,127,150,.45);
+}
+.composer .send[type="submit"]:hover{background:linear-gradient(135deg,#2fd3e6,#0d8fab)}
+.hint{color:var(--faint);font-size:.88rem;margin-top:12px;text-align:center}
 
 /* ---------- tools ---------- */
-.tool{padding:16px 0;border-top:1px solid var(--line)}
-.tool:first-of-type{border-top:none;padding-top:4px}
-.tool h3{margin:0 0 8px;font-size:1.08rem}
-.tool p{margin:0 0 10px;color:var(--muted);font-size:.94rem}
+.tool{padding:18px 0;border-top:1px solid var(--line)}
+.tool:first-of-type{border-top:none;padding-top:6px}
+.tool:last-child{padding-bottom:2px}
+.tool h3{margin:0 0 6px;font-size:1.06rem;font-weight:800}
+.tool p{margin:0 0 12px;color:var(--muted);font-size:.93rem}
 .inline-form{display:flex;gap:8px}
 .inline-form input{
-  flex:1;min-width:0;min-height:48px;padding:8px 14px;border-radius:12px;
-  border:1px solid var(--line);background:var(--panel2);
+  flex:1;min-width:0;min-height:50px;padding:9px 16px;border-radius:14px;
+  border:1px solid var(--line);background:rgba(255,255,255,.04);outline:none;transition:border-color .2s ease;
 }
+.inline-form input:focus{border-color:rgba(95,227,242,.55)}
+.inline-form input::placeholder{color:var(--faint)}
 .inline-form button{
-  min-height:48px;padding:8px 18px;border-radius:12px;border:none;flex:none;
-  background:var(--brand);color:#fff;font-weight:bold;
+  min-height:50px;padding:9px 20px;border-radius:14px;border:none;flex:none;
+  background:linear-gradient(135deg,#22c6d8,var(--brand2));color:#fff;font-weight:bold;transition:all .2s ease;
 }
-@media (prefers-color-scheme:dark){.inline-form button{color:#06222a}}
+.inline-form button:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(11,127,150,.4)}
 .result{
-  background:var(--panel2);border:1px solid var(--line);border-radius:12px;
-  padding:10px 14px;margin-top:10px;white-space:pre-wrap;word-break:break-word;
+  background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:16px;
+  padding:12px 16px;margin-top:12px;white-space:pre-wrap;word-break:break-word;
 }
 .result:empty{display:none}
-.todo-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.todo-list{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
 .todo-list li{
-  display:flex;align-items:center;gap:8px;background:var(--panel2);
-  border:1px solid var(--line);border-radius:12px;padding:6px 12px;
+  display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.04);
+  border:1px solid var(--line);border-radius:14px;padding:6px 12px;animation:msgIn .3s ease both;
 }
 .todo-list .txt{flex:1;min-width:0;word-break:break-word}
-.todo-list li.done .txt{text-decoration:line-through;color:var(--muted)}
+.todo-list li.done .txt{text-decoration:line-through;color:var(--faint)}
 .todo-list button{
-  min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);
-  background:var(--panel);font-size:1rem;flex:none;
+  min-width:42px;min-height:42px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(255,255,255,.05);font-size:1rem;flex:none;color:var(--ink);
 }
-.empty{color:var(--muted);font-size:.94rem;margin-top:10px}
-.quiz-opts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.empty{color:var(--faint);font-size:.93rem;margin-top:10px}
+.quiz-opts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .quiz-opts button{
-  min-height:48px;text-align:right;padding:10px 16px;border-radius:12px;
-  border:1px solid var(--line);background:var(--panel2);font-size:1rem;
+  min-height:50px;text-align:right;padding:10px 16px;border-radius:14px;color:var(--ink);
+  border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:1rem;transition:all .2s ease;
 }
-.quiz-opts button.correct{border-color:var(--ok);color:var(--ok);font-weight:bold}
-.quiz-opts button.wrong{border-color:var(--danger);color:var(--danger);font-weight:bold}
+.quiz-opts button:hover:not(:disabled){border-color:rgba(95,227,242,.5);background:rgba(25,184,201,.1)}
+.quiz-opts button.correct{border-color:var(--ok);color:var(--ok);font-weight:bold;background:rgba(95,214,154,.1)}
+.quiz-opts button.wrong{border-color:var(--danger);color:var(--danger);font-weight:bold;background:rgba(255,138,122,.08)}
 .quiz-meta{color:var(--muted);font-size:.92rem}
 
 /* ---------- image maker ---------- */
-.img-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.img-form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .img-form .full{grid-column:1/-1}
-.img-form label{display:block;font-weight:bold;font-size:.95rem;margin-bottom:4px}
+.img-form label{display:block;font-weight:bold;font-size:.94rem;margin-bottom:6px;color:var(--muted)}
 .img-form input,.img-form textarea,.img-form select{
-  width:100%;min-height:50px;padding:10px 14px;border-radius:12px;
-  border:1px solid var(--line);background:var(--panel2);
+  width:100%;min-height:52px;padding:11px 16px;border-radius:16px;color:var(--ink);
+  border:1px solid var(--line);background:rgba(255,255,255,.04);outline:none;transition:border-color .2s ease;
 }
-.img-form textarea{resize:vertical;min-height:64px}
-@media (max-width:560px){.img-form{grid-template-columns:1fr}}
-.img-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.img-form select option{background:var(--panel-solid);color:var(--ink)}
+.img-form input:focus,.img-form textarea:focus,.img-form select:focus{border-color:rgba(95,227,242,.55)}
+.img-form textarea{resize:vertical;min-height:70px}
+.img-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.img-actions .btn{flex:1 1 150px}
 .img-stage{
-  margin-top:16px;background:var(--panel2);border:1px solid var(--line);
-  border-radius:var(--radius);padding:14px;text-align:center;
+  margin-top:20px;background:rgba(0,0,0,.28);border:1px solid var(--line);
+  border-radius:22px;padding:20px;text-align:center;
 }
 .img-stage canvas{
-  display:block;margin:0 auto;max-width:100%;height:auto;border-radius:12px;
-  box-shadow:var(--shadow);background:#0a2e3a;
+  display:block;margin:0 auto;max-width:100%;height:auto;border-radius:16px;
+  box-shadow:0 22px 50px rgba(0,0,0,.5);background:#0a2e3a;
 }
 .img-stage canvas.vertical{width:min(340px,100%)}
 .img-stage canvas.square{width:min(520px,100%)}
 .img-stage canvas.landscape{width:100%}
-.img-status{color:var(--muted);font-size:.92rem;margin:10px 0 0}
+.img-stage img{box-shadow:0 22px 50px rgba(0,0,0,.5)}
+.img-status{color:var(--muted);font-size:.93rem;margin:14px 0 0}
 
 /* ---------- features / footer ---------- */
-.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
-.feature{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
-.feature h3{margin:0 0 4px;font-size:1.05rem}
-.feature p{margin:0;color:var(--muted);font-size:.94rem}
-.note{
-  border:1px dashed var(--accent);border-radius:var(--radius);padding:14px 18px;
-  background:var(--panel2);margin-top:16px;
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:14px;margin-top:6px}
+.feature{
+  background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:20px;padding:18px;
+  transition:all .22s ease;
 }
-footer{color:var(--muted);text-align:center;padding:8px 0 4px;font-size:.95rem}
-footer a{color:var(--brand);font-weight:bold;padding:6px 4px;display:inline-block}
+.feature:hover{transform:translateY(-3px);border-color:rgba(95,227,242,.4);background:rgba(25,184,201,.07)}
+.feature h3{margin:0 0 5px;font-size:1.05rem;font-weight:800}
+.feature p{margin:0;color:var(--muted);font-size:.93rem}
+.note{
+  border:1px dashed rgba(242,176,78,.45);border-radius:20px;padding:16px 20px;
+  background:rgba(242,176,78,.055);margin-top:16px;color:var(--muted);font-size:.96rem;
+}
+.note strong{color:var(--accent)}
+footer{color:var(--faint);text-align:center;padding:14px 0 6px;font-size:.95rem}
+footer a{color:#7fe7f5;font-weight:bold;padding:6px 4px;display:inline-block;text-decoration:none}
+footer a:hover{text-decoration:underline}
 
 /* ---------- call overlay ---------- */
 .call{
-  position:fixed;inset:0;z-index:50;background:var(--bg);display:none;
-  flex-direction:column;align-items:center;overflow-y:auto;
-  padding:22px 16px calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;overflow-y:auto;
+  padding:30px 16px calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:
+    radial-gradient(760px 520px at 50% -8%,rgba(25,184,201,.26),transparent 62%),
+    radial-gradient(560px 420px at 85% 108%,rgba(242,176,78,.14),transparent 60%),
+    linear-gradient(180deg,#081521,#040a11);
 }
-.call.open{display:flex}
-.call h2{margin:0;font-size:1.5rem}
+.call.open{display:flex;animation:rise .45s cubic-bezier(.2,.8,.25,1) both}
+.call h2{margin:0;font-size:1.6rem;font-weight:800}
 .call .status{color:var(--muted);min-height:1.9em;text-align:center;max-width:52ch}
-.call .stage{position:relative;margin:14px 0 6px;display:flex;flex-direction:column;align-items:center}
-.call .avatar{width:190px;height:190px}
+.call .stage{position:relative;margin:20px 0 8px;display:flex;flex-direction:column;align-items:center}
+.call .stage::before{
+  content:"";position:absolute;top:-26px;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(25,184,201,.3),transparent 68%);filter:blur(8px);
+  animation:glow 4.5s ease-in-out infinite;
+}
+.call .avatar{width:196px;height:196px}
 .call video{
-  width:min(320px,86vw);aspect-ratio:4/3;object-fit:cover;border-radius:18px;
-  border:2px solid var(--line);background:#000;margin-top:14px;display:none;
+  position:relative;width:min(330px,86vw);aspect-ratio:4/3;object-fit:cover;border-radius:22px;
+  border:1px solid var(--line-strong);background:#000;margin-top:18px;display:none;
+  box-shadow:0 24px 54px rgba(0,0,0,.55);
 }
 .call.video-on video{display:block}
 .call .transcript{
-  width:min(560px,100%);max-height:180px;overflow-y:auto;background:var(--panel);
-  border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px;margin:14px 0;
-  display:flex;flex-direction:column;gap:8px;
+  width:min(580px,100%);max-height:190px;overflow-y:auto;margin:18px 0;
+  background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:20px;
+  padding:14px 18px;display:flex;flex-direction:column;gap:8px;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
 }
-.call .transcript:empty::after{content:"گفت‌وگوی تماس اینجا دیده می‌شود.";color:var(--muted)}
-.call .transcript .line b{color:var(--brand)}
+.call .transcript:empty::after{content:"گفت‌وگوی تماس اینجا دیده می‌شود.";color:var(--faint)}
+.call .transcript .line b{color:#7fe7f5}
 .call .error{
-  width:min(560px,100%);background:var(--panel);border:1px solid var(--danger);
-  color:var(--danger);border-radius:var(--radius);padding:12px 16px;margin-bottom:14px;
-  display:none;font-weight:bold;
+  width:min(580px,100%);background:rgba(255,138,122,.08);border:1px solid rgba(255,138,122,.5);
+  color:var(--danger);border-radius:20px;padding:14px 18px;margin-bottom:16px;display:none;font-weight:bold;
 }
 .call .error.show{display:block}
-.call .controls{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:6px 0 16px}
+.call .controls{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:8px 0 18px}
 .call .controls button{
-  min-width:56px;min-height:56px;padding:10px 22px;border-radius:999px;
-  border:1px solid var(--line);background:var(--panel);font-weight:bold;font-size:1rem;
+  min-width:58px;min-height:58px;padding:11px 24px;border-radius:999px;color:var(--ink);
+  border:1px solid var(--line-strong);background:rgba(255,255,255,.06);font-weight:bold;font-size:1rem;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:all .2s ease;
 }
-.call .controls .end{background:var(--danger);border-color:var(--danger);color:#fff}
-@media (prefers-color-scheme:dark){.call .controls .end{color:#2a0a06}}
-.call .controls button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.call .composer{width:min(560px,100%)}
+.call .controls button:hover{transform:translateY(-2px);background:rgba(255,255,255,.11)}
+.call .controls .end{background:linear-gradient(135deg,#e05545,#b93426);border-color:transparent;color:#fff;box-shadow:0 14px 32px rgba(185,52,38,.4)}
+.call .controls button[aria-pressed="true"]{background:linear-gradient(135deg,#ffc46b,#e89a35);border-color:transparent;color:var(--accent-ink)}
+.call .composer{width:min(580px,100%)}
+.call .hint{max-width:520px}
 
-/* محیط ساده مثل Muse */
-body{background:var(--panel)}
-.wrap{max-width:760px;padding:14px 14px 40px}
-.creator{justify-content:center;border:0;background:transparent;padding:4px}
-.hero{display:block;text-align:center;background:transparent;border:0;box-shadow:none;padding:10px 4px 4px}
-.avatar-wrap{margin:0 auto}
-.avatar{width:76px;height:76px}
-.avatar-name{display:none}
-.hero-text h1{font-size:26px;margin:8px 0 4px}
-.hero-text p{color:var(--muted);font-size:14px;max-width:520px;margin:0 auto}
-.clock-box{display:none}
-.hero-actions{justify-content:center;margin-top:14px}
-.grid{display:block}
-.card{border:0;box-shadow:none;background:transparent;padding:14px 2px}
-.card h2{font-size:18px}
-.messages{min-height:220px;max-height:52vh;border:0;background:transparent;padding:6px 2px}
-.composer{position:sticky;bottom:10px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:var(--shadow)}
-.composer input{border:0;background:transparent}
-.composer button{border-radius:999px}
-section[aria-label="قابلیت‌های Arsin AI"]{display:none}
-aside .card{border-top:1px solid var(--line)}
-.chips{justify-content:center}
-.btn{border-radius:999px}
-input,select,textarea{border-radius:12px}
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  aside .card{position:static}
+}
+@media (max-width:640px){
+  .wrap{padding:12px 12px 40px}
+  .creator{top:8px;padding:8px 14px;font-size:.9rem}
+  .hero{padding:34px 20px 28px;border-radius:28px;margin-top:16px}
+  .avatar{width:98px;height:98px}
+  .hero-actions{grid-template-columns:1fr 1fr;gap:10px}
+  .btn{min-height:54px;padding:11px 12px;font-size:.97rem;border-radius:16px}
+  .card{padding:20px 16px;border-radius:22px}
+  .msg{max-width:92%}
+  .messages{min-height:280px;max-height:54vh}
+  .composer{bottom:10px;padding:6px}
+  .composer .send{min-width:46px;min-height:46px;padding:9px 14px}
+  .composer .send[type="submit"]{padding:9px 20px}
+  .composer input{min-height:46px;padding:9px 10px}
+  .img-form{grid-template-columns:1fr}
+  .clock-box{padding:5px 16px;gap:10px}
+  .call .avatar{width:168px;height:168px}
+}
 
-/* مینیمال‌تر */
-.chips,.hint,aside,.card h2,.card .sub{display:none!important}
-.hero-actions .btn[href="#chat"]{display:none}
-.img-form .full:nth-child(2){display:none}
-label[for="imgMode"],#imgMode{display:none}
-.wrap{max-width:680px}
-.messages{min-height:300px}
-.creator .badge{display:none}
+/* attach photos */
+.attach-tray{display:none;flex-wrap:wrap;gap:10px;margin:4px 2px 12px}
+.attach-tray.show{display:flex}
+.attach-item{position:relative;width:84px;height:84px;border-radius:16px;overflow:hidden;border:1px solid var(--line-strong);box-shadow:var(--shadow-soft);animation:msgIn .3s ease both}
+.attach-item img{width:100%;height:100%;object-fit:cover;display:block}
+.attach-item button{position:absolute;top:5px;inset-inline-end:5px;width:26px;height:26px;border-radius:50%;border:none;background:rgba(0,0,0,.62);color:#fff;font-size:.85rem;line-height:1;display:flex;align-items:center;justify-content:center}
+.attach-count{align-self:center;color:var(--muted);font-size:.92rem;font-weight:bold}
+.msg .msg-photos{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.msg .msg-photos img{width:118px;height:118px;object-fit:cover;border-radius:14px;border:1px solid rgba(255,255,255,.25)}
+.img-progress{display:none;height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:16px}
+.img-progress.show{display:block}
+.img-progress i{display:block;height:100%;width:8%;border-radius:99px;background:linear-gradient(90deg,#22c6d8,var(--accent));transition:width .6s ease}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
 </style>
 </head>
 <body>
@@ -367,13 +464,16 @@ label[for="imgMode"],#imgMode{display:none}
           <button class="chip" type="button">🧮 ۴۵ × ۱۲ چنده؟</button>
         </div>
         <div class="messages" id="messages" aria-live="polite"></div>
+        <div class="attach-tray" id="attachTray" aria-label="عکس‌های پیوست‌شده"></div>
         <form class="composer" id="chatForm">
+          <button class="send" id="attachBtn" type="button" title="پیوست عکس (بدون محدودیت تعداد)">📷</button>
+          <input id="attachInput" type="file" accept="image/*" multiple hidden>
           <button class="send" id="voiceToggle" type="button" aria-pressed="true" title="صدای Arsin AI">🔊</button>
-          <input id="chatInput" type="text" placeholder="پیامت را بنویس یا با میکروفون حرف بزن…" autocomplete="off" aria-label="پیام چت">
+          <input id="chatInput" type="text" placeholder="پیامت را بنویس، عکس بفرست یا با میکروفون حرف بزن…" autocomplete="off" aria-label="پیام چت">
           <button class="send" id="micChat" type="button" title="حرف بزن">🎙️</button>
           <button class="send" type="submit">ارسال</button>
         </form>
-        <p class="hint">برای کارها بنویس: «کار اضافه کن: تمرین زیست» — برای جست‌وجو در گوگل بنویس: «در گوگل جست‌وجو کن: …» — برای عکس بنویس: «یه عکس از … بساز»</p>
+        <p class="hint">📷 با دکمه دوربین هر چقدر خواستی عکس بفرست؛ محدودیتی برای تعداد عکس نیست. مثلاً عکس سؤال را بفرست و بنویس «این سؤال رو حل کن». عکس‌ها برای تحلیل به سرویس هوش مصنوعی آنلاین فرستاده می‌شوند.</p>
       </section>
 
       <section class="card" id="imageMaker" aria-label="ساخت عکس با Arsin AI">
@@ -397,6 +497,14 @@ label[for="imgMode"],#imgMode{display:none}
               <option value="space">🪐 فضا</option>
               <option value="abstract">🌀 انتزاعی</option>
               <option value="cover">📺 کاور سریال</option>
+              <option value="portrait">🧑 پرتره واقعی</option>
+              <option value="anime">🌸 انیمه</option>
+              <option value="render3d">🧊 سه‌بعدی</option>
+              <option value="watercolor">🖌️ آبرنگ</option>
+              <option value="vintage">📼 قدیمی/نوستالژیک</option>
+              <option value="minimal">⚪ مینیمال</option>
+              <option value="fantasy">🐉 فانتزی</option>
+              <option value="food">🍰 غذا</option>
             </select>
           </div>
           <div>
@@ -412,13 +520,26 @@ label[for="imgMode"],#imgMode{display:none}
               <option value="vertical" selected>عمودی ۹:۱۶ (ریلز)</option>
               <option value="square">مربع ۱:۱</option>
               <option value="landscape">افقی ۱۶:۹</option>
+              <option value="post">پست ۴:۵</option>
+              <option value="portrait34">عمودی ۳:۴</option>
+              <option value="wide">سینمایی ۲۱:۹</option>
+              <option value="tall">استوری بلند ۹:۱۹٫۵</option>
+            </select>
+          </div>
+          <div>
+            <label for="imgQuality">کیفیت</label>
+            <select id="imgQuality">
+              <option value="high" selected>✨ خیلی بالا (جزئیات بیشتر)</option>
+              <option value="normal">معمولی (سریع‌تر)</option>
             </select>
           </div>
         </form>
+        <div class="img-progress" id="imgProgress"><i></i></div>
         <div class="img-actions">
           <button class="btn primary" id="imgMake" type="button">🎨 بساز عکس</button>
-          <button class="btn" id="imgAgain" type="button">🔀 یه مدل دیگه بساز</button>
-          <button class="btn video" id="imgDownload" type="button">⬇️ دانلود PNG</button>
+          <button class="btn" id="imgAgain" type="button">🔀 دوباره بساز</button>
+          <button class="btn" id="imgEnhance" type="button">✨ بهترش کن</button>
+          <button class="btn video" id="imgDownload" type="button">⬇️ دانلود با کیفیت</button>
         </div>
         <div class="img-stage">
           <img id="aiImg" alt="عکس ساخته‌شده با هوش مصنوعی Arsin AI" style="display:none;max-width:100%;border-radius:14px">
@@ -715,8 +836,8 @@ $("googleForm").addEventListener("submit",function(e){
 
 /* ---------------- ساخت عکس روی دستگاه (Canvas) ---------------- */
 var imgVariant=0;
-var IMG_STYLES={cinematic:"پوستر سینمایی",neon:"نئون",nature:"طبیعت",space:"فضا",abstract:"انتزاعی",cover:"کاور سریال"};
-var IMG_SIZES={vertical:{w:1080,h:1920,label:"عمودی ۹:۱۶"},square:{w:1080,h:1080,label:"مربع ۱:۱"},landscape:{w:1920,h:1080,label:"افقی ۱۶:۹"}};
+var IMG_STYLES={cinematic:"پوستر سینمایی",neon:"نئون",nature:"طبیعت",space:"فضا",abstract:"انتزاعی",cover:"کاور سریال",portrait:"پرتره واقعی",anime:"انیمه",render3d:"سه‌بعدی",watercolor:"آبرنگ",vintage:"قدیمی",minimal:"مینیمال",fantasy:"فانتزی",food:"غذا"};
+var IMG_SIZES={vertical:{w:1080,h:1920,label:"عمودی ۹:۱۶"},square:{w:1080,h:1080,label:"مربع ۱:۱"},landscape:{w:1920,h:1080,label:"افقی ۱۶:۹"},post:{w:1080,h:1350,label:"پست ۴:۵"},portrait34:{w:1080,h:1440,label:"عمودی ۳:۴"},wide:{w:1920,h:823,label:"سینمایی ۲۱:۹"},tall:{w:1080,h:2340,label:"استوری بلند"}};
 function hashSeed(s){
   var h=2166136261;
   for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}
@@ -1017,12 +1138,44 @@ neon:"neon cyberpunk city style, glowing pink and cyan lights, cinematic, ultra 
 nature:"beautiful nature photography, fresh green colors, golden sunlight, ultra detailed",
 space:"epic space art, stars and nebula, cinematic, ultra detailed",
 abstract:"abstract digital art, flowing colors and shapes, ultra detailed",
-cover:"emotional cinematic movie poster scene, dramatic lighting, photorealistic, ultra detailed"};
+cover:"emotional cinematic movie poster scene, dramatic lighting, photorealistic, ultra detailed",
+portrait:"photorealistic portrait photography, 85mm lens, soft window light, sharp eyes, detailed skin texture, shallow depth of field",
+anime:"beautiful anime illustration, clean line art, vibrant colors, detailed background, studio quality",
+render3d:"high quality 3D render, octane render, soft studio lighting, subsurface scattering, ultra detailed",
+watercolor:"delicate watercolor painting, soft washes, paper texture, artistic, detailed",
+vintage:"vintage film photography, nostalgic warm tones, film grain, 1970s atmosphere, detailed",
+minimal:"minimalist composition, lots of negative space, clean shapes, soft pastel colors, elegant",
+fantasy:"epic fantasy art, magical atmosphere, glowing details, dramatic scale, ultra detailed",
+food:"professional food photography, appetizing, steam, soft natural light, ultra detailed textures"};
+var FA_EN_EXTRA={"پیرزن":"an old grandmother","پیرمرد":"an old grandfather","نوزاد":"a baby","جوان":"a young person","عروس":"a bride","داماد":"a groom","معلم":"a teacher","دکتر":"a doctor","کشاورز":"a farmer","ماهیگیر":"a fisherman","شکارچی":"a hunter","ملکه":"a queen","پادشاه":"a king","شاهزاده":"a prince","فرشته":"an angel","اژدها":"a dragon","شیر":"a lion","ببر":"a tiger","فیل":"an elephant","خرگوش":"a rabbit","پروانه":"a butterfly","زنبور":"a bee","ماهی":"a fish","دلفین":"a dolphin","نهنگ":"a whale","جغد":"an owl","عقاب":"an eagle","قو":"a swan","درخت":"a big tree","گل رز":"red roses","لاله":"tulips","آفتابگردان":"sunflowers","کاکتوس":"a cactus","پل":"a bridge","برج":"a tower","مسجد":"a mosque with turquoise dome","بازار":"a traditional bazaar","کوچه":"an old alley","مزرعه":"a farm field","گندم":"golden wheat field","برنج":"rice terraces","چایخانه":"a cozy teahouse","قهوه":"a cup of coffee","کیک":"a cake","میوه":"fresh fruits","انار":"pomegranates","هندوانه":"watermelon","دریاچه":"a calm lake","جزیره":"a tropical island","ساحل شنی":"a sandy beach","غار":"a cave","قلعه":"an ancient castle","کلبه":"a wooden cabin","چادر":"a tent under stars","آتش‌بازی":"fireworks","فانوس":"glowing lanterns","شمع":"candles","کتابخانه":"a cozy library","پیانو":"a grand piano","گیتار":"a guitar","ویولن":"a violin","دوچرخه":"a bicycle","قطار":"a train","هواپیما":"an airplane","کشتی":"a ship","قایق":"a small boat","بادکنک":"colorful balloons","بادبادک":"a kite","برف‌بازی":"playing in snow","مه":"fog","رعد":"lightning storm","طلایی":"golden","نقره‌ای":"silver","قرمز":"red","آبی":"blue","سبز":"green","زرد":"yellow","بنفش":"purple","صورتی":"pink","سفید":"white","مشکی":"black","قدیمی":"old and nostalgic","جدید":"modern","بزرگ":"huge","کوچک":"tiny","زیبا":"beautiful","ترسناک":"scary","شاد":"happy","غمگین":"sad and emotional","تنها":"lonely","عاشقانه":"romantic","جادویی":"magical","درخشان":"glowing","آرام":"peaceful and calm","شلوغ":"busy and crowded","خلوت":"quiet and empty","صبح":"early morning","ظهر":"midday","عصر":"late afternoon","نیمه‌شب":"midnight","سحر":"dawn","تهران":"Tehran city","ایران":"Iranian","فارسی":"Persian","سنتی":"traditional Persian style","کاشی":"Persian turquoise tiles","فرش":"a Persian carpet","سماور":"a Persian samovar","نوروز":"Nowruz celebration","یلدا":"Yalda night with pomegranates","عید":"festive celebration"};
+Object.keys(FA_EN_EXTRA).forEach(function(k){FA_EN[k]=FA_EN_EXTRA[k];});
+var enhanceLevel=0;
 function aiPrompt(desc,style){
   var en=[];
-  Object.keys(FA_EN).forEach(function(k){if(desc.indexOf(k)>=0)en.push(FA_EN[k]);});
+  Object.keys(FA_EN).forEach(function(k){if(desc.indexOf(k)>=0&&en.indexOf(FA_EN[k])<0)en.push(FA_EN[k]);});
   var base=en.length?en.join(", "):desc;
-  return base+", "+(STYLE_EN[style]||STYLE_EN.cinematic)+", no text, no watermark, high quality";
+  var quality="masterpiece, best quality, ultra detailed, sharp focus, rich colors, professional composition, depth of field";
+  if(enhanceLevel>0)quality+=", extremely detailed textures, intricate details, 8k, award winning, breathtaking lighting";
+  return base+", "+(STYLE_EN[style]||STYLE_EN.cinematic)+", "+quality+", no text, no watermark, no blurry, no distorted faces";
+}
+function enrichPrompt(desc,style,cb){
+  var fallback=aiPrompt(desc,style);
+  if(!navigator.onLine){cb(fallback);return;}
+  var done=false;
+  var timer=setTimeout(function(){if(!done){done=true;cb(fallback);}},9000);
+  fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({model:"openai-fast",referrer:"arsinakbari.github.io",messages:[
+      {role:"system",content:"You turn a Persian image description into ONE rich English prompt for an AI image generator. Reply with only the prompt, one paragraph, detailed: subject, setting, lighting, mood, colors, camera/composition. No quotes, no explanation."},
+      {role:"user",content:"سبک: "+style+" — توضیح: "+desc}]})})
+  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+  .then(function(j){
+    if(done)return;done=true;clearTimeout(timer);
+    var t=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+    t=t?String(t).trim():"";
+    if(t.length>20&&t.length<1200)cb(t+", "+(STYLE_EN[style]||STYLE_EN.cinematic)+", masterpiece, ultra detailed, sharp focus, no text, no watermark");
+    else cb(fallback);
+  })
+  .catch(function(){if(!done){done=true;clearTimeout(timer);cb(fallback);}});
 }
 function generateImage(newVariant){
   var mode=document.getElementById("imgMode")?$("imgMode").value:"ai";
@@ -1030,14 +1183,26 @@ function generateImage(newVariant){
   if(newVariant)imgVariant++;
   var desc=($("imgDesc").value||"").trim()||"منظره‌ای زیبا";
   var style=$("imgStyle").value,sizeKey=$("imgSize").value;
-  var dims={vertical:[720,1280],square:[1024,1024],landscape:[1280,720]}[sizeKey]||[720,1280];
+  var highQ=!$("imgQuality")||$("imgQuality").value==="high";
+  var dims={vertical:[720,1280],square:[1024,1024],landscape:[1280,720],post:[864,1080],portrait34:[864,1152],wide:[1280,549],tall:[720,1560]}[sizeKey]||[720,1280];
+  if(highQ)dims=[Math.round(dims[0]*1.5),Math.round(dims[1]*1.5)];
   var seed=(hashSeed(desc+style+sizeKey)%100000+imgVariant*7919+Math.floor(Math.random()*100000))%1000000;
-  var url="https://image.pollinations.ai/prompt/"+encodeURIComponent(aiPrompt(desc,style))+
-    "?width="+dims[0]+"&height="+dims[1]+"&model=flux&seed="+seed+"&nologo=true&referrer=arsinakbari.github.io";
   var img=$("aiImg"),canvas=$("imgCanvas");
   canvas.style.display="none";img.style.display="none";
+  $("imgMake").disabled=true;$("imgAgain").disabled=true;if($("imgEnhance"))$("imgEnhance").disabled=true;
+  var prog=$("imgProgress"),bar=prog?prog.querySelector("i"):null,progTimer=null,progVal=8;
+  function setProg(v){progVal=v;if(bar)bar.style.width=v+"%";}
+  function startProg(){if(!prog)return;prog.classList.add("show");setProg(8);
+    progTimer=setInterval(function(){if(progVal<92)setProg(progVal+Math.max(1,(92-progVal)*0.06));},700);}
+  function stopProg(ok){if(progTimer)clearInterval(progTimer);if(!prog)return;
+    if(ok){setProg(100);setTimeout(function(){prog.classList.remove("show");setProg(8);},900);}
+    else{prog.classList.remove("show");setProg(8);}}
+  startProg();
+  $("imgStatus").textContent="✍️ دارم توضیحت را به پرامپت حرفه‌ای تبدیل می‌کنم…";
+  enrichPrompt(desc,style,function(prompt){
+  var url="https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+
+    "?width="+dims[0]+"&height="+dims[1]+"&model=flux&seed="+seed+"&nologo=true&referrer=arsinakbari.github.io";
   $("imgStatus").textContent="🤖 دارم با هوش مصنوعی عکس واقعی می‌سازم… چند ثانیه صبر کن.";
-  $("imgMake").disabled=true;$("imgAgain").disabled=true;
   var attempt=0;
   function tryLoad(u){
     attempt++;
@@ -1048,21 +1213,23 @@ function generateImage(newVariant){
     },30000);
     probe.onload=function(){
       clearTimeout(timer);
-      img.src=u;img.style.display="";canvas.style.display="none";
-      $("imgMake").disabled=false;$("imgAgain").disabled=false;
+      img.src=u;img.style.display="";canvas.style.display="none";stopProg(true);
+      $("imgMake").disabled=false;$("imgAgain").disabled=false;if($("imgEnhance"))$("imgEnhance").disabled=false;
       $("imgStatus").textContent="✅ عکس واقعی آماده است — سبک «"+IMG_STYLES[style]+"»، مدل شماره "+toFa(imgVariant+1)+". برای یه مدل دیگه دکمه «یه مدل دیگه بساز» را بزن.";
     };
     probe.onerror=function(){
       clearTimeout(timer);
       if(attempt<3){$("imgStatus").textContent="⏳ سرویس عکس شلوغ است؛ چند ثانیه دیگر خودش دوباره امتحان می‌کند…";
         setTimeout(function(){tryLoad(u.replace("model=flux","model=turbo").replace(/seed=\d+/,"seed="+(seed+attempt*131+Math.floor(Math.random()*9999))));},16000);return;}
-      $("imgMake").disabled=false;$("imgAgain").disabled=false;
+      stopProg(false);
+      $("imgMake").disabled=false;$("imgAgain").disabled=false;if($("imgEnhance"))$("imgEnhance").disabled=false;
       $("imgStatus").textContent="⚠️ سرویس عکس آنلاین جواب نداد؛ پوستر روی دستگاه را ساختم. اینترنت را چک کن و دوباره امتحان کن.";
       img.style.display="none";canvas.style.display="";generatePoster(false);
     };
     probe.src=u;
   }
   tryLoad(url);
+  });
 }
 function makeImageFromChat(desc){
   if(desc)$("imgDesc").value=desc;
@@ -1071,6 +1238,7 @@ function makeImageFromChat(desc){
 }
 $("imgMake").addEventListener("click",function(){generateImage(false);});
 $("imgAgain").addEventListener("click",function(){generateImage(true);});
+$("imgEnhance").addEventListener("click",function(){enhanceLevel++;generateImage(true);});
 $("imgStyle").addEventListener("change",function(){generateImage(false);});
 $("imgSize").addEventListener("change",function(){generateImage(false);});
 $("imageForm").addEventListener("submit",function(e){e.preventDefault();generateImage(false);});
@@ -1079,7 +1247,7 @@ $("imgDownload").addEventListener("click",function(){
   if(ai.style.display!=="none"&&ai.src){
     $("imgStatus").textContent="⬇️ دارم عکس را برای دانلود آماده می‌کنم…";
     fetch(ai.src).then(function(r){return r.blob();}).then(function(blob){
-      var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="arsin-ai-image.jpg";
+      var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="arsin-ai-image-hq.jpg";
       document.body.appendChild(a);a.click();a.remove();
       $("imgStatus").textContent="⬇️ دانلود عکس شروع شد؛ توی گالری یا دانلودها پیداش کن.";
     }).catch(function(){window.open(ai.src,"_blank","noopener");});
@@ -1380,9 +1548,119 @@ function sendChat(text){
     if(voiceOn)speak(r.text);
   });
 }
+/* پیوست چند عکس بدون محدودیت + فهم عکس */
+var attachedPhotos=[];
+function renderAttachTray(){
+  var tray=$("attachTray");tray.innerHTML="";
+  tray.classList.toggle("show",attachedPhotos.length>0);
+  attachedPhotos.forEach(function(ph,idx){
+    var item=document.createElement("div");item.className="attach-item";
+    var im=document.createElement("img");im.src=ph.dataUrl;im.alt="عکس پیوست "+(idx+1);
+    var del=document.createElement("button");del.type="button";del.textContent="✕";del.title="حذف این عکس";
+    del.addEventListener("click",function(){attachedPhotos.splice(idx,1);renderAttachTray();});
+    item.appendChild(im);item.appendChild(del);tray.appendChild(item);
+  });
+  if(attachedPhotos.length){
+    var c=document.createElement("span");c.className="attach-count";
+    c.textContent=toFa(attachedPhotos.length)+" عکس آماده ارسال است؛ باز هم می‌توانی اضافه کنی.";
+    tray.appendChild(c);
+  }
+}
+function shrinkPhoto(file,cb){
+  var url=URL.createObjectURL(file),im=new Image();
+  im.onload=function(){
+    var max=1024,scale=Math.min(1,max/Math.max(im.width,im.height));
+    var cv=document.createElement("canvas");
+    cv.width=Math.max(1,Math.round(im.width*scale));cv.height=Math.max(1,Math.round(im.height*scale));
+    cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
+    URL.revokeObjectURL(url);
+    cb(cv.toDataURL("image/jpeg",0.85));
+  };
+  im.onerror=function(){URL.revokeObjectURL(url);cb(null);};
+  im.src=url;
+}
+$("attachBtn").addEventListener("click",function(){$("attachInput").click();});
+$("attachInput").addEventListener("change",function(){
+  var files=Array.prototype.slice.call(this.files||[]);
+  this.value="";
+  files.forEach(function(f){
+    if(!/^image\//.test(f.type))return;
+    shrinkPhoto(f,function(dataUrl){
+      if(dataUrl){attachedPhotos.push({dataUrl:dataUrl});renderAttachTray();}
+    });
+  });
+});
+function addMsgWithPhotos(text,photos){
+  var div=document.createElement("div");div.className="msg user";
+  var who=document.createElement("span");who.className="who";who.textContent="تو";div.appendChild(who);
+  var wrap=document.createElement("div");wrap.className="msg-photos";
+  photos.forEach(function(ph){var im=document.createElement("img");im.src=ph.dataUrl;im.alt="عکس ارسالی";wrap.appendChild(im);});
+  div.appendChild(wrap);
+  div.appendChild(document.createTextNode(text||"این عکس‌ها را ببین و توضیح بده."));
+  messages.appendChild(div);messages.scrollTop=messages.scrollHeight;
+  return div;
+}
+function visionBatch(question,photos,cb){
+  var content=[{type:"text",text:(question||"این عکس‌ها را دقیق ببین و به فارسی توضیح بده.")+
+    "\nبه فارسی روان و صمیمی جواب بده. اگر سؤال درسی/ریاضی است، قدم‌به‌قدم حل کن و جواب نهایی را مشخص کن. اگر چند عکس است، به هر عکس جداگانه اشاره کن."}];
+  photos.forEach(function(ph){content.push({type:"image_url",image_url:{url:ph.dataUrl}});});
+  var done=false;
+  var timer=setTimeout(function(){if(!done){done=true;cb(null);}},90000);
+  fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({model:"openai",referrer:"arsinakbari.github.io",messages:[
+      {role:"system",content:"تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. عکس‌ها را دقیق تحلیل کن و به فارسی جواب بده."},
+      {role:"user",content:content}]})})
+  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+  .then(function(j){
+    if(done)return;done=true;clearTimeout(timer);
+    var ans=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+    cb(ans?String(ans).trim():null);
+  })
+  .catch(function(){if(!done){done=true;clearTimeout(timer);cb(null);}});
+}
+function sendPhotosChat(text,photos){
+  addMsgWithPhotos(text,photos);
+  var typing=document.createElement("div");
+  typing.className="typing";typing.textContent="👀 دارم "+toFa(photos.length)+" عکس را نگاه می‌کنم…";
+  messages.appendChild(typing);messages.scrollTop=messages.scrollHeight;
+  function finish(ans){
+    typing.remove();
+    addMsg("bot",ans);
+    if(voiceOn)speak(ans);
+  }
+  visionBatch(text,photos,function(ans){
+    if(ans){finish(ans);return;}
+    if(photos.length<=4){
+      finish("⚠️ سرویس تحلیل عکس الان شلوغ است یا جواب نداد. عکس‌ها سر جایشان هستند؛ چند ثانیه دیگر دوباره ارسال کن تا نگاهشان کنم.");
+      attachedPhotos=photos.slice();renderAttachTray();
+      return;
+    }
+    typing.textContent="📦 عکس‌ها زیادند؛ دارم در دسته‌های کوچک‌تر می‌فرستم…";
+    var batches=[];for(var i=0;i<photos.length;i+=4)batches.push(photos.slice(i,i+4));
+    var answers=[],idx=0,failed=0;
+    (function next(){
+      if(idx>=batches.length){
+        if(answers.length)finish(answers.join("\n\n"));
+        else{finish("⚠️ سرویس تحلیل عکس الان جواب نداد. عکس‌ها را نگه داشتم؛ کمی بعد دوباره ارسال کن.");
+          attachedPhotos=photos.slice();renderAttachTray();}
+        return;
+      }
+      var b=batches[idx];idx++;
+      visionBatch(text+" (بخش "+idx+" از "+batches.length+")",b,function(a){
+        if(a)answers.push("🖼️ بخش "+toFa(idx)+":\n"+a);else failed++;
+        next();
+      });
+    })();
+  });
+}
 $("chatForm").addEventListener("submit",function(e){
   e.preventDefault();
   var v=$("chatInput").value;$("chatInput").value="";
+  if(attachedPhotos.length){
+    var photos=attachedPhotos.slice();attachedPhotos=[];renderAttachTray();
+    sendPhotosChat(v.trim(),photos);
+    return;
+  }
   sendChat(v);
 });
 Array.prototype.forEach.call($("chips").querySelectorAll(".chip"),function(chip){
@@ -1647,7 +1925,7 @@ document.addEventListener("keydown",function(e){
 })();
 </script>
 <script>
-var APP_VERSION_CODE=11;
+var APP_VERSION_CODE=12;
 fetch("version.json?t="+Date.now()).then(function(r){return r.json();}).then(function(v){
   if(v.versionCode>APP_VERSION_CODE)document.getElementById("updateBanner").style.display="";
 }).catch(function(){});
