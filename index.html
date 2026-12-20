@@ -1338,18 +1338,47 @@ function addMsg(who,text,googleQ){
   return div;
 }
 var voiceOn=true;
+
+/* مغز پیشرفته آنلاین */
+var chatHistory=[];
+function isLocalIntent(t){
+  return /(عکس|تصویر|پوستر|کاور).*(بساز|درست کن|بکش)|ساعت|وقت|تاریخ|کار اضافه|کارها|گوگل|کوئیز|سازنده|کی ساخت|اسمم/.test(t)
+    || /^[0-9۰-۹\s+\-*/×÷().=؟?]+$/.test(t);
+}
+function smartBrain(text,cb){
+  if(isLocalIntent(text)||!navigator.onLine){cb(brain(text));return;}
+  chatHistory.push({role:"user",content:text});
+  var msgs=[{role:"system",content:"تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. همیشه به فارسی روان و صمیمی جواب بده، مگر کاربر زبان دیگری بخواهد. به هر سؤالی دقیق و مفید جواب بده؛ برای درس و مدرسه ساده و قدم‌به‌قدم توضیح بده. اگر چیزی را نمی‌دانی صادقانه بگو. جواب‌ها را کوتاه ولی کامل نگه دار."}]
+    .concat(chatHistory.slice(-8));
+  var done=false;
+  var timer=setTimeout(function(){if(!done){done=true;cb(brain(text));}},60000);
+  fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({model:"openai-fast",messages:msgs,referrer:"arsinakbari.github.io"})})
+  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+  .then(function(j){
+    if(done)return;done=true;clearTimeout(timer);
+    var ans=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+    if(!ans)throw new Error("empty");
+    chatHistory.push({role:"assistant",content:ans});
+    cb({text:ans.trim()});
+  })
+  .catch(function(){
+    if(done)return;done=true;clearTimeout(timer);
+    var r=brain(text);
+    cb({text:r.text+"\n\n(مغز آنلاین الان شلوغ است؛ چند ثانیه دیگر دوباره بپرس تا جواب کامل‌تری بدهم.)",google:r.google});
+  });
+}
 function sendChat(text){
   text=String(text||"").trim();if(!text)return;
   addMsg("user",text);
   var typing=document.createElement("div");
   typing.className="typing";typing.textContent="Arsin AI در حال نوشتن است…";
   messages.appendChild(typing);messages.scrollTop=messages.scrollHeight;
-  setTimeout(function(){
+  smartBrain(text,function(r){
     typing.remove();
-    var r=brain(text);
     addMsg("bot",r.text,r.google);
     if(voiceOn)speak(r.text);
-  },450);
+  });
 }
 $("chatForm").addEventListener("submit",function(e){
   e.preventDefault();
@@ -1466,13 +1495,11 @@ function stopListening(){
 }
 function answerInCall(text){
   addLine("تو",text);
-  var r=brain(text);
-  setStatus("Arsin AI در حال پاسخ است…");
-  setTimeout(function(){
+  setStatus("Arsin AI در حال فکر کردن است…");
+  smartBrain(text,function(r){
     addLine("Arsin AI",r.text);
-    if(r.google)addLine("Arsin AI","برای جست‌وجو در گوگل، بعد از تماس در چت بنویس: «در گوگل جست‌وجو کن: "+r.google+"»");
     speak(r.text,function(){if(callOpen)setStatus("گوش می‌دهم؛ حرف بزن یا تایپ کن.");});
-  },350);
+  });
 }
 function startListening(){
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -1602,7 +1629,7 @@ document.addEventListener("keydown",function(e){
 })();
 </script>
 <script>
-var APP_VERSION_CODE=7;
+var APP_VERSION_CODE=8;
 fetch("version.json?t="+Date.now()).then(function(r){return r.json();}).then(function(v){
   if(v.versionCode>APP_VERSION_CODE)document.getElementById("updateBanner").style.display="";
 }).catch(function(){});
