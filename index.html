@@ -410,8 +410,22 @@ footer a:hover{text-decoration:underline}
 <meta property="og:url" content="https://arsinakbari.github.io/arsin-ai/">
 <meta property="og:type" content="website">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Arsin AI","alternateName":"هوش مصنوعی آرسین اکبری","url":"https://arsinakbari.github.io/arsin-ai/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web, Android","inLanguage":"fa","author":{"@type":"Person","name":"آرسین اکبری"},"description":"دستیار هوش مصنوعی فارسی با چت، ساخت عکس، فهم عکس و تماس صوتی و تصویری"}</script>
-</head>
-<body>
+<style>
+#loginOverlay{position:fixed;inset:0;z-index:9999;background:rgba(4,18,26,.92);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:20px}
+#loginOverlay .box{background:#0b2230;border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:28px;max-width:380px;width:100%;text-align:center;color:#fff;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+#loginOverlay img{width:84px;height:84px;border-radius:24%}
+#loginOverlay input{width:100%;box-sizing:border-box;margin:10px 0;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;font-size:1rem;text-align:center}
+#loginOverlay button{width:100%;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,#0e8ba0,#f5a623);color:#fff;font-weight:bold;font-size:1rem;cursor:pointer}
+#loginMsg{color:#ffd27d;min-height:1.4em;font-size:.9rem}
+</style></head>
+<body><div id="loginOverlay"><div class="box">
+<img src="logo.png" alt="Arsin AI"><h2>ورود به Arsin AI</h2>
+<p>ایمیلت رو وارد کن تا کد ورود برات ارسال بشه 📧</p>
+<input id="loginEmail" type="email" placeholder="example@gmail.com" dir="ltr">
+<input id="loginCode" inputmode="numeric" placeholder="کدی که به ایمیلت اومد" style="display:none">
+<button id="loginBtn">ارسال کد</button><p id="loginMsg"></p>
+</div></div>
+
 <div class="wrap">
 
   <div class="creator">
@@ -2067,6 +2081,33 @@ var APP_VERSION_CODE=14;
 fetch("version.json?t="+Date.now()).then(function(r){return r.json();}).then(function(v){
   if(v.versionCode>APP_VERSION_CODE)document.getElementById("updateBanner").style.display="";
 }).catch(function(){});
+</script>
+<script>
+var SB_URL="https://utsvimdvoubtaomocoex.supabase.co",SB_KEY="sb_publishable_W2WlOhqkcY63ZmLnbB6AEw_5q3_-Tpb";
+(function(){
+  var ov=document.getElementById("loginOverlay");
+  if(localStorage.getItem("arsinUser")){ov.style.display="none";return;}
+  var stage=1;
+  document.getElementById("loginBtn").addEventListener("click",function(){
+    var email=document.getElementById("loginEmail").value.trim();
+    var msg=document.getElementById("loginMsg"),btn=this;
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){msg.textContent="ایمیل درست وارد کن";return;}
+    btn.disabled=true;msg.textContent="در حال ارسال…";
+    if(stage===1){
+      fetch(SB_URL+"/auth/v1/otp",{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({email:email,create_user:true})})
+      .then(function(r){if(!r.ok)throw 0;stage=2;document.getElementById("loginCode").style.display="block";btn.textContent="ورود";msg.textContent="کد به ایمیلت ارسال شد ✅";})
+      .catch(function(){msg.textContent="ارسال نشد؛ دوباره تلاش کن";})
+      .finally(function(){btn.disabled=false;});
+    }else{
+      var code=document.getElementById("loginCode").value.trim();
+      fetch(SB_URL+"/auth/v1/verify",{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({email:email,token:code,type:"email"})})
+      .then(function(r){if(!r.ok)throw 0;return r.json();})
+      .then(function(j){localStorage.setItem("arsinUser",email);ov.style.display="none";})
+      .catch(function(){msg.textContent="کد اشتباهه؛ دوباره بزن";})
+      .finally(function(){btn.disabled=false;});
+    }
+  });
+})();
 </script>
 </body>
 </html>
