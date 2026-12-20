@@ -1550,7 +1550,7 @@ function aiChat(msgs,cb){
   var finished=false;
   function one(pr){
     return new Promise(function(resolve,reject){
-      var timer=setTimeout(function(){reject(new Error("timeout"));},25000);
+      var timer=setTimeout(function(){reject(new Error("timeout"));},12000);
       fetch(pr.url,{method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify({model:pr.model,messages:msgs,referrer:"arsinakbari.github.io"})})
       .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
