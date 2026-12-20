@@ -16,7 +16,13 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Arsin AI | هوش مصنوعی آرسین اکبری">
 <meta name="twitter:description" content="هوش مصنوعی فارسی آرسین اکبری؛ چت، ایده سریال، کپشن، پرامپت ویدیو و تماس صوتی و تصویری.">
-<link rel="icon" href="data:,">
+<meta name="theme-color" content="#0b6e7d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Arsin AI">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Arsin AI | هوش مصنوعی آرسین اکبری</title>
 <style>
 :root{
@@ -298,6 +304,7 @@ footer a{color:var(--brand);font-weight:bold;padding:6px 4px;display:inline-bloc
         <button class="btn video" id="startVideo" type="button">📹 تماس تصویری</button>
         <a class="btn" href="#imageMaker">🎨 ساخت عکس</a>
         <a class="btn" href="#chat">💬 شروع چت</a>
+        <button class="btn primary" id="installApp" type="button">📱 نصب روی گوشی</button>
       </div>
     </div>
     <div class="clock-box" aria-label="ساعت ایران">
@@ -1449,6 +1456,18 @@ $("callForm").addEventListener("submit",function(e){
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape"&&callOpen)closeCall();
 });
+})();
+</script>
+<script>
+(function(){
+  var deferred=null, btn=document.getElementById("installApp");
+  if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}
+  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;});
+  if(window.matchMedia("(display-mode: standalone)").matches&&btn){btn.textContent="✅ نصب شده";btn.disabled=true;}
+  if(btn)btn.addEventListener("click",function(){
+    if(deferred){deferred.prompt();deferred.userChoice.then(function(){deferred=null;});}
+    else{alert("برای نصب روی اندروید: با Chrome این صفحه را باز کن، روی سه‌نقطه بالای مرورگر بزن و «Install app» یا «Add to Home screen» را انتخاب کن.");}
+  });
 })();
 </script>
 </body>
