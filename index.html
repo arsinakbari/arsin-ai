@@ -1513,25 +1513,37 @@ function isLocalIntent(t){
   return /(عکس|تصویر|پوستر|کاور).*(بساز|درست کن|بکش)|ساعت|وقت|تاریخ|کار اضافه|کارها|گوگل|کوئیز|سازنده|کی ساخت|اسمم/.test(t)
     || /^[0-9۰-۹\s+\-*/×÷().=؟?]+$/.test(t);
 }
+function aiChat(msgs,cb){
+  var providers=[
+    {url:"https://api.llm7.io/v1/chat/completions",model:"default"},
+    {url:"https://api.free.ai/v1/chat/completions",model:"auto"},
+    {url:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",model:"Qwen2.5-VL-72B-Instruct"},
+    {url:"https://text.pollinations.ai/openai",model:"openai-fast"}
+  ],pi=0;
+  function attempt(){
+    if(pi>=providers.length){cb(null);return;}
+    var pr=providers[pi++],done=false;
+    var timer=setTimeout(function(){if(!done){done=true;attempt();}},40000);
+    fetch(pr.url,{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({model:pr.model,messages:msgs,referrer:"arsinakbari.github.io"})})
+    .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+    .then(function(j){
+      if(done)return;done=true;clearTimeout(timer);
+      var ans=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+      if(ans&&String(ans).trim())cb(String(ans).trim());
+      else attempt();
+    })
+    .catch(function(){if(!done){done=true;clearTimeout(timer);attempt();}});
+  }
+  attempt();
+}
 function smartBrain(text,cb){
   if(isLocalIntent(text)||!navigator.onLine){cb(brain(text));return;}
   chatHistory.push({role:"user",content:text});
   var msgs=[{role:"system",content:"تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. همیشه به فارسی روان و صمیمی جواب بده، مگر کاربر زبان دیگری بخواهد. به هر سؤالی دقیق و مفید جواب بده؛ برای درس و مدرسه ساده و قدم‌به‌قدم توضیح بده. اگر چیزی را نمی‌دانی صادقانه بگو. جواب‌ها را کوتاه ولی کامل نگه دار."}]
     .concat(chatHistory.slice(-8));
-  var done=false;
-  var timer=setTimeout(function(){if(!done){done=true;cb(brain(text));}},60000);
-  fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({model:"openai-fast",messages:msgs,referrer:"arsinakbari.github.io"})})
-  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
-  .then(function(j){
-    if(done)return;done=true;clearTimeout(timer);
-    var ans=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
-    if(!ans)throw new Error("empty");
-    chatHistory.push({role:"assistant",content:ans});
-    cb({text:ans.trim()});
-  })
-  .catch(function(){
-    if(done)return;done=true;clearTimeout(timer);
+  aiChat(msgs,function(ans){
+    if(ans){chatHistory.push({role:"assistant",content:ans});cb({text:ans});return;}
     var r=brain(text);
     cb({text:r.text+"\n\n(مغز آنلاین الان شلوغ است؛ چند ثانیه دیگر دوباره بپرس تا جواب کامل‌تری بدهم.)",google:r.google});
   });
@@ -1604,25 +1616,9 @@ function visionBatch(question,photos,cb){
   var content=[{type:"text",text:(question||"این عکس‌ها را دقیق ببین و به فارسی توضیح بده.")+
     "\nبه فارسی روان و صمیمی جواب بده. اگر سؤال درسی/ریاضی است، قدم‌به‌قدم حل کن و جواب نهایی را مشخص کن. اگر چند عکس است، به هر عکس جداگانه اشاره کن."}];
   photos.forEach(function(ph){content.push({type:"image_url",image_url:{url:ph.dataUrl}});});
-  var models=["openai","openai-large","gemini","openai"],mi=0;
-  function attempt(){
-    if(mi>=models.length){cb(null);return;}
-    var model=models[mi++],done=false;
-    var timer=setTimeout(function(){if(!done){done=true;attempt();}},45000);
-    fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({model:model,referrer:"arsinakbari.github.io",messages:[
-        {role:"system",content:"تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. عکس‌ها را دقیق تحلیل کن و به فارسی جواب بده."},
-        {role:"user",content:content}]})})
-    .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
-    .then(function(j){
-      if(done)return;done=true;clearTimeout(timer);
-      var ans=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
-      if(ans&&String(ans).trim())cb(String(ans).trim());
-      else setTimeout(attempt,3000);
-    })
-    .catch(function(){if(!done){done=true;clearTimeout(timer);setTimeout(attempt,3000);}});
-  }
-  attempt();
+  aiChat([
+    {role:"system",content:"تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. عکس‌ها را دقیق تحلیل کن و به فارسی جواب بده."},
+    {role:"user",content:content}],cb);
 }
 function sendPhotosChat(text,photos){
   addMsgWithPhotos(text,photos);
@@ -1860,23 +1856,14 @@ function transcribeAudio(blob){
   reader.onload=function(){
     var b64=String(reader.result).split(",")[1]||"";
     var fmt=(blob.type.indexOf("mp4")>-1||blob.type.indexOf("m4a")>-1)?"mp4":(blob.type.indexOf("ogg")>-1?"ogg":"webm");
-    function attempt(model){
-      return fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({model:model,referrer:"arsinakbari.github.io",messages:[{role:"user",content:[
-          {type:"text",text:"این صدای فارسی را دقیق به متن تبدیل کن. فقط متن گفته‌شده را بنویس، هیچ توضیح اضافه‌ای نده."},
-          {type:"input_audio",input_audio:{data:b64,format:fmt}}]}]})})
-      .then(function(r){return r.json();})
-      .then(function(j){
-        var t=j&&j.choices&&j.choices[0]&&j.choices[0].message?String(j.choices[0].message.content||"").trim():"";
-        if(!t)throw new Error("empty");
-        return t;
-      });
-    }
-    attempt("openai-audio").catch(function(){return attempt("openai");})
-    .then(function(t){if(callOpen)answerInCall(t);})
-    .catch(function(){
-      showError("صدایت فهمیده نشد؛ اینترنت را بررسی کن و دوباره دکمه «حرف بزن» را بزن.");
-      setStatus("دکمه «حرف بزن» را بزن.");
+    aiChat([{role:"user",content:[
+      {type:"text",text:"این صدای فارسی را دقیق به متن تبدیل کن. فقط متن گفته‌شده را بنویس، هیچ توضیح اضافه‌ای نده."},
+      {type:"input_audio",input_audio:{data:b64,format:fmt}}]}],function(t){
+      if(t&&callOpen)answerInCall(t);
+      else if(callOpen){
+        showError("صدایت فهمیده نشد؛ دوباره دکمه «حرف بزن» را بزن.");
+        setStatus("دکمه «حرف بزن» را بزن.");
+      }
     });
   };
   reader.readAsDataURL(blob);
