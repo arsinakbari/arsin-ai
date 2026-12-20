@@ -1411,21 +1411,39 @@ addMsg("bot","سلام! 👋 من Arsin AI هستم، ساخته آرسین اک
 
 /* ---------------- صدا ---------------- */
 var muted=false;
+var ttsAudio=null;
+function speakOnline(clean,stage,onDone){
+  try{
+    if(ttsAudio){ttsAudio.pause();ttsAudio=null;}
+    var short=clean.length>220?clean.slice(0,220):clean;
+    ttsAudio=new Audio("https://text.pollinations.ai/"+encodeURIComponent("به فارسی بخوان: "+short)+"?model=openai-audio&voice=nova");
+    stage.classList.add("speaking");
+    ttsAudio.onended=ttsAudio.onerror=function(){stage.classList.remove("speaking");if(onDone)onDone();};
+    var pr=ttsAudio.play();
+    if(pr&&pr.catch)pr.catch(function(){stage.classList.remove("speaking");if(onDone)onDone();});
+  }catch(e){stage.classList.remove("speaking");if(onDone)onDone();}
+}
 function speak(text,onDone){
   var stage=$("callStage");
-  if(muted||!("speechSynthesis" in window)){if(onDone)onDone();return;}
-  try{
-    window.speechSynthesis.cancel();
-    var u=new SpeechSynthesisUtterance(String(text).replace(/[💡✍️🎬🧬🕐🧮📞📹✅🔎👋😊🎉🏁❌✔️↩️🗑️🔇🎙️📴✨🥹🌧️🏠🪟🐟😄🤔📅]/g,""));
-    u.lang="fa-IR";u.rate=0.98;
+  if(muted){if(onDone)onDone();return;}
+  var clean=String(text).replace(/[💡✍️🎬🧬🕐🧮📞📹✅🔎👋😊🎉🏁❌✔️↩️🗑️🔇🎙️📴✨🥹🌧️🏠🪟🐟😄🤔📅]/g,"").trim();
+  if(!clean){if(onDone)onDone();return;}
+  var faVoice=null;
+  if("speechSynthesis" in window){
     var voices=window.speechSynthesis.getVoices()||[];
     for(var i=0;i<voices.length;i++){
-      if(voices[i].lang&&voices[i].lang.toLowerCase().indexOf("fa")===0){u.voice=voices[i];break;}
+      if(voices[i].lang&&voices[i].lang.toLowerCase().indexOf("fa")===0){faVoice=voices[i];break;}
     }
+  }
+  if(!faVoice){speakOnline(clean,stage,onDone);return;}
+  try{
+    window.speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(clean);
+    u.lang="fa-IR";u.rate=0.98;u.voice=faVoice;
     u.onstart=function(){stage.classList.add("speaking");};
     u.onend=u.onerror=function(){stage.classList.remove("speaking");if(onDone)onDone();};
     window.speechSynthesis.speak(u);
-  }catch(e){stage.classList.remove("speaking");if(onDone)onDone();}
+  }catch(e){speakOnline(clean,stage,onDone);}
 }
 if("speechSynthesis" in window){window.speechSynthesis.getVoices();}
 
@@ -1629,7 +1647,7 @@ document.addEventListener("keydown",function(e){
 })();
 </script>
 <script>
-var APP_VERSION_CODE=10;
+var APP_VERSION_CODE=11;
 fetch("version.json?t="+Date.now()).then(function(r){return r.json();}).then(function(v){
   if(v.versionCode>APP_VERSION_CODE)document.getElementById("updateBanner").style.display="";
 }).catch(function(){});
