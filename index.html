@@ -1841,13 +1841,75 @@ function answerInCall(text){
     });
   });
 }
-function startListening(){
-  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){
-    showError("تشخیص گفتار در این مرورگر نیست؛ با Chrome یا Safari جدید باز کن.");
-    setStatus("دکمه «حرف بزن» را بزن.");
+var mediaRecorder=null,recordChunks=[],recording=false,recordStream=null;
+function stopRecordingUI(){
+  recording=false;
+  $("callStage").classList.remove("listening");
+  $("micBtn").setAttribute("aria-pressed","false");
+  $("micBtn").textContent="🎙️ حرف بزن";
+}
+function transcribeAudio(blob){
+  setStatus("⏳ در حال فهمیدن صدایت…");
+  var reader=new FileReader();
+  reader.onload=function(){
+    var b64=String(reader.result).split(",")[1]||"";
+    var fmt=(blob.type.indexOf("mp4")>-1||blob.type.indexOf("m4a")>-1)?"mp4":(blob.type.indexOf("ogg")>-1?"ogg":"webm");
+    function attempt(model){
+      return fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({model:model,referrer:"arsinakbari.github.io",messages:[{role:"user",content:[
+          {type:"text",text:"این صدای فارسی را دقیق به متن تبدیل کن. فقط متن گفته‌شده را بنویس، هیچ توضیح اضافه‌ای نده."},
+          {type:"input_audio",input_audio:{data:b64,format:fmt}}]}]})})
+      .then(function(r){return r.json();})
+      .then(function(j){
+        var t=j&&j.choices&&j.choices[0]&&j.choices[0].message?String(j.choices[0].message.content||"").trim():"";
+        if(!t)throw new Error("empty");
+        return t;
+      });
+    }
+    attempt("openai-audio").catch(function(){return attempt("openai");})
+    .then(function(t){if(callOpen)answerInCall(t);})
+    .catch(function(){
+      showError("صدایت فهمیده نشد؛ اینترنت را بررسی کن و دوباره دکمه «حرف بزن» را بزن.");
+      setStatus("دکمه «حرف بزن» را بزن.");
+    });
+  };
+  reader.readAsDataURL(blob);
+}
+function startRecording(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==="undefined"){
+    showError("میکروفون در این مرورگر در دسترس نیست.");
     return;
   }
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
+    recordStream=s;recordChunks=[];
+    var mime="";
+    ["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg"].forEach(function(m){
+      if(!mime&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))mime=m;
+    });
+    mediaRecorder=mime?new MediaRecorder(s,{mimeType:mime}):new MediaRecorder(s);
+    mediaRecorder.ondataavailable=function(e){if(e.data&&e.data.size)recordChunks.push(e.data);};
+    mediaRecorder.onstop=function(){
+      var blob=new Blob(recordChunks,{type:mediaRecorder.mimeType||mime||"audio/mp4"});
+      if(recordStream){recordStream.getTracks().forEach(function(tr){tr.stop();});recordStream=null;}
+      stopRecordingUI();
+      if(blob.size>800)transcribeAudio(blob);
+      else{showError("صدایی ضبط نشد؛ دوباره تلاش کن.");setStatus("دکمه «حرف بزن» را بزن.");}
+    };
+    mediaRecorder.start();
+    recording=true;clearError();
+    $("callStage").classList.add("listening");
+    $("micBtn").setAttribute("aria-pressed","true");
+    $("micBtn").textContent="⏹️ تموم شد، بفرست";
+    setStatus("🎙️ دارم ضبط می‌کنم… حرف بزن، بعد «تموم شد» را بزن.");
+    setTimeout(function(){if(recording&&mediaRecorder&&mediaRecorder.state==="recording")mediaRecorder.stop();},30000);
+  }).catch(function(){
+    showError("اجازه میکروفون داده نشد. در تنظیمات Safari برای این سایت میکروفون را Allow کن.");
+    setStatus("دکمه «حرف بزن» را بزن.");
+  });
+}
+function startListening(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){startRecording();return;}
   clearError();
   try{
     recognition=new SR();
@@ -1869,14 +1931,11 @@ function startListening(){
     recognition.onerror=function(ev){
       stopListening();
       var code=ev&&ev.error?ev.error:"";
-      if(code==="not-allowed"||code==="service-not-allowed")
-        showError("میکروفون باز نشد. دکمه «🎙️ حرف بزن» را بزن و اگر پرسید Allow را انتخاب کن.");
+      if(code==="not-allowed"||code==="service-not-allowed"||code==="network"){startRecording();return;}
       else if(code==="no-speech")
         showError("صدایی نشنیدم. دوباره دکمه «حرف بزن» را بزن و نزدیک میکروفون حرف بزن.");
       else if(code==="audio-capture")
         showError("میکروفونی پیدا نشد.");
-      else if(code==="network")
-        showError("تشخیص گفتار به اینترنت نیاز دارد و الان در دسترس نیست.");
       else if(code!=="aborted")
         showError("تشخیص گفتار متوقف شد. دکمه «حرف بزن» را دوباره بزن.");
       setStatus("دکمه «حرف بزن» را بزن.");
@@ -1915,6 +1974,8 @@ function openCall(video){
 }
 function closeCall(){
   callOpen=false;
+  if(recording&&mediaRecorder&&mediaRecorder.state==="recording"){try{mediaRecorder.stop();}catch(e){}}
+  stopRecordingUI();
   stopListening();
   stopStream();
   if("speechSynthesis" in window)window.speechSynthesis.cancel();
@@ -1927,6 +1988,7 @@ $("startVoice").addEventListener("click",function(){openCall(false);});
 $("startVideo").addEventListener("click",function(){openCall(true);});
 $("endCallBtn").addEventListener("click",closeCall);
 $("micBtn").addEventListener("click",function(){
+  if(recording&&mediaRecorder&&mediaRecorder.state==="recording"){mediaRecorder.stop();return;}
   if(listening)stopListening();else startListening();
 });
 $("camBtn").addEventListener("click",function(){
