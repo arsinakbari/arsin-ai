@@ -546,6 +546,14 @@ footer a:hover{text-decoration:underline}
         </div>
         <p class="hint">کلمه‌هایی مثل «باران»، «دریا»، «جنگل»، «شهر»، «فضا»، «ماه»، «برف»، «گل»، «خانه» و «عشق» صحنه و رنگ عکس را عوض می‌کنند.</p>
       </section>
+      <section class="card" id="videoMaker">
+        <h2>🎬 ساخت ویدیو</h2>
+        <p class="sub">توضیح ویدیو را بنویس تا با هوش مصنوعی ویدیو ساخته شود؛ چند دقیقه طول می‌کشد.</p>
+        <textarea id="vidDesc" rows="2" placeholder="مثلاً: دختربچه‌ای زیر باران می‌دود" style="width:100%">دختربچه‌ای زیر باران می‌دود</textarea>
+        <div class="img-actions"><button class="btn primary" id="vidMake" type="button">🎬 بساز ویدیو</button><a class="btn" id="vidDownload" style="display:none" download="arsin-ai-video.mp4">⬇️ دانلود ویدیو</a></div>
+        <video id="aiVideo" controls playsinline style="display:none;max-width:100%;border-radius:14px"></video>
+        <p class="img-status" id="vidStatus"></p>
+      </section>
     </main>
 
     <aside>
@@ -2070,5 +2078,16 @@ fetch("version.json?t="+Date.now()).then(function(r){return r.json();}).then(fun
 }).catch(function(){});
 </script>
 <div style="text-align:center;padding:14px;color:#8aa">👀 بازدید سایت: <span id="visitCount">…</span></div><script>fetch("https://api.counterapi.dev/v2/arsin-ai/visits/up").then(r=>r.json()).then(d=>{document.getElementById("visitCount").textContent=(d.count||d.data?.count||d.value||"").toLocaleString("fa-IR")}).catch(()=>{})</script>
+<script>
+document.getElementById("vidMake").addEventListener("click",async function(){
+ var desc=document.getElementById("vidDesc").value.trim(),st=document.getElementById("vidStatus"),v=document.getElementById("aiVideo"),dl=document.getElementById("vidDownload");
+ if(!desc){st.textContent="توضیح ویدیو رو بنویس";return;}
+ st.textContent="🎬 در حال ساخت ویدیو… چند دقیقه صبر کن";v.style.display="none";dl.style.display="none";
+ var prompt=desc+", cinematic, realistic, smooth motion, high quality";
+ var urls=["https://gen.pollinations.ai/video/"+encodeURIComponent(prompt)+"?model=wan","https://gen.pollinations.ai/video/"+encodeURIComponent(prompt)];
+ for(var i=0;i<urls.length;i++){try{var r=await fetch(urls[i]);if(r.ok){var b=await r.blob();if(b.size>100000){var u=URL.createObjectURL(b);v.src=u;v.style.display="block";dl.href=u;dl.style.display="inline-block";st.textContent="✅ ویدیو آماده شد";return;}}}catch(e){}}
+ st.textContent="⚠️ سرویس ویدیو الان شلوغه؛ چند دقیقه دیگه دوباره بزن";
+});
+</script>
 </body>
 </html>
