@@ -1538,8 +1538,8 @@ function isLocalIntent(t){
 }
 function aiChat(msgs,cb){
   var providers=[
-    {url:"https://api.llm7.io/v1/chat/completions",model:"default"},
     {url:"https://api.free.ai/v1/chat/completions",model:"auto"},
+    {url:"https://text.pollinations.ai/openai",model:"openai-fast"},
     {url:"https://text.pollinations.ai/openai",model:"openai-fast"},
     {url:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",model:"Qwen2.5-VL-72B-Instruct"},
     {url:"https://api.free.ai/v1/chat/completions",model:"auto-fast"},
