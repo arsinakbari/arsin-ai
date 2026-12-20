@@ -1031,7 +1031,7 @@ function generateImage(newVariant){
   var desc=($("imgDesc").value||"").trim()||"منظره‌ای زیبا";
   var style=$("imgStyle").value,sizeKey=$("imgSize").value;
   var dims={vertical:[720,1280],square:[1024,1024],landscape:[1280,720]}[sizeKey]||[720,1280];
-  var seed=hashSeed(desc+style+sizeKey)%100000+imgVariant*7919;
+  var seed=(hashSeed(desc+style+sizeKey)%100000+imgVariant*7919+Math.floor(Math.random()*100000))%1000000;
   var url="https://image.pollinations.ai/prompt/"+encodeURIComponent(aiPrompt(desc,style))+
     "?width="+dims[0]+"&height="+dims[1]+"&model=flux&seed="+seed+"&nologo=true&referrer=arsinakbari.github.io";
   var img=$("aiImg"),canvas=$("imgCanvas");
@@ -1043,7 +1043,7 @@ function generateImage(newVariant){
     attempt++;
     var probe=new Image();
     var timer=setTimeout(function(){
-      if(attempt<2){$("imgStatus").textContent="⏳ کمی طول کشید؛ دارم با مدل سریع‌تر دوباره می‌سازم…";
+      if(attempt<3){$("imgStatus").textContent="⏳ کمی طول کشید؛ دارم با مدل سریع‌تر دوباره می‌سازم…";
         tryLoad(u.replace("model=flux","model=turbo").replace(/seed=\d+/,"seed="+(seed+attempt*131)));}
     },30000);
     probe.onload=function(){
@@ -1054,8 +1054,8 @@ function generateImage(newVariant){
     };
     probe.onerror=function(){
       clearTimeout(timer);
-      if(attempt<2){$("imgStatus").textContent="⏳ نشد؛ دارم دوباره امتحان می‌کنم…";
-        setTimeout(function(){tryLoad(u.replace("model=flux","model=turbo").replace(/seed=\d+/,"seed="+(seed+attempt*131)));},3000);return;}
+      if(attempt<3){$("imgStatus").textContent="⏳ سرویس عکس شلوغ است؛ چند ثانیه دیگر خودش دوباره امتحان می‌کند…";
+        setTimeout(function(){tryLoad(u.replace("model=flux","model=turbo").replace(/seed=\d+/,"seed="+(seed+attempt*131+Math.floor(Math.random()*9999))));},16000);return;}
       $("imgMake").disabled=false;$("imgAgain").disabled=false;
       $("imgStatus").textContent="⚠️ سرویس عکس آنلاین جواب نداد؛ پوستر روی دستگاه را ساختم. اینترنت را چک کن و دوباره امتحان کن.";
       img.style.display="none";canvas.style.display="";generatePoster(false);
@@ -1629,7 +1629,7 @@ document.addEventListener("keydown",function(e){
 })();
 </script>
 <script>
-var APP_VERSION_CODE=9;
+var APP_VERSION_CODE=10;
 fetch("version.json?t="+Date.now()).then(function(r){return r.json();}).then(function(v){
   if(v.versionCode>APP_VERSION_CODE)document.getElementById("updateBanner").style.display="";
 }).catch(function(){});
