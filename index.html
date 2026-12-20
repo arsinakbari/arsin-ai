@@ -1534,33 +1534,44 @@ function aiChat(msgs,cb){
   var providers=[
     {url:"https://api.llm7.io/v1/chat/completions",model:"default"},
     {url:"https://api.free.ai/v1/chat/completions",model:"auto"},
-    {url:"https://api.free.ai/v1/chat/completions",model:"auto-fast"},
+    {url:"https://text.pollinations.ai/openai",model:"openai-fast"},
     {url:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",model:"Qwen2.5-VL-72B-Instruct"},
+    {url:"https://api.free.ai/v1/chat/completions",model:"auto-fast"},
     {url:"https://api.kilo.ai/api/gateway/chat/completions",model:"prime-intellect/intellect-4:free"},
     {url:"https://api.llm7.io/v1/chat/completions",model:"gpt-oss:20b"},
-    {url:"https://api.free.ai/v1/chat/completions",model:"auto-coding"},
-    {url:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",model:"Qwen3-VL-32B-Instruct"},
-    {url:"https://api.kilo.ai/api/gateway/chat/completions",model:"nvidia/nemotron-3.5-lightning:free"},
-    {url:"https://api.llm7.io/v1/chat/completions",model:"mistral-Nemo-Instruct-2407"},
-    {url:"https://text.pollinations.ai/openai",model:"openai-fast"},
-    {url:"https://api.llm7.io/v1/chat/completions",model:"default"}
-  ],pi=0;
-  function attempt(){
-    if(pi>=providers.length){cb(null);return;}
-    var pr=providers[pi++],done=false;
-    var timer=setTimeout(function(){if(!done){done=true;attempt();}},40000);
-    fetch(pr.url,{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({model:pr.model,messages:msgs,referrer:"arsinakbari.github.io"})})
-    .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
-    .then(function(j){
-      if(done)return;done=true;clearTimeout(timer);
-      var ans=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
-      if(ans&&String(ans).trim())cb(String(ans).trim());
-      else attempt();
-    })
-    .catch(function(){if(!done){done=true;clearTimeout(timer);attempt();}});
+    {url:"https://api.free.ai/v1/chat/completions",model:"auto-coding"}
+  ];
+  var finished=false;
+  function one(pr){
+    return new Promise(function(resolve,reject){
+      var timer=setTimeout(function(){reject(new Error("timeout"));},25000);
+      fetch(pr.url,{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({model:pr.model,messages:msgs,referrer:"arsinakbari.github.io"})})
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+      .then(function(j){
+        clearTimeout(timer);
+        var ans=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+        if(ans&&String(ans).trim())resolve(String(ans).trim());
+        else reject(new Error("empty"));
+      })
+      .catch(function(e){clearTimeout(timer);reject(e);});
+    });
   }
-  attempt();
+  function batch(i){
+    if(finished)return;
+    if(i>=providers.length){finished=true;cb(null);return;}
+    var group=providers.slice(i,i+4).map(one);
+    var pending=group.length;
+    group.forEach(function(pr){
+      pr.then(function(ans){
+        if(!finished){finished=true;cb(ans);}
+      }).catch(function(){
+        pending--;
+        if(pending===0&&!finished)batch(i+4);
+      });
+    });
+  }
+  batch(0);
 }
 function smartBrain(text,cb){
   if(isLocalIntent(text)||!navigator.onLine){cb(brain(text));return;}
