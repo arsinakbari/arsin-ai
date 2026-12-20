@@ -349,6 +349,9 @@ label[for="imgMode"],#imgMode{display:none}
     </div>
   </header>
 
+  <div id="updateBanner" style="display:none;text-align:center;margin:10px 0">
+    <a class="btn primary" href="ArsinAI.apk" download>⬆️ نسخه جدید Arsin AI آماده است؛ دانلود کن</a>
+  </div>
   <div class="grid">
     <main>
       <section class="card" id="chat" aria-label="چت فارسی با Arsin AI">
@@ -1584,6 +1587,12 @@ document.addEventListener("keydown",function(e){
     else{alert("برای نصب روی اندروید: با Chrome این صفحه را باز کن، روی سه‌نقطه بالای مرورگر بزن و «Install app» یا «Add to Home screen» را انتخاب کن.");}
   });
 })();
+</script>
+<script>
+var APP_VERSION_CODE=6;
+fetch("version.json?t="+Date.now()).then(function(r){return r.json();}).then(function(v){
+  if(v.versionCode>APP_VERSION_CODE)document.getElementById("updateBanner").style.display="";
+}).catch(function(){});
 </script>
 </body>
 </html>
