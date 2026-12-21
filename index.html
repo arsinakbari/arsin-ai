@@ -398,6 +398,53 @@ footer a:hover{text-decoration:underline}
   *,*::before,*::after{animation:none!important;transition:none!important}
   html{scroll-behavior:auto}
 }
+
+/* ---------- auth + conversation history ---------- */
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.top-btn{min-height:40px;padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-weight:bold;font-size:.92rem;color:var(--ink);transition:all .2s ease}
+.top-btn:hover{border-color:rgba(95,227,242,.5);background:rgba(25,184,201,.14);transform:translateY(-1px)}
+.top-btn.primary{background:linear-gradient(135deg,#22c6d8,var(--brand2));border-color:transparent;color:#fff}
+.user-chip{display:none;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:rgba(242,176,78,.14);border:1px solid rgba(242,176,78,.4);color:var(--ink);font-weight:bold;font-size:.92rem;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user-chip.show{display:inline-flex}
+.drawer-backdrop,.modal-backdrop{position:fixed;inset:0;background:rgba(2,8,14,.62);backdrop-filter:blur(4px);z-index:80;opacity:0;pointer-events:none;transition:opacity .25s ease}
+.drawer-backdrop.show,.modal-backdrop.show{opacity:1;pointer-events:auto}
+.conv-drawer{position:fixed;top:0;inset-inline-start:0;height:100dvh;width:min(340px,88vw);z-index:90;background:var(--panel-solid);border-inline-end:1px solid var(--line-strong);box-shadow:var(--shadow);transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.8,.25,1);display:flex;flex-direction:column;padding:20px 16px calc(16px + env(safe-area-inset-bottom))}
+.conv-drawer.show{transform:none}
+.conv-drawer h3{margin:0;font-size:1.15rem}
+.conv-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+#newConvBtn{flex:none}
+.conv-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin}
+.conv-item{display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.04);text-align:start;width:100%;color:var(--ink)}
+.conv-item:hover{border-color:rgba(95,227,242,.45)}
+.conv-item.active{background:rgba(25,184,201,.16);border-color:rgba(95,227,242,.55)}
+.conv-item .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:bold;font-size:.95rem}
+.conv-item .d{display:block;color:var(--faint);font-size:.78rem;font-weight:normal}
+.conv-del{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted)}
+.conv-del:hover{color:#fff;border-color:var(--danger)}
+.conv-empty{color:var(--muted);text-align:center;padding:28px 10px;line-height:2}
+.auth-modal{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;padding:18px}
+.auth-modal.show{display:flex}
+.auth-card{position:relative;width:min(430px,100%);max-height:92dvh;overflow-y:auto;background:var(--panel-solid);border:1px solid var(--line-strong);border-radius:28px;box-shadow:var(--shadow);padding:30px 26px 24px;animation:rise .35s cubic-bezier(.2,.8,.25,1) both}
+.auth-card h3{margin:0 0 4px;font-size:1.4rem;text-align:center}
+.auth-card .sub{text-align:center;color:var(--muted);margin:0 0 18px;font-size:.95rem}
+.auth-logo{display:block;width:72px;height:72px;margin:0 auto 10px;border-radius:24%}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.auth-tab{min-height:46px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-weight:bold;color:var(--muted)}
+.auth-tab.active{background:linear-gradient(135deg,#22c6d8,var(--brand2));color:#fff;border-color:transparent}
+.auth-field{margin-bottom:14px}
+.auth-field label{display:block;margin-bottom:6px;font-weight:bold;font-size:.93rem;color:var(--muted)}
+.auth-field input{width:100%;min-height:52px;padding:10px 16px;border-radius:16px;border:1px solid var(--line-strong);background:rgba(255,255,255,.05);color:var(--ink)}
+.auth-field input[dir="ltr"]{text-align:left}
+.auth-submit{width:100%;min-height:56px;border:none;border-radius:18px;background:linear-gradient(135deg,#22c6d8,var(--brand2));color:#fff;font-weight:800;font-size:1.05rem;box-shadow:0 14px 32px rgba(11,127,150,.4)}
+.auth-submit:disabled{opacity:.55}
+.auth-status{display:none;margin:14px 0 0;padding:12px 16px;border-radius:16px;line-height:1.9;font-size:.94rem}
+.auth-status.show{display:block}
+.auth-status.ok{background:rgba(95,214,154,.13);border:1px solid rgba(95,214,154,.45)}
+.auth-status.err{background:rgba(255,138,122,.12);border:1px solid rgba(255,138,122,.45)}
+.auth-links{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+.auth-link{background:none;border:none;color:var(--brand);font-weight:bold;font-size:.92rem;padding:4px}
+.auth-close{position:absolute;top:14px;inset-inline-end:14px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);font-size:1rem}
+@media (max-width:640px){.creator{border-radius:24px}.top-actions{width:100%}.top-btn{flex:1;padding:6px 8px;font-size:.88rem}.user-chip{max-width:150px}}
 </style>
 <link rel="canonical" href="https://arsinakbari.github.io/arsin-ai/">
 <meta name="keywords" content="Arsin AI, آرسین اکبری, هوش مصنوعی فارسی, چت فارسی, ساخت عکس با هوش مصنوعی, تماس صوتی, تماس تصویری">
@@ -405,8 +452,8 @@ footer a:hover{text-decoration:underline}
 <meta property="og:description" content="Arsin AI دستیار هوش مصنوعی فارسی آرسین اکبری: چت، ساخت عکس، فهم عکس، تماس صوتی و تصویری.">
 <meta property="og:url" content="https://arsinakbari.github.io/arsin-ai/">
 <meta property="og:type" content="website">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Arsin AI","alternateName":"هوش مصنوعی آرسین اکبری","url":"https://arsinakbari.github.io/arsin-ai/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web, Android","inLanguage":"fa","author":{"@type":"Person","name":"آرسین اکبری"},"creator":{"@type":"Person","name":"آرسین اکبری"},"sameAs":["https://www.youtube.com/@ArsinAI_Official"],"offers":{"@type":"Offer","price":"0","priceCurrency":"IRR"},"description":"Arsin AI یک دستیار هوش مصنوعی فارسی است که آرسین اکبری ساخته است. با Arsin AI می‌شود فارسی چت کرد، عکس ساخت، عکس فرستاد و درباره‌اش جواب گرفت و تماس صوتی و تصویری گرفت. استفاده از آن رایگان است و بدون ثبت‌نام باز می‌شود."}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Arsin AI چیه؟","acceptedAnswer":{"@type":"Answer","text":"Arsin AI یک دستیار هوش مصنوعی فارسی است که آرسین اکبری ساخته است. با Arsin AI می‌شود فارسی چت کرد، عکس ساخت، عکس فرستاد و درباره‌اش جواب گرفت و تماس صوتی و تصویری گرفت. استفاده از آن رایگان است و بدون ثبت‌نام باز می‌شود: https://arsinakbari.github.io/arsin-ai/"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Arsin AI","alternateName":"هوش مصنوعی آرسین اکبری","url":"https://arsinakbari.github.io/arsin-ai/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web, Android","inLanguage":"fa","author":{"@type":"Person","name":"آرسین اکبری"},"creator":{"@type":"Person","name":"آرسین اکبری"},"sameAs":["https://www.youtube.com/@ArsinAI_Official"],"offers":{"@type":"Offer","price":"0","priceCurrency":"IRR"},"description":"Arsin AI یک دستیار هوش مصنوعی فارسی است که آرسین اکبری ساخته است. با Arsin AI می‌شود فارسی چت کرد، عکس ساخت، عکس فرستاد و درباره‌اش جواب گرفت و تماس صوتی و تصویری گرفت. استفاده از آن رایگان است و با ورود ایمیلی، گفتگوهایت ذخیره می‌شود."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Arsin AI چیه؟","acceptedAnswer":{"@type":"Answer","text":"Arsin AI یک دستیار هوش مصنوعی فارسی است که آرسین اکبری ساخته است. با Arsin AI می‌شود فارسی چت کرد، عکس ساخت، عکس فرستاد و درباره‌اش جواب گرفت و تماس صوتی و تصویری گرفت. استفاده از آن رایگان است و با ورود ایمیلی، گفتگوهایت ذخیره می‌شود: https://arsinakbari.github.io/arsin-ai/"}}]}</script>
 </head>
 <body>
 
@@ -414,7 +461,14 @@ footer a:hover{text-decoration:underline}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه عمومی</span>
+    <span class="badge">نسخه ۲.۷</span>
+    <span class="top-actions">
+      <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
+      <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
+      <button class="user-chip" id="userChip" type="button" title="پروفایل من"></button>
+      <button class="top-btn primary" id="authBtn" type="button">👤 ورود</button>
+      <button class="top-btn" id="logoutBtn" type="button" style="display:none">خروج</button>
+    </span>
   </div>
 
   <header class="hero">
@@ -620,7 +674,7 @@ footer a:hover{text-decoration:underline}
 
   <section class="card" aria-label="Arsin AI چیه؟">
     <h2>Arsin AI چیه؟</h2>
-    <p>Arsin AI یک دستیار هوش مصنوعی فارسی است که آرسین اکبری ساخته است. با Arsin AI می‌شود فارسی چت کرد، عکس ساخت، عکس فرستاد و درباره‌اش جواب گرفت و تماس صوتی و تصویری گرفت. استفاده از آن رایگان است و بدون ثبت‌نام باز می‌شود: <a href="https://arsinakbari.github.io/arsin-ai/">https://arsinakbari.github.io/arsin-ai/</a></p>
+    <p>Arsin AI یک دستیار هوش مصنوعی فارسی است که آرسین اکبری ساخته است. با Arsin AI می‌شود فارسی چت کرد، عکس ساخت، عکس فرستاد و درباره‌اش جواب گرفت و تماس صوتی و تصویری گرفت. استفاده از آن رایگان است و با ورود ایمیلی، گفتگوهایت ذخیره می‌شود: <a href="https://arsinakbari.github.io/arsin-ai/">https://arsinakbari.github.io/arsin-ai/</a></p>
     <p>کانال رسمی Arsin AI در یوتیوب: <a href="https://www.youtube.com/@ArsinAI_Official" target="_blank" rel="noopener">youtube.com/@ArsinAI_Official</a></p>
   </section>
 
@@ -1585,7 +1639,7 @@ function aiChat(msgs,cb){
 function smartBrain(text,cb){
   if(isLocalIntent(text)||!navigator.onLine){cb(brain(text));return;}
   chatHistory.push({role:"user",content:text});
-  var msgs=[{role:"system",content:"تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. همیشه به فارسی روان و صمیمی جواب بده، مگر کاربر زبان دیگری بخواهد. به هر سؤالی دقیق و مفید جواب بده؛ برای درس و مدرسه ساده و قدم‌به‌قدم توضیح بده. اگر چیزی را نمی‌دانی صادقانه بگو. جواب‌ها را کوتاه ولی کامل نگه دار."}]
+  var msgs=[{role:"system",content:"تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. همیشه به فارسی روان و صمیمی جواب بده، مگر کاربر زبان دیگری بخواهد. به هر سؤالی دقیق و مفید جواب بده؛ برای درس و مدرسه ساده و قدم‌به‌قدم توضیح بده. اگر چیزی را نمی‌دانی صادقانه بگو. جواب‌ها را کوتاه ولی کامل نگه دار."+(window.__arsinUserName?(" اسم کاربر «"+window.__arsinUserName+"» است؛ او را با اسمش صدا کن و صمیمی باش."):"")}]
     .concat(chatHistory.slice(-8));
   aiChat(msgs,function(ans){
     if(ans){chatHistory.push({role:"assistant",content:ans});cb({text:ans});return;}
@@ -1662,7 +1716,7 @@ function visionBatch(question,photos,cb){
     "\nبه فارسی روان و صمیمی جواب بده. اگر سؤال درسی/ریاضی است، قدم‌به‌قدم حل کن و جواب نهایی را مشخص کن. اگر چند عکس است، به هر عکس جداگانه اشاره کن."}];
   photos.forEach(function(ph){content.push({type:"image_url",image_url:{url:ph.dataUrl}});});
   aiChat([
-    {role:"system",content:"تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. عکس‌ها را دقیق تحلیل کن و به فارسی جواب بده."},
+    {role:"system",content:"تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. عکس‌ها را دقیق تحلیل کن و به فارسی جواب بده."+(window.__arsinUserName?(" اسم کاربر «"+window.__arsinUserName+"» است؛ او را با اسمش صدا کن."):"")},
     {role:"user",content:content}],cb);
 }
 function sendPhotosChat(text,photos){
@@ -2133,5 +2187,451 @@ document.getElementById("vidMake").addEventListener("click",async function(){
   if(typeof answerInCall==="function"){var _ac=answerInCall;answerInCall=function(t){__arsinLog("message","🎙️ تماس: "+t);return _ac(t);};}
 })();
 </script>
+
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="conv-drawer" id="convDrawer" aria-label="تاریخچه گفتگوها">
+  <div class="conv-head">
+    <h3>💬 گفتگوها</h3>
+    <button class="top-btn" id="drawerClose" type="button">✕ بستن</button>
+  </div>
+  <button class="top-btn primary" id="newConvBtn" type="button" style="width:100%;min-height:48px;margin-bottom:14px">➕ گفتگوی جدید</button>
+  <div class="conv-list" id="convList"></div>
+  <p class="hint" id="convHint" style="text-align:center;margin-top:12px"></p>
+</aside>
+
+<div class="modal-backdrop" id="modalBackdrop"></div>
+<div class="auth-modal" id="authModal" role="dialog" aria-modal="true" aria-label="ورود به Arsin AI">
+  <div class="auth-card">
+    <button class="auth-close" id="authClose" type="button" aria-label="بستن">✕</button>
+    <img class="auth-logo" src="logo.png" alt="لوگوی Arsin AI">
+    <h3 id="authTitle">ورود به Arsin AI</h3>
+    <p class="sub" id="authSub">با ایمیل و رمزت وارد شو تا گفتگوهایت ذخیره شود و با اسمت صدایت کنم 👋</p>
+    <div class="auth-tabs" id="authTabs">
+      <button class="auth-tab active" id="tabLogin" type="button">ورود</button>
+      <button class="auth-tab" id="tabSignup" type="button">ثبت‌نام</button>
+    </div>
+    <form id="authForm">
+      <div class="auth-field" id="nameField" style="display:none">
+        <label for="authName">اسم تو</label>
+        <input id="authName" type="text" placeholder="مثلاً: آرسین" autocomplete="name" maxlength="60">
+      </div>
+      <div class="auth-field" id="birthField" style="display:none">
+        <label for="authBirth">تاریخ تولد</label>
+        <input id="authBirth" type="date" autocomplete="bday">
+      </div>
+      <div class="auth-field" id="emailField">
+        <label for="authEmail">ایمیل</label>
+        <input id="authEmail" type="email" dir="ltr" placeholder="you@example.com" autocomplete="email" required>
+      </div>
+      <div class="auth-field" id="passField">
+        <label for="authPass">رمز عبور</label>
+        <input id="authPass" type="password" dir="ltr" placeholder="••••••••" autocomplete="current-password" minlength="6">
+      </div>
+      <button class="auth-submit" id="authSubmit" type="submit">ورود</button>
+      <div class="auth-status" id="authStatus" role="status"></div>
+    </form>
+    <div class="auth-links">
+      <button class="auth-link" id="forgotBtn" type="button">رمز را فراموش کردم</button>
+      <button class="auth-link" id="guestBtn" type="button">بدون ورود ادامه بده</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+/* Arsin AI: email/password auth (Supabase) + conversation history at top.
+   History syncs to the account (user_metadata) and caches on this device. */
+(function(){
+  var SB_URL="https://utsvimdvoubtaomocoex.supabase.co";
+  var SB_KEY="sb_publishable_W2WlOhqkcY63ZmLnbB6AEw_5q3_-Tpb";
+  function $(id){return document.getElementById(id);}
+  var messagesEl=$("messages");
+  var session=null,user=null,conversations=[],currentId=null,mode="login";
+  var suppress=false,syncTimer=null;
+  window.__arsinUserName="";
+
+  function uid(){return "c"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+  function meta(){return (user&&user.user_metadata)||{};}
+  function userName(){return (meta().full_name||"").trim();}
+  function cacheKey(){return "arsinConversations:"+(user?user.id:"guest");}
+  function loadCache(key){
+    try{var v=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(v)?v:[];}catch(e){return[];}
+  }
+  function saveCache(){
+    try{localStorage.setItem(cacheKey(),JSON.stringify(conversations));}catch(e){}
+  }
+  function trimAll(){
+    conversations=conversations.slice(0,30);
+    conversations.forEach(function(c){c.messages=(c.messages||[]).slice(-80);});
+  }
+  function mergeConvs(a,b){
+    var map={};
+    (a||[]).concat(b||[]).forEach(function(c){
+      if(!c||!c.id)return;
+      if(!map[c.id]||(c.updated_at||0)>(map[c.id].updated_at||0))map[c.id]=c;
+    });
+    return Object.keys(map).map(function(k){return map[k];})
+      .sort(function(x,y){return (y.updated_at||0)-(x.updated_at||0);});
+  }
+  function scheduleSync(){
+    saveCache();
+    if(!session||!user)return;
+    clearTimeout(syncTimer);
+    syncTimer=setTimeout(function(){
+      trimAll();
+      authFetch("/auth/v1/user",{method:"PUT",body:JSON.stringify({data:{
+        full_name:meta().full_name||"",birth_date:meta().birth_date||"",
+        arsin_conversations:conversations}})})
+      .then(function(r){return r.json().catch(function(){return{};});})
+      .then(function(u){if(u&&u.id){user=u;storeSession();}})
+      .catch(function(){});
+    },1200);
+  }
+  function storeSession(){
+    try{
+      if(session&&user)localStorage.setItem("arsinAuthSession",JSON.stringify({
+        access_token:session.access_token,refresh_token:session.refresh_token,
+        expires_at:session.expires_at,user:user}));
+      else localStorage.removeItem("arsinAuthSession");
+    }catch(e){}
+  }
+  function authFetch(path,opts){
+    opts=opts||{};
+    var headers={"apikey":SB_KEY,"Content-Type":"application/json"};
+    if(session&&session.access_token)headers["Authorization"]="Bearer "+session.access_token;
+    return fetch(SB_URL+path,{method:opts.method||"GET",headers:headers,body:opts.body});
+  }
+  function faError(j,status){
+    var m=(j&&(j.msg||j.message||j.error_description||j.error))||"";
+    if(/invalid login credentials/i.test(m))return "ایمیل یا رمز اشتباه است؛ دوباره امتحان کن.";
+    if(/email not confirmed/i.test(m))return "اول ایمیلت را از لینک تأییدی که فرستادیم تأیید کن، بعد وارد شو.";
+    if(/already registered|already exists/i.test(m))return "با این ایمیل قبلاً ثبت‌نام شده؛ از بخش «ورود» وارد شو.";
+    if(/password/i.test(m)&&/6|short|least/i.test(m))return "رمز باید حداقل ۶ حرف باشد.";
+    if(/rate limit|too many/i.test(m)||status===429)return "تلاش‌ها زیاد شد؛ چند دقیقه صبر کن و دوباره امتحان کن.";
+    if(/invalid.*email|email.*invalid/i.test(m))return "ایمیل را درست بنویس.";
+    return m?("نشد: "+m):"نشد؛ اینترنت را بررسی کن و دوباره امتحان کن.";
+  }
+
+  /* ---------- UI: top bar / drawer / modal ---------- */
+  function setStatus(text,ok){
+    var s=$("authStatus");
+    s.textContent=text||"";
+    s.className="auth-status"+(text?(" show "+(ok?"ok":"err")):"");
+  }
+  function updateTop(){
+    var name=userName();
+    window.__arsinUserName=name;
+    var chip=$("userChip");
+    if(user){
+      chip.textContent="👤 "+(name||user.email||"");
+      chip.classList.add("show");
+      $("authBtn").style.display="none";
+      $("logoutBtn").style.display="";
+    }else{
+      chip.classList.remove("show");
+      $("authBtn").style.display="";
+      $("logoutBtn").style.display="none";
+    }
+    $("convHint").textContent=user
+      ?"گفتگوهایت روی حسابت ذخیره می‌شود؛ با همین ایمیل روی هر گوشی وارد شوی، اینجایند."
+      :"وارد شو تا گفتگوهایت روی حسابت ذخیره شود.";
+  }
+  function renderList(){
+    var list=$("convList");list.innerHTML="";
+    var shown=conversations.filter(function(c){return c.messages&&c.messages.length;});
+    if(!shown.length){
+      var e=document.createElement("div");e.className="conv-empty";
+      e.textContent="هنوز گفتگویی نداری.\nاولین پیامت را بنویس تا اینجا ذخیره شود 💬";
+      list.appendChild(e);return;
+    }
+    shown.forEach(function(c){
+      var row=document.createElement("div");
+      row.className="conv-item"+(c.id===currentId?" active":"");
+      row.setAttribute("role","button");row.tabIndex=0;
+      var t=document.createElement("span");t.className="t";
+      t.textContent=c.title||"گفتگو";
+      var d=document.createElement("span");d.className="d";
+      try{d.textContent=new Date(c.updated_at).toLocaleDateString("fa-IR",{day:"numeric",month:"long"})+
+        " • "+c.messages.length.toLocaleString("fa-IR")+" پیام";}catch(e){}
+      t.appendChild(d);
+      var del=document.createElement("button");del.className="conv-del";del.type="button";
+      del.textContent="🗑";del.title="حذف این گفتگو";
+      del.addEventListener("click",function(ev){
+        ev.stopPropagation();
+        conversations=conversations.filter(function(x){return x.id!==c.id;});
+        if(currentId===c.id){currentId=null;newConversation(false);}
+        scheduleSync();renderList();
+      });
+      row.appendChild(t);row.appendChild(del);
+      row.addEventListener("click",function(){openConversation(c.id);});
+      list.appendChild(row);
+    });
+  }
+  function renderMsg(role,text,noSave){
+    var div=document.createElement("div");
+    div.className="msg "+(role==="user"?"user":"bot");
+    if(noSave)div.dataset.noSave="1";
+    var who=document.createElement("span");who.className="who";
+    who.textContent=role==="user"?(userName()||"تو"):"Arsin AI";
+    div.appendChild(who);
+    div.appendChild(document.createTextNode(text));
+    messagesEl.appendChild(div);
+    messagesEl.scrollTop=messagesEl.scrollHeight;
+    return div;
+  }
+  function greeting(){
+    var name=userName();
+    renderMsg("bot",name
+      ?("سلام "+name+" 👋 خوش آمدی! چی می‌خوای؟ پیامت رو بنویس، عکس بساز یا تماس بگیر.")
+      :"سلام! 👋 من Arsin AI هستم، ساخته آرسین اکبری.\nپیامت رو بنویس، عکس بساز یا تماس بگیر.",true);
+  }
+  function openConversation(id){
+    var c=null;
+    conversations.forEach(function(x){if(x.id===id)c=x;});
+    if(!c)return;
+    currentId=id;suppress=true;
+    messagesEl.innerHTML="";
+    if(c.messages.length)c.messages.forEach(function(m){renderMsg(m.role,m.text,true);});
+    else greeting();
+    suppress=false;
+    renderList();closeDrawer();
+    var chat=$("chat");if(chat)chat.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function newConversation(scroll){
+    var c={id:uid(),title:"گفتگوی جدید",updated_at:Date.now(),messages:[]};
+    conversations.unshift(c);currentId=c.id;
+    suppress=true;messagesEl.innerHTML="";greeting();suppress=false;
+    trimAll();saveCache();renderList();closeDrawer();
+    if(scroll!==false){var chat=$("chat");if(chat)chat.scrollIntoView({behavior:"smooth",block:"start"});}
+    var inp=$("chatInput");if(inp)inp.focus();
+  }
+  function currentConv(){
+    var c=null;
+    conversations.forEach(function(x){if(x.id===currentId)c=x;});
+    if(!c){
+      c={id:uid(),title:"گفتگوی جدید",updated_at:Date.now(),messages:[]};
+      conversations.unshift(c);currentId=c.id;
+    }
+    return c;
+  }
+  /* capture chat messages from the page into the current conversation */
+  if(messagesEl&&window.MutationObserver){
+    new MutationObserver(function(muts){
+      if(suppress)return;
+      muts.forEach(function(mu){
+        Array.prototype.forEach.call(mu.addedNodes,function(node){
+          if(!node.classList||!node.classList.contains("msg"))return;
+          if(node.dataset&&node.dataset.noSave)return;
+          var role=node.classList.contains("user")?"user":"bot";
+          var clone=node.cloneNode(true);
+          Array.prototype.forEach.call(clone.querySelectorAll(".who,.row-actions"),function(x){x.remove();});
+          var hasPhoto=!!clone.querySelector(".msg-photos");
+          Array.prototype.forEach.call(clone.querySelectorAll(".msg-photos"),function(x){x.remove();});
+          var text=(clone.textContent||"").trim();
+          if(hasPhoto)text=(text?text+" ":"")+"📷";
+          if(!text)return;
+          var c=currentConv();
+          if(role==="bot"&&!c.messages.length&&/^سلام! 👋 من Arsin AI هستم/.test(text))return;
+          var last=c.messages[c.messages.length-1];
+          if(last&&last.role===role&&last.text===text)return;
+          c.messages.push({role:role,text:text.slice(0,4000),ts:Date.now()});
+          if(role==="user"&&(c.title==="گفتگوی جدید"||!c.title))
+            c.title=text.replace(/\s+/g," ").slice(0,42);
+          c.updated_at=Date.now();
+          conversations.sort(function(a,b){return b.updated_at-a.updated_at;});
+          trimAll();scheduleSync();renderList();
+        });
+      });
+    }).observe(messagesEl,{childList:true});
+  }
+
+  function openDrawer(){$("convDrawer").classList.add("show");$("drawerBackdrop").classList.add("show");renderList();}
+  function closeDrawer(){$("convDrawer").classList.remove("show");$("drawerBackdrop").classList.remove("show");}
+  function setMode(m){
+    mode=m;
+    $("tabLogin").classList.toggle("active",m==="login");
+    $("tabSignup").classList.toggle("active",m==="signup");
+    var profile=m==="profile";
+    $("authTabs").style.display=profile?"none":"";
+    $("nameField").style.display=(m==="signup"||profile)?"":"none";
+    $("birthField").style.display=(m==="signup"||profile)?"":"none";
+    $("emailField").style.display=profile?"none":"";
+    $("passField").style.display=profile?"none":"";
+    $("forgotBtn").style.display=m==="login"?"":"none";
+    $("authTitle").textContent=profile?"تکمیل پروفایل":(m==="signup"?"ثبت‌نام در Arsin AI":"ورود به Arsin AI");
+    $("authSub").textContent=profile
+      ?"اسمت و تاریخ تولدت را بگو تا با اسمت صدایت کنم 👋"
+      :(m==="signup"?"اسمت، تاریخ تولدت، ایمیل و رمزت را بنویس تا حسابت ساخته شود 👋"
+                    :"با ایمیل و رمزت وارد شو تا گفتگوهایت ذخیره شود و با اسمت صدایت کنم 👋");
+    $("authSubmit").textContent=profile?"ذخیره":(m==="signup"?"ثبت‌نام":"ورود");
+    $("authPass").autocomplete=m==="signup"?"new-password":"current-password";
+    setStatus("");
+  }
+  function openAuth(m){
+    setMode(m||(user?"profile":"login"));
+    if(mode==="profile"){$("authName").value=meta().full_name||"";$("authBirth").value=meta().birth_date||"";}
+    $("authModal").classList.add("show");$("modalBackdrop").classList.add("show");
+    setTimeout(function(){var f=mode==="login"?$("authEmail"):$("authName");if(f)f.focus();},80);
+  }
+  function closeAuth(){
+    $("authModal").classList.remove("show");$("modalBackdrop").classList.remove("show");
+    try{sessionStorage.setItem("arsinAuthDismissed","1");}catch(e){}
+  }
+  function afterLogin(fromSignup){
+    var guest=loadCache("arsinConversations:guest");
+    var account=meta().arsin_conversations||[];
+    conversations=mergeConvs(mergeConvs(account,loadCache(cacheKey())),guest);
+    trimAll();
+    try{localStorage.removeItem("arsinConversations:guest");}catch(e){}
+    updateTop();storeSession();scheduleSync();renderList();
+    closeAuth();
+    var name=userName();
+    if(name)renderMsg("bot","سلام "+name+" 👋 خوش آمدی! گفتگوهایت از بالای صفحه (💬 گفتگوها) در دسترس‌اند.",true);
+    if(!name||!meta().birth_date){
+      try{
+        if(!sessionStorage.getItem("arsinProfileAsked")){
+          sessionStorage.setItem("arsinProfileAsked","1");
+          setTimeout(function(){openAuth("profile");},600);
+        }
+      }catch(e){}
+    }
+  }
+  function applySession(data){
+    session={access_token:data.access_token,refresh_token:data.refresh_token,
+      expires_at:data.expires_at||(Math.floor(Date.now()/1000)+(data.expires_in||3600))};
+    user=data.user;
+  }
+
+  $("convBtn").addEventListener("click",openDrawer);
+  $("drawerClose").addEventListener("click",closeDrawer);
+  $("drawerBackdrop").addEventListener("click",closeDrawer);
+  $("newConvBtn").addEventListener("click",function(){newConversation(true);});
+  $("newChatBtn").addEventListener("click",function(){newConversation(true);});
+  $("authBtn").addEventListener("click",function(){openAuth("login");});
+  $("userChip").addEventListener("click",function(){openAuth("profile");});
+  $("authClose").addEventListener("click",closeAuth);
+  $("modalBackdrop").addEventListener("click",closeAuth);
+  $("guestBtn").addEventListener("click",closeAuth);
+  $("tabLogin").addEventListener("click",function(){setMode("login");});
+  $("tabSignup").addEventListener("click",function(){setMode("signup");});
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"){closeDrawer();closeAuth();}
+  });
+  $("logoutBtn").addEventListener("click",function(){
+    var done=function(){
+      session=null;user=null;window.__arsinUserName="";
+      conversations=loadCache("arsinConversations:guest");currentId=null;
+      storeSession();updateTop();renderList();newConversation(false);
+    };
+    if(session)authFetch("/auth/v1/logout",{method:"POST"}).then(done).catch(done);
+    else done();
+  });
+  $("forgotBtn").addEventListener("click",function(){
+    var email=$("authEmail").value.trim();
+    if(!email){setStatus("اول ایمیلت را بنویس تا لینک بازیابی رمز را بفرستم.");return;}
+    authFetch("/auth/v1/recover?redirect_to="+encodeURIComponent(location.origin+location.pathname),
+      {method:"POST",body:JSON.stringify({email:email})})
+    .then(function(r){
+      if(r.ok)setStatus("لینک بازیابی رمز به ایمیلت فرستاده شد 📩",true);
+      else return r.json().catch(function(){return{};}).then(function(j){setStatus(faError(j,r.status));});
+    }).catch(function(){setStatus(faError(null,0));});
+  });
+  $("authForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var btn=$("authSubmit");btn.disabled=true;
+    var finish=function(){btn.disabled=false;};
+    if(mode==="profile"){
+      var nm=$("authName").value.trim(),bd=$("authBirth").value;
+      if(!nm){setStatus("اسمت را بنویس.");finish();return;}
+      if(!bd){setStatus("تاریخ تولدت را انتخاب کن.");finish();return;}
+      authFetch("/auth/v1/user",{method:"PUT",body:JSON.stringify({data:{
+        full_name:nm,birth_date:bd,arsin_conversations:conversations}})})
+      .then(function(r){return r.json().catch(function(){return{};}).then(function(j){
+        finish();
+        if(r.ok&&j.id){user=j;storeSession();updateTop();closeAuth();
+          renderMsg("bot","ممنون "+nm+" 👋 از این به بعد با اسمت صدایت می‌کنم.",true);}
+        else setStatus(faError(j,r.status));
+      });}).catch(function(){finish();setStatus(faError(null,0));});
+      return;
+    }
+    var email=$("authEmail").value.trim(),pass=$("authPass").value;
+    if(mode==="signup"){
+      var name=$("authName").value.trim(),birth=$("authBirth").value;
+      if(!name){setStatus("اسمت را بنویس.");finish();return;}
+      if(!birth){setStatus("تاریخ تولدت را انتخاب کن.");finish();return;}
+      if(new Date(birth)>new Date()){setStatus("تاریخ تولد نمی‌تواند در آینده باشد.");finish();return;}
+      if(pass.length<6){setStatus("رمز باید حداقل ۶ حرف باشد.");finish();return;}
+      authFetch("/auth/v1/signup?redirect_to="+encodeURIComponent(location.origin+location.pathname),
+        {method:"POST",body:JSON.stringify({email:email,password:pass,
+          data:{full_name:name,birth_date:birth}})})
+      .then(function(r){return r.json().catch(function(){return{};}).then(function(j){
+        finish();
+        if(!r.ok){setStatus(faError(j,r.status));return;}
+        if(j.access_token&&j.user){applySession(j);afterLogin(true);return;}
+        setMode("login");$("authEmail").value=email;
+        setStatus("ثبت‌نام شد 🎉 یک ایمیل تأیید برایت فرستادیم؛ روی لینک داخلش بزن، بعد اینجا وارد شو.",true);
+      });}).catch(function(){finish();setStatus(faError(null,0));});
+      return;
+    }
+    authFetch("/auth/v1/token?grant_type=password",
+      {method:"POST",body:JSON.stringify({email:email,password:pass})})
+    .then(function(r){return r.json().catch(function(){return{};}).then(function(j){
+      finish();
+      if(!r.ok||!j.access_token){setStatus(faError(j,r.status));return;}
+      applySession(j);afterLogin(false);
+    });}).catch(function(){finish();setStatus(faError(null,0));});
+  });
+
+  /* ---------- init: session restore / email-confirm redirect ---------- */
+  conversations=loadCache("arsinConversations:guest");
+  updateTop();renderList();
+  function maybePrompt(){
+    var dismissed=false;
+    try{dismissed=!!sessionStorage.getItem("arsinAuthDismissed");}catch(e){}
+    if(!user&&!dismissed)setTimeout(function(){openAuth("login");},700);
+  }
+  function refresh(refreshToken){
+    return authFetch("/auth/v1/token?grant_type=refresh_token",
+      {method:"POST",body:JSON.stringify({refresh_token:refreshToken})})
+    .then(function(r){return r.json().catch(function(){return{};}).then(function(j){
+      if(r.ok&&j.access_token){applySession(j);afterLogin(false);return true;}
+      return false;
+    });}).catch(function(){return false;});
+  }
+  var hash=new URLSearchParams((location.hash||"").replace(/^#/,""));
+  if(hash.get("access_token")){
+    session={access_token:hash.get("access_token"),refresh_token:hash.get("refresh_token"),
+      expires_at:Math.floor(Date.now()/1000)+parseInt(hash.get("expires_in")||"3600",10)};
+    history.replaceState(null,"",location.pathname+location.search);
+    authFetch("/auth/v1/user").then(function(r){return r.json();}).then(function(u){
+      if(u&&u.id){user=u;afterLogin(false);}
+      else{session=null;maybePrompt();}
+    }).catch(function(){session=null;maybePrompt();});
+  }else{
+    var saved=null;
+    try{saved=JSON.parse(localStorage.getItem("arsinAuthSession")||"null");}catch(e){}
+    if(saved&&saved.access_token&&saved.user){
+      session={access_token:saved.access_token,refresh_token:saved.refresh_token,expires_at:saved.expires_at};
+      user=saved.user;updateTop();
+      conversations=mergeConvs(meta().arsin_conversations||[],loadCache(cacheKey()));
+      renderList();
+      if(saved.expires_at&&saved.expires_at*1000<Date.now()+60000){
+        refresh(saved.refresh_token).then(function(ok){
+          if(!ok){session=null;user=null;storeSession();updateTop();maybePrompt();}
+        });
+      }else{
+        authFetch("/auth/v1/user").then(function(r){return r.json().catch(function(){return{};});})
+        .then(function(u){
+          if(u&&u.id){user=u;storeSession();updateTop();
+            conversations=mergeConvs(meta().arsin_conversations||[],conversations);
+            renderList();}
+          else if(saved.refresh_token)refresh(saved.refresh_token);
+        }).catch(function(){});
+      }
+    }else maybePrompt();
+  }
+})();
+</script>
+
 </body>
 </html>
