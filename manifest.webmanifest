@@ -7,8 +7,8 @@
   "scope": ".",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#eef3f7",
-  "theme_color": "#0b6e7d",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "description": "هوش مصنوعی فارسی آرسین اکبری؛ چت، ساخت عکس، ایده سریال، کپشن و تماس صوتی و تصویری.",
   "icons": [
     {

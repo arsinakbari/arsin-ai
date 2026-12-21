@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light">
 <meta name="description" content="Arsin AI، هوش مصنوعی فارسی آرسین اکبری؛ چت فارسی، ساخت عکس و پوستر، ایده سریال، کپشن اینستاگرام، پرامپت ویدیو، کوئیز زیست، ماشین‌حساب، ساعت ایران، لیست کار و تماس صوتی و تصویری با آواتار.">
 <meta name="author" content="آرسین اکبری">
 <meta name="robots" content="index, follow">
@@ -12,7 +12,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Arsin AI | هوش مصنوعی آرسین اکبری">
 <meta name="twitter:description" content="هوش مصنوعی فارسی آرسین اکبری؛ چت، ایده سریال، کپشن، پرامپت ویدیو و تماس صوتی و تصویری.">
-<meta name="theme-color" content="#081521">
+<meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Arsin AI">
@@ -475,6 +475,121 @@ footer a:hover{text-decoration:underline}
 .pay-modal .auth-field{text-align:start}
 @media (max-width:900px){.plans-grid{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:520px){.plans-grid{grid-template-columns:1fr}}
+
+/* ---------- v4.0 white minimal chat-first (ChatGPT-like) ---------- */
+:root{
+  color-scheme:light;
+  --bg:#ffffff; --bg2:#ffffff;
+  --panel:#ffffff; --panel-solid:#ffffff; --panel2:#f9f9f9;
+  --ink:#0d0d0d; --muted:#5d5d5d; --faint:#8a8a8a;
+  --line:#e7e7e7; --line-strong:#d9d9d9;
+  --brand:#0b7f96; --brand2:#0b7f96; --brand-deep:#075a73;
+  --accent:#b97a1e; --danger:#c0392b; --ok:#1e9e62;
+  --shadow:0 12px 40px rgba(0,0,0,.10); --shadow-soft:0 6px 24px rgba(0,0,0,.07);
+  --radius:24px;
+}
+body{background:#fff;color:var(--ink)}
+body::before{display:none}
+.wrap{max-width:900px;padding:8px 16px 40px}
+.creator{
+  top:0;border:none;border-radius:0;box-shadow:none;padding:12px 4px;
+  background:rgba(255,255,255,.92);
+}
+.creator .badge{background:#f4f4f4;color:var(--muted);font-weight:normal}
+.top-btn{background:#fff;border-color:var(--line);color:var(--ink)}
+.top-btn:hover{background:#f4f4f4;border-color:var(--line-strong)}
+.top-btn.primary{background:#0d0d0d;color:#fff;border-color:#0d0d0d}
+.top-btn.primary:hover{background:#2b2b2b}
+.plan-chip{background:#f4f4f4;border-color:var(--line);color:var(--ink);cursor:pointer}
+.user-chip{background:#f4f4f4;border-color:var(--line);color:var(--ink)}
+.quickbar{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 10px;scrollbar-width:none}
+.quickbar::-webkit-scrollbar{display:none}
+.qbtn{
+  flex:none;min-height:38px;padding:6px 16px;border-radius:999px;border:1px solid var(--line);
+  background:#fff;color:var(--muted);font-weight:bold;font-size:.9rem;text-decoration:none;
+  display:inline-flex;align-items:center;transition:all .18s ease;
+}
+.qbtn:hover{background:#f4f4f4;color:var(--ink)}
+.qbtn.on{background:#0d0d0d;color:#fff;border-color:#0d0d0d}
+.hero{display:none}
+.grid{grid-template-columns:minmax(0,1fr);margin-top:0;gap:0}
+.card{background:#fff;border:1px solid var(--line);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.panel{display:none}
+.panel.open{display:block}
+aside .card{position:static}
+#chat{
+  border:none;padding:6px 2px 10px;margin-bottom:8px;background:#fff;
+  display:flex;flex-direction:column;
+  height:calc(100dvh - 168px);min-height:460px;
+}
+#chat h2,#chat .sub{display:none}
+.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;margin-bottom:8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;background:#fff;border-color:var(--line);color:var(--muted);min-height:38px;font-size:.88rem}
+.chip:hover{background:#f4f4f4;color:var(--ink);transform:none}
+.messages{flex:1;min-height:0;max-height:none;gap:18px;padding:14px 6px;scrollbar-color:#d9d9d9 transparent}
+.messages::-webkit-scrollbar-thumb{background:#d9d9d9}
+.msg{font-size:1.02rem;line-height:2}
+.msg.bot{background:transparent;border:none;align-self:stretch;max-width:100%;padding:2px 6px;border-radius:0}
+.msg.user{background:#f4f4f4;color:var(--ink);box-shadow:none;border-radius:24px;padding:10px 20px;max-width:78%}
+.msg .who{display:none}
+.msg a{color:var(--brand)}
+.msg.user a{color:var(--brand)}
+.mini{background:#fff;border-color:var(--line);color:var(--ink)}
+.mini:hover{background:#f4f4f4}
+.typing{color:var(--faint)}
+.composer{
+  bottom:8px;background:#fff;border:1px solid var(--line-strong);border-radius:28px;
+  box-shadow:0 8px 30px rgba(0,0,0,.08);backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+.composer:focus-within{border-color:#bdbdbd;box-shadow:0 8px 30px rgba(0,0,0,.10)}
+.composer .send{background:transparent;color:var(--muted)}
+.composer .send:hover{background:#f4f4f4;transform:none}
+.composer .send[type="submit"]{background:#0d0d0d;color:#fff;box-shadow:none;padding:10px 24px}
+.composer .send[type="submit"]:hover{background:#2b2b2b}
+.hint{color:var(--faint);font-size:.82rem;margin-top:8px}
+.btn{background:#fff;border-color:var(--line);color:var(--ink)}
+.btn:hover{background:#f4f4f4;transform:none;box-shadow:none;border-color:var(--line-strong)}
+.btn.primary{background:#0d0d0d;color:#fff;border-color:#0d0d0d;box-shadow:none}
+.btn.primary:hover{background:#2b2b2b}
+.btn.video{background:#f4f4f4;color:var(--ink);border-color:var(--line);box-shadow:none}
+.plan-card{background:#fff}
+.plan-card.current{background:#f2fbf6}
+.plan-price{color:var(--ink)}
+.plan-buy{background:#0d0d0d}
+.feature{background:#fff}
+.feature:hover{background:#f9f9f9;transform:none;border-color:var(--line-strong)}
+.note{background:#fbf7ee;border-color:#e8d9b8;color:var(--muted)}
+.note strong{color:var(--accent)}
+.result,.todo-list li,.quiz-opts button{background:#fff}
+.quiz-opts button:hover:not(:disabled){background:#f4f4f4}
+.inline-form input,.img-form input,.img-form textarea,.img-form select,.auth-field input{
+  background:#fff;border-color:var(--line-strong);color:var(--ink);
+}
+.img-form select option{background:#fff;color:var(--ink)}
+#vidDesc{background:#fff;border:1px solid var(--line-strong);border-radius:16px;padding:11px 16px;color:var(--ink)}
+.img-stage{background:#f9f9f9}
+.img-stage canvas{box-shadow:0 12px 34px rgba(0,0,0,.14)}
+footer a{color:var(--brand)}
+.conv-drawer{background:#f9f9f9}
+.conv-item{background:transparent;border-color:transparent}
+.conv-item:hover{background:#efefef}
+.conv-item.active{background:#ececec;border-color:transparent}
+.auth-card{background:#fff}
+.auth-tab{background:#f4f4f4;color:var(--muted)}
+.auth-tab.active{background:#0d0d0d;color:#fff}
+.auth-submit{background:#0d0d0d;box-shadow:none}
+.auth-close{background:#f4f4f4;color:var(--muted)}
+.pay-box{background:#f9f9f9;border-color:var(--line-strong)}
+.pay-amount{color:var(--ink)}
+.pay-copy{background:#fff;color:var(--ink)}
+.drawer-backdrop,.modal-backdrop{background:rgba(0,0,0,.35)}
+@media (max-width:640px){
+  .wrap{padding:6px 12px 32px}
+  .creator{border-radius:0;padding:10px 2px}
+  #chat{height:calc(100dvh - 218px);min-height:420px}
+  .msg.user{max-width:88%}
+}
 </style>
 <link rel="canonical" href="https://arsinakbari.github.io/arsin-ai/">
 <meta name="keywords" content="Arsin AI, آرسین اکبری, هوش مصنوعی فارسی, چت فارسی, ساخت عکس با هوش مصنوعی, تماس صوتی, تماس تصویری">
@@ -491,7 +606,7 @@ footer a:hover{text-decoration:underline}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۳.۹</span>
+    <span class="badge">نسخه ۴.۰</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -501,6 +616,17 @@ footer a:hover{text-decoration:underline}
       <button class="top-btn" id="logoutBtn" type="button" style="display:none">خروج</button>
     </span>
   </div>
+
+  <nav class="quickbar" aria-label="دسترسی سریع">
+    <button class="qbtn" type="button" data-proxy="startVoice">📞 تماس صوتی</button>
+    <button class="qbtn" type="button" data-proxy="startVideo">📹 تماس تصویری</button>
+    <button class="qbtn" type="button" data-panel="imageMaker">🎨 ساخت عکس</button>
+    <button class="qbtn" type="button" data-panel="videoMaker">🎬 ساخت ویدیو</button>
+    <button class="qbtn" type="button" data-panel="plans">⭐ پلن‌ها</button>
+    <button class="qbtn" type="button" data-panel="toolsAside">🧰 ابزارها</button>
+    <button class="qbtn" type="button" data-proxy="installApp">📱 نصب روی گوشی</button>
+    <a class="qbtn" href="ArsinAI.apk" download>⬇️ دانلود APK</a>
+  </nav>
 
   <header class="hero">
     <div class="avatar-wrap" id="heroAvatarWrap">
@@ -531,7 +657,7 @@ footer a:hover{text-decoration:underline}
   </div>
   <div class="grid">
     <main>
-      <section class="card" id="plans" aria-label="پلن‌های اشتراک Arsin AI">
+      <section class="card panel" id="plans" aria-label="پلن‌های اشتراک Arsin AI">
         <h2>⭐ پلن‌های Arsin AI</h2>
         <p class="sub">چت و تماس رایگان است؛ سهمیه فقط برای ساخت عکس و ویدیو است. <span id="planRemain"></span></p>
         <div class="plans-grid">
@@ -585,14 +711,14 @@ footer a:hover{text-decoration:underline}
           <button class="send" id="attachBtn" type="button" title="پیوست عکس (بدون محدودیت تعداد)">📷</button>
           <input id="attachInput" class="file-input-hidden" type="file" accept="image/*" multiple>
           <button class="send" id="voiceToggle" type="button" aria-pressed="true" title="صدای Arsin AI">🔊</button>
-          <input id="chatInput" type="text" placeholder="پیامت را بنویس، عکس بفرست یا با میکروفون حرف بزن…" autocomplete="off" aria-label="پیام چت">
+          <input id="chatInput" type="text" placeholder="پیامت رو بنویس…" autocomplete="off" aria-label="پیام چت">
           <button class="send" id="micChat" type="button" title="حرف بزن">🎙️</button>
           <button class="send" type="submit">ارسال</button>
         </form>
         <p class="hint">📷 با دکمه دوربین هر چقدر خواستی عکس بفرست؛ محدودیتی برای تعداد عکس نیست. مثلاً عکس سؤال را بفرست و بنویس «این سؤال رو حل کن». عکس‌ها برای تحلیل به سرویس هوش مصنوعی آنلاین فرستاده می‌شوند.</p>
       </section>
 
-      <section class="card" id="imageMaker" aria-label="ساخت عکس با Arsin AI">
+      <section class="card panel" id="imageMaker" aria-label="ساخت عکس با Arsin AI">
         <h2>🎨 ساخت عکس</h2>
         <p class="sub">توضیح عکس را بنویس تا با مدل هوش مصنوعی آنلاین، عکس واقعی و سینمایی ساخته شود؛ بدون نیاز به API. ساخت عکس آنلاین به اینترنت نیاز دارد و توضیحت برای ساخت عکس به سرویس تصویر فرستاده می‌شود. حالت پوستر هم بدون اینترنت روی دستگاه کار می‌کند.</p>
         <form class="img-form" id="imageForm">
@@ -664,7 +790,7 @@ footer a:hover{text-decoration:underline}
         </div>
         <p class="hint">کلمه‌هایی مثل «باران»، «دریا»، «جنگل»، «شهر»، «فضا»، «ماه»، «برف»، «گل»، «خانه» و «عشق» صحنه و رنگ عکس را عوض می‌کنند.</p>
       </section>
-      <section class="card" id="videoMaker">
+      <section class="card panel" id="videoMaker">
         <h2>🎬 ساخت ویدیو</h2>
         <p class="sub">توضیح ویدیو را بنویس تا با هوش مصنوعی ویدیو ساخته شود؛ چند دقیقه طول می‌کشد.</p>
         <textarea id="vidDesc" rows="2" placeholder="مثلاً: دختربچه‌ای زیر باران می‌دود" style="width:100%">دختربچه‌ای زیر باران می‌دود</textarea>
@@ -674,7 +800,7 @@ footer a:hover{text-decoration:underline}
       </section>
     </main>
 
-    <aside>
+    <aside id="toolsAside" class="panel">
       <section class="card" aria-label="ابزارها">
         <h2>ابزارها</h2>
 
@@ -1878,7 +2004,7 @@ $("micChat").addEventListener("click",function(){
   rec.onend=function(){btn.textContent="🎙️";};
   try{rec.start();}catch(e){btn.textContent="🎙️";}
 });
-addMsg("bot","سلام! 👋 من Arsin AI هستم، ساخته آرسین اکبری.\nساخت عکس، ایده سریال، کپشن، پرامپت ویدیو، کوئیز زیست، حساب و ساعت ایران با من است. از دکمه‌های بالا شروع کن یا فارسی بنویس؛ مثلاً «یه عکس از غروب دریا بساز».");
+addMsg("bot","سلام! 👋 من Arsin AI هستم، ساخته آرسین اکبری. چطور می‌تونم کمکت کنم؟");
 
 /* ---------------- صدا ---------------- */
 var muted=false;
@@ -3099,5 +3225,35 @@ document.getElementById("vidMake").addEventListener("click",async function(){
 })();
 </script>
 
+
+<script>
+(function(){
+  function togglePanel(id,btn){
+    var el=document.getElementById(id); if(!el)return;
+    var willOpen=!el.classList.contains("open");
+    document.querySelectorAll(".panel.open").forEach(function(p){p.classList.remove("open");});
+    document.querySelectorAll(".qbtn.on").forEach(function(b){b.classList.remove("on");});
+    if(willOpen){
+      el.classList.add("open");
+      if(btn)btn.classList.add("on");
+      setTimeout(function(){el.scrollIntoView({behavior:"smooth",block:"start"});},60);
+    }
+  }
+  document.querySelectorAll("[data-panel]").forEach(function(btn){
+    btn.addEventListener("click",function(){togglePanel(btn.getAttribute("data-panel"),btn);});
+  });
+  document.querySelectorAll("[data-proxy]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var t=document.getElementById(btn.getAttribute("data-proxy"));
+      if(t)t.click();
+    });
+  });
+  var chip=document.getElementById("planChip");
+  if(chip)chip.addEventListener("click",function(){
+    togglePanel("plans",document.querySelector('[data-panel="plans"]'));
+  });
+  window.__arsinOpenPanel=togglePanel;
+})();
+</script>
 </body>
 </html>
