@@ -16,6 +16,11 @@ button{background:linear-gradient(135deg,#0e9db5,#f2a93b);color:#07131c;font-wei
 .meta{color:#9fc3cf;font-size:12px;margin-bottom:6px}.msg{white-space:pre-wrap;word-break:break-word}
 .badge{display:inline-block;padding:2px 8px;border-radius:99px;background:#12394c;font-size:12px}
 #err{color:#ff9c9c;min-height:20px}.hidden{display:none}
+h2{font-size:17px;margin:22px 0 10px}
+#cardErr{min-height:20px}
+.pay-img{max-width:320px;width:100%;border-radius:12px;cursor:zoom-in;margin-top:8px;display:block}
+.pay-img.big{max-width:100%;cursor:zoom-out}
+.hint2{color:#9fc3cf;font-size:12.5px;line-height:2}
 </style></head><body><div class="card">
 <h1>🔐 پنل مدیریت Arsin AI</h1><div class="sub">فقط آرسین اکبری — بازدیدها، گوشی‌ها و پیام‌های کاربران</div>
 <div id="loginBox">
@@ -24,6 +29,15 @@ button{background:linear-gradient(135deg,#0e9db5,#f2a93b);color:#07131c;font-wei
  <p id="err"></p><button id="loginBtn" style="width:100%">ورود</button>
 </div>
 <div id="panel" class="hidden">
+ <h2>💳 شماره کارت برای خرید اشتراک</h2>
+ <div class="row"><input id="cardNum" dir="ltr" inputmode="numeric" placeholder="شماره کارت ۱۶ رقمی">
+ <input id="cardHolder" placeholder="نام صاحب کارت"></div>
+ <p id="cardErr"></p><button id="saveCard" style="width:100%">ذخیره شماره کارت</button>
+ <p class="hint2">این شماره کارت وقتی کاربر روی «خرید» پلاس، پرو یا اولترا می‌زند به او نشان داده می‌شود تا کارت‌به‌کارت کند و اسکرین‌شات پرداخت را بفرستد.</p>
+ <h2>🧾 رسیدهای پرداخت اشتراک (<span id="payCount">۰</span>)</h2>
+ <div id="payList"><p>در حال خواندن…</p></div>
+ <p class="hint2">برای فعال‌کردن پلن بعد از دیدن رسید: در Supabase بخش Authentication ← Users کاربر را پیدا کن و در user_metadata مقدار arsin_plan را plus یا pro یا ultra بگذار.</p>
+ <h2>👀 بازدیدها و پیام‌ها</h2>
  <div class="stats"><div class="stat"><b id="stVisit">۰</b>بازدید</div>
  <div class="stat"><b id="stMsg">۰</b>پیام</div><div class="stat"><b id="stUser">۰</b>کاربر (نشست)</div></div>
  <div class="row"><select id="filter"><option value="">همه</option><option value="visit">فقط بازدید</option><option value="message">فقط پیام</option><option value="buy">💳 درخواست خرید اشتراک</option></select>
@@ -51,7 +65,7 @@ $("loginBtn").onclick=function(){
   .then(function(j){token=j.access_token;sessionStorage.setItem("arsinAdminToken",token);show();})
   .catch(function(e){$("err").textContent="❌ "+e.message;});
 };
-function show(){$("loginBox").classList.add("hidden");$("panel").classList.remove("hidden");load();}
+function show(){$("loginBox").classList.add("hidden");$("panel").classList.remove("hidden");load();loadCard();loadPayments();}
 function load(){
   fetch(SB_URL+"/rest/v1/logs?select=*&order=created_at.desc&limit=500",
     {headers:{"apikey":SB_KEY,"Authorization":"Bearer "+token}})
@@ -73,7 +87,64 @@ function render(){
       (l.message?'<div class="msg">'+esc(l.message)+'</div>':"")+'</div>';
   }).join(""):"<p>هنوز چیزی ثبت نشده است.</p>";
 }
-$("filter").onchange=render;$("q").oninput=render;$("refresh").onclick=load;
+var PLAN_FA={plus:"پلاس",pro:"پرو",ultra:"اولترا"};
+function sbFetch(path,opts){
+  opts=opts||{};var h={"apikey":SB_KEY,"Authorization":"Bearer "+token};
+  if(opts.body)h["Content-Type"]="application/json";
+  if(opts.prefer)h["Prefer"]=opts.prefer;
+  return fetch(SB_URL+path,{method:opts.method||"GET",headers:h,body:opts.body});
+}
+function loadCard(){
+  sbFetch("/rest/v1/payment_config?id=eq.1&select=*")
+  .then(function(r){return r.ok?r.json():[];})
+  .then(function(rows){var c=(rows&&rows[0])||{};
+    $("cardNum").value=c.card_number||"";$("cardHolder").value=c.card_holder||"";})
+  .catch(function(){});
+}
+$("saveCard").onclick=function(){
+  var faD="۰۱۲۳۴۵۶۷۸۹",arD="٠١٢٣٤٥٦٧٨٩",num="";
+  $("cardNum").value.split("").forEach(function(ch){
+    var i=faD.indexOf(ch);if(i>=0){num+=String(i);return;}
+    i=arD.indexOf(ch);if(i>=0){num+=String(i);return;}
+    if(/[0-9]/.test(ch))num+=ch;
+  });
+  var err=$("cardErr");
+  if(num.length!==16){err.style.color="#ff9c9c";err.textContent="شماره کارت باید ۱۶ رقم باشد.";return;}
+  err.style.color="";err.textContent="در حال ذخیره…";
+  sbFetch("/rest/v1/payment_config?on_conflict=id",{method:"POST",
+    prefer:"resolution=merge-duplicates,return=minimal",
+    body:JSON.stringify({id:1,card_number:num,card_holder:$("cardHolder").value.trim()})})
+  .then(function(r){
+    if(!r.ok)throw new Error(r.status);
+    err.style.color="#7fe3a8";err.textContent="✅ شماره کارت ذخیره شد؛ از حالا در صفحه خرید نشان داده می‌شود.";
+  }).catch(function(){err.style.color="#ff9c9c";err.textContent="❌ ذخیره نشد؛ دوباره وارد شو و امتحان کن.";});
+};
+function loadPayments(){
+  sbFetch("/rest/v1/payment_requests?select=*&order=created_at.desc&limit=200")
+  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+  .then(function(rows){
+    $("payCount").textContent=fa(rows.length);
+    $("payList").innerHTML=rows.length?rows.map(function(p){
+      var d=new Date(p.created_at).toLocaleString("fa-IR");
+      var img=/^data:image\/(png|jpe?g|webp);base64,/.test(p.screenshot||"")
+        ?'<img class="pay-img" src="'+p.screenshot+'" alt="اسکرین‌شات پرداخت" onclick="this.classList.toggle(\'big\')">':"";
+      var st=p.status==="approved"?"✅ بررسی شد":(p.status==="rejected"?"❌ رد شد":"⏳ در انتظار بررسی");
+      return '<div class="log"><div class="meta"><span class="badge">💳 '+(PLAN_FA[p.plan]||esc(p.plan))+
+        ' — '+fa(p.amount)+' تومان</span> '+esc(d)+' • '+st+'</div>'+
+        '<div class="msg">👤 '+esc(p.user_name||"")+' — <span dir="ltr">'+esc(p.user_email||"")+'</span>'+
+        (p.tracking_code?'<br>کد پیگیری: <span dir="ltr">'+esc(p.tracking_code)+'</span>':"")+'</div>'+img+
+        (p.status==="pending"?'<br><button onclick="approvePay(\''+p.id+'\')">✅ رسید را دیدم</button>':"")+
+        '</div>';
+    }).join(""):"<p>هنوز رسید پرداختی نیامده است.</p>";
+  }).catch(function(){$("payList").innerHTML="<p>❌ خواندن رسیدها نشد؛ دوباره وارد شو.</p>";});
+}
+function approvePay(id){
+  sbFetch("/rest/v1/payment_requests?id=eq."+encodeURIComponent(id),
+    {method:"PATCH",prefer:"return=minimal",body:JSON.stringify({status:"approved"})})
+  .then(function(){loadPayments();}).catch(function(){});
+}
+$("filter").onchange=render;$("q").oninput=render;
+$("refresh").onclick=function(){load();loadCard();loadPayments();};
 $("logout").onclick=function(){token="";sessionStorage.removeItem("arsinAdminToken");location.reload();};
 if(token)show();
 </script></body></html>

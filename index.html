@@ -465,6 +465,13 @@ footer a:hover{text-decoration:underline}
 .plan-modal .auth-card{text-align:center}
 .plan-modal p{color:var(--muted);line-height:2}
 .plan-modal .plan-buy{width:100%;margin-top:10px}
+.pay-box{border:1px dashed rgba(95,227,242,.5);border-radius:18px;padding:16px;margin:14px 0;background:rgba(34,198,216,.07)}
+.pay-amount{font-size:1.35rem;font-weight:800;color:var(--brand)}
+.pay-card-num{font-size:1.28rem;font-weight:800;letter-spacing:2px;direction:ltr;margin:8px 0;word-break:break-all}
+.pay-holder{color:var(--muted);margin-bottom:10px}
+.pay-copy{min-height:42px;padding:8px 18px;border-radius:12px;border:1px solid var(--line-strong);background:rgba(255,255,255,.06);color:var(--ink);font-weight:bold;cursor:pointer}
+.pay-shot-preview{max-width:100%;border-radius:14px;margin-top:10px;display:none}
+.pay-modal .auth-field{text-align:start}
 @media (max-width:900px){.plans-grid{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:520px){.plans-grid{grid-template-columns:1fr}}
 </style>
@@ -483,7 +490,7 @@ footer a:hover{text-decoration:underline}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۳.۱</span>
+    <span class="badge">نسخه ۳.۲</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -556,7 +563,7 @@ footer a:hover{text-decoration:underline}
             <button class="plan-buy" type="button" data-buy="ultra">💳 خرید اولترا</button>
           </div>
         </div>
-        <p class="hint">💳 پول اشتراک مستقیم به حساب سازنده (آرسین اکبری) می‌رود. روی «خرید» بزن تا درخواستت ثبت شود؛ برای پرداخت و فعال‌شدن پلن باهات هماهنگ می‌شود.</p>
+        <p class="hint">💳 روی «خرید» بزن؛ شماره کارت سازنده (آرسین اکبری) نشان داده می‌شود. کارت‌به‌کارت کن و اسکرین‌شات پرداخت را همان‌جا بفرست تا بعد از بررسی، پلنت فعال شود.</p>
       </section>
 
       <section class="card" id="chat" aria-label="چت فارسی با Arsin AI">
@@ -1535,7 +1542,7 @@ function brain(raw){
   }
   if(/(اشتراک|پلن|پلاس|اولترا|سهمیه|خرید پرو|قیمت عکس|قیمت ویدیو|قیمت فیلم)/.test(t)){
     var planNow=(window.__arsinPlanInfo?window.__arsinPlanInfo():"");
-    return {text:"⭐ اشتراک‌های Arsin AI این‌هاست:\n🆓 معمولی (رایگان): ۲ عکس و ۱ ویدیو\n➕ پلاس: ۵۰ هزار تومان — ۵۰ عکس و ۲۰ ویدیو\n🚀 پرو: ۱۰۰ هزار تومان — ۱۰۰ عکس و ۵۰ ویدیو\n👑 اولترا: ۱۵۰ هزار تومان — ۱۵۰ عکس و ۱۰۰ ویدیو\n💬 چت و تماس در همه پلن‌ها رایگان است؛ سهمیه فقط برای ساخت عکس و ویدیو است."+(planNow?"\n"+planNow:"")+"\n💳 برای خرید، بالای صفحه در بخش «پلن‌های Arsin AI» روی دکمه خرید همان پلن بزن؛ پول مستقیم به حساب سازنده (آرسین اکبری) می‌رود. پرداخت آنلاین هنوز به درگاه وصل نیست، پس درخواستت ثبت می‌شود و برای پرداخت و فعال‌شدن پلن باهات هماهنگ می‌شود."};
+    return {text:"⭐ اشتراک‌های Arsin AI این‌هاست:\n🆓 معمولی (رایگان): ۲ عکس و ۱ ویدیو\n➕ پلاس: ۵۰ هزار تومان — ۵۰ عکس و ۲۰ ویدیو\n🚀 پرو: ۱۰۰ هزار تومان — ۱۰۰ عکس و ۵۰ ویدیو\n👑 اولترا: ۱۵۰ هزار تومان — ۱۵۰ عکس و ۱۰۰ ویدیو\n💬 چت و تماس در همه پلن‌ها رایگان است؛ سهمیه فقط برای ساخت عکس و ویدیو است."+(planNow?"\n"+planNow:"")+"\n💳 برای خرید، بالای صفحه در بخش «پلن‌های Arsin AI» روی دکمه خرید همان پلن بزن؛ پول مستقیم به حساب سازنده (آرسین اکبری) می‌رود. شماره کارت سازنده (آرسین اکبری) نشان داده می‌شود؛ کارت‌به‌کارت کن و اسکرین‌شات پرداخت را همان‌جا بفرست تا رسیدت به پنل مدیریت برود و بعد از بررسی، پلنت فعال شود."};
   }
   if(/^(یکی دیگه|یکی دیگر|دوباره|ادامه بده|بازم|باز هم)/.test(t)){
     if(memory.lastKind==="image"){makeImageFromChat("");return {text:"🎨 یه مدل دیگه ساختم؛ در بخش «ساخت عکس» ببینش و اگر خوشت آمد PNG را دانلود کن."};}
@@ -2269,6 +2276,33 @@ document.getElementById("vidMake").addEventListener("click",async function(){
   </div>
 </div>
 
+
+<div class="plan-modal pay-modal" id="payModal" role="dialog" aria-modal="true" aria-label="پرداخت اشتراک Arsin AI">
+  <div class="auth-card">
+    <button class="auth-close" id="payClose" type="button" aria-label="بستن">✕</button>
+    <img class="auth-logo" src="logo.png" alt="لوگوی Arsin AI">
+    <h3 id="payTitle">💳 خرید اشتراک</h3>
+    <p id="payText"></p>
+    <div class="pay-box">
+      <div class="pay-amount" id="payAmount"></div>
+      <div class="pay-card-num" id="payCardNum">در حال گرفتن شماره کارت…</div>
+      <div class="pay-holder" id="payHolder"></div>
+      <button class="pay-copy" id="payCopyBtn" type="button">📋 کپی شماره کارت</button>
+    </div>
+    <div class="auth-field">
+      <label for="payShot">📸 اسکرین‌شات پرداخت</label>
+      <input id="payShot" type="file" accept="image/*">
+      <img class="pay-shot-preview" id="payShotPreview" alt="پیش‌نمایش رسید پرداخت">
+    </div>
+    <div class="auth-field">
+      <label for="payTracking">کد پیگیری پرداخت (اختیاری)</label>
+      <input id="payTracking" type="text" dir="ltr" inputmode="numeric" placeholder="مثلاً: 123456" maxlength="60">
+    </div>
+    <button class="auth-submit" id="paySubmit" type="button" disabled>📤 ارسال رسید پرداخت</button>
+    <div class="auth-status" id="payStatus" role="status"></div>
+  </div>
+</div>
+
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
 <aside class="conv-drawer" id="convDrawer" aria-label="تاریخچه گفتگوها">
   <div class="conv-head">
@@ -2417,9 +2451,8 @@ document.getElementById("vidMake").addEventListener("click",async function(){
     ultra:{name:"اولترا",price:150000,image:150,video:100}
   };
   var PLAN_ORDER=["free","plus","pro","ultra"];
-  /* لینک پرداخت درگاه (مثل زرین‌پال یا زیبال) که به حساب سازنده وصل است،
-     وقتی ساخته شد اینجا گذاشته می‌شود؛ تا آن وقت خرید به‌صورت درخواست ثبت می‌شود. */
-  var PAYMENT_LINKS={plus:"",pro:"",ultra:""};
+  /* پرداخت کارت‌به‌کارت: شماره کارت از پنل مدیریت (payment_config) خوانده می‌شود
+     و اسکرین‌شات رسید کاربر به پنل مدیریت (payment_requests) فرستاده می‌شود. */
   var usage={image:0,video:0};
   function currentPlan(){
     var p=meta().arsin_plan;
@@ -2501,6 +2534,102 @@ document.getElementById("vidMake").addEventListener("click",async function(){
     renderPlans();
     if(user)scheduleSync();
   };
+  /* ---------- card-to-card payment + receipt screenshot ---------- */
+  var payTarget=null,payCard="";
+  function payStatus(text,ok){
+    var el=$("payStatus");el.textContent=text||"";
+    el.className="auth-status"+(text?(" show "+(ok?"ok":"err")):"");
+  }
+  function groupCard(n){return String(n||"").replace(/\D/g,"").replace(/(\d{4})(?=\d)/g,"$1 ");}
+  function closePayModal(){
+    $("payModal").classList.remove("show");
+    if(!$("authModal").classList.contains("show")&&!$("planModal").classList.contains("show"))
+      $("modalBackdrop").classList.remove("show");
+  }
+  function openPayModal(target){
+    payTarget=target;var info=PLANS[target];
+    $("payTitle").textContent="💳 خرید پلن "+info.name;
+    $("payText").textContent="مبلغ را کارت‌به‌کارت به شماره کارت زیر بفرست، بعد اسکرین‌شات پرداخت را پایین انتخاب کن و بفرست. رسیدت به پنل مدیریت سازنده (آرسین اکبری) می‌رود و بعد از بررسی، پلنت فعال می‌شود.";
+    $("payAmount").textContent=faNum(info.price)+" تومان";
+    $("payCardNum").textContent="در حال گرفتن شماره کارت…";
+    $("payHolder").textContent="";
+    $("payShot").value="";$("payTracking").value="";
+    var prev=$("payShotPreview");prev.style.display="none";prev.removeAttribute("src");
+    payStatus("",true);
+    $("paySubmit").disabled=true;
+    closePlanModal();
+    $("payModal").classList.add("show");$("modalBackdrop").classList.add("show");
+    fetch(SB_URL+"/rest/v1/payment_config?id=eq.1&select=card_number,card_holder",
+      {headers:{"apikey":SB_KEY,"Authorization":"Bearer "+(session?session.access_token:SB_KEY)}})
+    .then(function(r){return r.json().catch(function(){return[];});})
+    .then(function(rows){
+      var cfg=(rows&&rows[0])||{};
+      payCard=String(cfg.card_number||"").replace(/\D/g,"");
+      if(payCard.length>=16){
+        $("payCardNum").textContent=groupCard(payCard);
+        $("payHolder").textContent=cfg.card_holder?("به نام: "+cfg.card_holder):"";
+        $("paySubmit").disabled=false;
+      }else{
+        $("payCardNum").textContent="شماره کارت هنوز ثبت نشده است";
+        payStatus("سازنده هنوز شماره کارت را در پنل مدیریت ثبت نکرده؛ کمی بعد دوباره امتحان کن.",false);
+      }
+    }).catch(function(){
+      $("payCardNum").textContent="گرفتن شماره کارت نشد";
+      payStatus("اینترنت را بررسی کن و دوباره روی خرید بزن.",false);
+    });
+  }
+  function compressShot(file){
+    return new Promise(function(resolve,reject){
+      var img=new Image(),url=URL.createObjectURL(file);
+      img.onload=function(){
+        try{
+          var scale=Math.min(1,1000/Math.max(img.width,img.height));
+          var c=document.createElement("canvas");
+          c.width=Math.max(1,Math.round(img.width*scale));
+          c.height=Math.max(1,Math.round(img.height*scale));
+          c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+          URL.revokeObjectURL(url);
+          resolve(c.toDataURL("image/jpeg",0.72));
+        }catch(e){reject(e);}
+      };
+      img.onerror=function(){URL.revokeObjectURL(url);reject(new Error("bad image"));};
+      img.src=url;
+    });
+  }
+  function submitPayment(){
+    if(!payTarget||!user||!session)return;
+    var file=$("payShot").files&&$("payShot").files[0];
+    if(!file){payStatus("اول اسکرین‌شات پرداخت را انتخاب کن 📸",false);return;}
+    var info=PLANS[payTarget],btn=$("paySubmit");
+    btn.disabled=true;payStatus("در حال فرستادن رسید…",true);
+    compressShot(file).then(function(dataUrl){
+      return fetch(SB_URL+"/rest/v1/payment_requests",{method:"POST",
+        headers:{"Content-Type":"application/json","apikey":SB_KEY,
+          "Authorization":"Bearer "+session.access_token,"Prefer":"return=minimal"},
+        body:JSON.stringify({plan:payTarget,amount:info.price,user_name:userName(),
+          user_email:user.email||"",tracking_code:$("payTracking").value.trim().slice(0,60),
+          screenshot:dataUrl})});
+    }).then(function(r){
+      if(!r.ok)throw new Error(r.status);
+      if(window.__arsinLog)__arsinLog("message",
+        "💳 رسید پرداخت اشتراک Arsin AI — پلن "+info.name+" ("+faNum(info.price)+
+        " تومان) — کاربر: "+(userName()||"")+" — ایمیل: "+(user.email||"")+
+        " — اسکرین‌شات در پنل مدیریت");
+      return authFetch("/auth/v1/user",{method:"PUT",body:JSON.stringify({data:{
+        full_name:meta().full_name||"",birth_date:meta().birth_date||"",
+        arsin_plan:meta().arsin_plan||"free",arsin_pending_plan:payTarget,
+        arsin_usage:usage,arsin_conversations:conversations}})});
+    }).then(function(r){return r.json().catch(function(){return{};});})
+    .then(function(u){
+      if(u&&u.id){user=u;storeSession();renderPlans();}
+      closePayModal();
+      openPlanModal("رسید پرداختت رسید ✅",
+        "اسکرین‌شات پرداخت پلن "+info.name+" به پنل مدیریت سازنده (آرسین اکبری) فرستاده شد. بعد از بررسی رسید، پلنت روی حسابت ("+(user.email||"")+") فعال می‌شود.",false);
+    }).catch(function(){
+      btn.disabled=false;
+      payStatus("فرستادن رسید نشد؛ اینترنت را بررسی کن و دوباره بزن.",false);
+    });
+  }
   function buyPlan(target){
     if(!PLANS[target]||target==="free")return;
     if(!user){
@@ -2508,31 +2637,30 @@ document.getElementById("vidMake").addEventListener("click",async function(){
       setStatus("برای خرید اشتراک اول وارد شو یا ثبت‌نام کن؛ بعد روی «خرید "+PLANS[target].name+"» بزن ⭐");
       return;
     }
-    var info=PLANS[target];
-    if(window.__arsinLog)__arsinLog("message",
-      "💳 درخواست خرید اشتراک Arsin AI — پلن "+info.name+" ("+faNum(info.price)+" تومان) — کاربر: "+
-      (userName()||"")+" — ایمیل: "+(user.email||""));
-    authFetch("/auth/v1/user",{method:"PUT",body:JSON.stringify({data:{
-      full_name:meta().full_name||"",birth_date:meta().birth_date||"",
-      arsin_plan:meta().arsin_plan||"free",arsin_pending_plan:target,
-      arsin_usage:usage,arsin_conversations:conversations}})})
-    .then(function(r){return r.json().catch(function(){return{};});})
-    .then(function(u){if(u&&u.id){user=u;storeSession();renderPlans();}})
-    .catch(function(){});
-    if(PAYMENT_LINKS[target]){
-      openPlanModal("در حال رفتن به پرداخت 💳",
-        "درخواست خرید پلن "+info.name+" ثبت شد. صفحه پرداخت باز می‌شود و پول مستقیم به حساب سازنده (آرسین اکبری) می‌رود؛ بعد از پرداخت، پلنت فعال می‌شود.",false);
-      window.open(PAYMENT_LINKS[target],"_blank","noopener");
-    }else{
-      openPlanModal("درخواست خریدت ثبت شد ✅",
-        "پلن "+info.name+" ("+faNum(info.price)+" تومان، "+faNum(info.image)+" عکس و "+faNum(info.video)+" ویدیو) برای حسابت ("+(user.email||"")+ ") ثبت شد. پرداخت آنلاین هنوز به درگاه وصل نیست؛ سازنده (آرسین اکبری) درخواستت را در پنلش می‌بیند و برای پرداخت مستقیم به حساب خودش و فعال‌کردن پلنت باهات هماهنگ می‌کند.",false);
-    }
+    openPayModal(target);
   }
+  $("payClose").addEventListener("click",closePayModal);
+  $("paySubmit").addEventListener("click",submitPayment);
+  $("payCopyBtn").addEventListener("click",function(){
+    if(!payCard)return;
+    function done(){payStatus("شماره کارت کپی شد 📋",true);}
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(payCard).then(done).catch(function(){});
+    else{
+      var t=document.createElement("textarea");t.value=payCard;document.body.appendChild(t);
+      t.select();try{document.execCommand("copy");done();}catch(e){}t.remove();
+    }
+  });
+  $("payShot").addEventListener("change",function(){
+    var f=this.files&&this.files[0],prev=$("payShotPreview");
+    if(!f){prev.style.display="none";return;}
+    prev.src=URL.createObjectURL(f);prev.style.display="block";
+  });
   Array.prototype.forEach.call(document.querySelectorAll("[data-buy]"),function(btn){
     btn.addEventListener("click",function(){buyPlan(btn.getAttribute("data-buy"));});
   });
   $("planClose").addEventListener("click",closePlanModal);
-  document.addEventListener("keydown",function(e){if(e.key==="Escape")closePlanModal();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"){closePlanModal();closePayModal();}});
 
   /* ---------- UI: top bar / drawer / modal ---------- */
   function setStatus(text,ok){
