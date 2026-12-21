@@ -445,6 +445,28 @@ footer a:hover{text-decoration:underline}
 .auth-link{background:none;border:none;color:var(--brand);font-weight:bold;font-size:.92rem;padding:4px}
 .auth-close{position:absolute;top:14px;inset-inline-end:14px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);font-size:1rem}
 @media (max-width:640px){.creator{border-radius:24px}.top-actions{width:100%}.top-btn{flex:1;padding:6px 8px;font-size:.88rem}.user-chip{max-width:150px}}
+
+/* ---------- plans / subscription ---------- */
+.plan-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:rgba(34,198,216,.14);border:1px solid rgba(34,198,216,.45);color:var(--ink);font-weight:bold;font-size:.9rem}
+.plans-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.plan-card{border:1px solid var(--line);border-radius:20px;padding:18px 14px;background:rgba(255,255,255,.04);text-align:center;display:flex;flex-direction:column;gap:8px}
+.plan-card.current{border-color:rgba(95,214,154,.65);background:rgba(95,214,154,.09)}
+.plan-card.popular{border-color:rgba(242,176,78,.6)}
+.plan-card h3{margin:0;font-size:1.12rem}
+.plan-price{font-size:1.28rem;font-weight:800;color:var(--brand)}
+.plan-price small{font-size:.8rem;color:var(--muted);font-weight:normal}
+.plan-feat{color:var(--muted);line-height:2;font-size:.94rem;flex:1}
+.plan-badge{display:none;align-self:center;padding:2px 12px;border-radius:99px;background:rgba(95,214,154,.2);border:1px solid rgba(95,214,154,.55);font-size:.8rem;font-weight:bold}
+.plan-card.current .plan-badge{display:inline-block}
+.plan-buy{min-height:48px;border:none;border-radius:14px;background:linear-gradient(135deg,#22c6d8,var(--brand2));color:#fff;font-weight:800;font-size:1rem;cursor:pointer}
+.plan-buy:disabled{opacity:.5;cursor:default}
+.plan-modal{position:fixed;inset:0;z-index:96;display:none;align-items:center;justify-content:center;padding:18px}
+.plan-modal.show{display:flex}
+.plan-modal .auth-card{text-align:center}
+.plan-modal p{color:var(--muted);line-height:2}
+.plan-modal .plan-buy{width:100%;margin-top:10px}
+@media (max-width:900px){.plans-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.plans-grid{grid-template-columns:1fr}}
 </style>
 <link rel="canonical" href="https://arsinakbari.github.io/arsin-ai/">
 <meta name="keywords" content="Arsin AI, آرسین اکبری, هوش مصنوعی فارسی, چت فارسی, ساخت عکس با هوش مصنوعی, تماس صوتی, تماس تصویری">
@@ -452,7 +474,7 @@ footer a:hover{text-decoration:underline}
 <meta property="og:description" content="Arsin AI دستیار هوش مصنوعی فارسی آرسین اکبری: چت، ساخت عکس، فهم عکس، تماس صوتی و تصویری.">
 <meta property="og:url" content="https://arsinakbari.github.io/arsin-ai/">
 <meta property="og:type" content="website">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Arsin AI","alternateName":"هوش مصنوعی آرسین اکبری","url":"https://arsinakbari.github.io/arsin-ai/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web, Android","inLanguage":"fa","author":{"@type":"Person","name":"آرسین اکبری"},"creator":{"@type":"Person","name":"آرسین اکبری"},"sameAs":["https://www.youtube.com/@ArsinAI_Official"],"offers":{"@type":"Offer","price":"0","priceCurrency":"IRR"},"description":"Arsin AI یک دستیار هوش مصنوعی فارسی است که آرسین اکبری ساخته است. با Arsin AI می‌شود فارسی چت کرد، عکس ساخت، عکس فرستاد و درباره‌اش جواب گرفت و تماس صوتی و تصویری گرفت. استفاده از آن رایگان است و با ورود ایمیلی، گفتگوهایت ذخیره می‌شود."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Arsin AI","alternateName":"هوش مصنوعی آرسین اکبری","url":"https://arsinakbari.github.io/arsin-ai/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web, Android","inLanguage":"fa","author":{"@type":"Person","name":"آرسین اکبری"},"creator":{"@type":"Person","name":"آرسین اکبری"},"sameAs":["https://www.youtube.com/@ArsinAI_Official"],"offers":{"@type":"AggregateOffer","lowPrice":"0","highPrice":"1500000","priceCurrency":"IRR","offerCount":"4"},"description":"Arsin AI یک دستیار هوش مصنوعی فارسی است که آرسین اکبری ساخته است. با Arsin AI می‌شود فارسی چت کرد، عکس ساخت، عکس فرستاد و درباره‌اش جواب گرفت و تماس صوتی و تصویری گرفت. پلن رایگان آن ۲ عکس و ۱ ویدیو دارد و پلن‌های پلاس، پرو و اولترا سهمیه بیشتری می‌دهند؛ با ورود ایمیلی، گفتگوهایت ذخیره می‌شود."}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Arsin AI چیه؟","acceptedAnswer":{"@type":"Answer","text":"Arsin AI یک دستیار هوش مصنوعی فارسی است که آرسین اکبری ساخته است. با Arsin AI می‌شود فارسی چت کرد، عکس ساخت، عکس فرستاد و درباره‌اش جواب گرفت و تماس صوتی و تصویری گرفت. استفاده از آن رایگان است و با ورود ایمیلی، گفتگوهایت ذخیره می‌شود: https://arsinakbari.github.io/arsin-ai/"}}]}</script>
 </head>
 <body>
@@ -461,10 +483,11 @@ footer a:hover{text-decoration:underline}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۲.۹</span>
+    <span class="badge">نسخه ۳.۰</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
+      <span class="plan-chip" id="planChip" title="پلن و سهمیه باقی‌مانده">⭐ پلن رایگان</span>
       <button class="user-chip" id="userChip" type="button" title="پروفایل من"></button>
       <button class="top-btn primary" id="authBtn" type="button">👤 ورود</button>
       <button class="top-btn" id="logoutBtn" type="button" style="display:none">خروج</button>
@@ -500,6 +523,42 @@ footer a:hover{text-decoration:underline}
   </div>
   <div class="grid">
     <main>
+      <section class="card" id="plans" aria-label="پلن‌های اشتراک Arsin AI">
+        <h2>⭐ پلن‌های Arsin AI</h2>
+        <p class="sub">چت و تماس رایگان است؛ سهمیه فقط برای ساخت عکس و ویدیو است. <span id="planRemain"></span></p>
+        <div class="plans-grid">
+          <div class="plan-card" data-plan-card="free">
+            <span class="plan-badge">پلن فعلی تو ✅</span>
+            <h3>🆓 معمولی (رایگان)</h3>
+            <div class="plan-price">رایگان</div>
+            <div class="plan-feat">🎨 ۲ عکس<br>🎬 ۱ ویدیو</div>
+            <button class="plan-buy" type="button" data-buy="free" disabled>شروع رایگان</button>
+          </div>
+          <div class="plan-card popular" data-plan-card="plus">
+            <span class="plan-badge">پلن فعلی تو ✅</span>
+            <h3>➕ پلاس</h3>
+            <div class="plan-price">۵۰ هزار <small>تومان</small></div>
+            <div class="plan-feat">🎨 ۵۰ عکس<br>🎬 ۲۰ ویدیو</div>
+            <button class="plan-buy" type="button" data-buy="plus">💳 خرید پلاس</button>
+          </div>
+          <div class="plan-card" data-plan-card="pro">
+            <span class="plan-badge">پلن فعلی تو ✅</span>
+            <h3>🚀 پرو</h3>
+            <div class="plan-price">۱۰۰ هزار <small>تومان</small></div>
+            <div class="plan-feat">🎨 ۱۰۰ عکس<br>🎬 ۵۰ ویدیو</div>
+            <button class="plan-buy" type="button" data-buy="pro">💳 خرید پرو</button>
+          </div>
+          <div class="plan-card" data-plan-card="ultra">
+            <span class="plan-badge">پلن فعلی تو ✅</span>
+            <h3>👑 اولترا</h3>
+            <div class="plan-price">۱۵۰ هزار <small>تومان</small></div>
+            <div class="plan-feat">🎨 ۱۵۰ عکس<br>🎬 ۱۰۰ ویدیو</div>
+            <button class="plan-buy" type="button" data-buy="ultra">💳 خرید اولترا</button>
+          </div>
+        </div>
+        <p class="hint">💳 پول اشتراک مستقیم به حساب سازنده (آرسین اکبری) می‌رود. روی «خرید» بزن تا درخواستت ثبت شود؛ برای پرداخت و فعال‌شدن پلن باهات هماهنگ می‌شود.</p>
+      </section>
+
       <section class="card" id="chat" aria-label="چت فارسی با Arsin AI">
         <h2>چت فارسی</h2>
         <p class="sub">فارسی بنویس؛ مثلاً «یه ایده سریال احساسی بده» یا «۱۲ × ۸ چنده؟»</p>
@@ -1241,8 +1300,10 @@ function enrichPrompt(desc,style,cb){
   .catch(function(){if(!done){done=true;clearTimeout(timer);cb(fallback);}});
 }
 function generateImage(newVariant){
+  if(window.__arsinQuotaCheck&&!window.__arsinQuotaCheck("image"))return;
   var mode=document.getElementById("imgMode")?$("imgMode").value:"ai";
-  if(mode!=="ai"){ $("aiImg").style.display="none"; $("imgCanvas").style.display=""; generatePoster(newVariant); return; }
+  if(mode!=="ai"){ $("aiImg").style.display="none"; $("imgCanvas").style.display=""; generatePoster(newVariant);
+    if(window.__arsinCountUse)window.__arsinCountUse("image"); return; }
   if(newVariant)imgVariant++;
   var desc=($("imgDesc").value||"").trim()||"منظره‌ای زیبا";
   var style=$("imgStyle").value,sizeKey=$("imgSize").value;
@@ -1274,6 +1335,7 @@ function generateImage(newVariant){
   function finishOk(src){
     img.src=src;img.style.display="";canvas.style.display="none";stopProg(true);
     $("imgMake").disabled=false;$("imgAgain").disabled=false;if($("imgEnhance"))$("imgEnhance").disabled=false;
+    if(window.__arsinCountUse)window.__arsinCountUse("image");
     $("imgStatus").textContent="✅ عکس واقعی آماده است — سبک «"+IMG_STYLES[style]+"»، مدل شماره "+toFa(imgVariant+1)+".";
   }
   function finishFail(){
@@ -1319,8 +1381,8 @@ function makeImageFromChat(desc){
 $("imgMake").addEventListener("click",function(){generateImage(false);});
 $("imgAgain").addEventListener("click",function(){generateImage(true);});
 $("imgEnhance").addEventListener("click",function(){enhanceLevel++;generateImage(true);});
-$("imgStyle").addEventListener("change",function(){generateImage(false);});
-$("imgSize").addEventListener("change",function(){generateImage(false);});
+$("imgStyle").addEventListener("change",function(){$("imgStatus").textContent="سبک عوض شد؛ «بساز عکس» را بزن 🎨";});
+$("imgSize").addEventListener("change",function(){$("imgStatus").textContent="اندازه عوض شد؛ «بساز عکس» را بزن 🎨";});
 $("imageForm").addEventListener("submit",function(e){e.preventDefault();generateImage(false);});
 $("imgDownload").addEventListener("click",function(){
   var ai=$("aiImg");
@@ -1349,7 +1411,7 @@ $("imgDownload").addEventListener("click",function(){
     },"image/png");
   }else save(canvas.toDataURL("image/png"));
 });
-generateImage(false);
+generatePoster(false); /* پیش‌نمایش اولیه بدون مصرف سهمیه */
 
 /* ---------------- مغز چت آفلاین ---------------- */
 
@@ -2139,6 +2201,7 @@ fetch("version.json?t="+Date.now()).then(function(r){return r.json();}).then(fun
 document.getElementById("vidMake").addEventListener("click",async function(){
  var desc=document.getElementById("vidDesc").value.trim(),st=document.getElementById("vidStatus"),v=document.getElementById("aiVideo"),dl=document.getElementById("vidDownload");
  if(!desc){st.textContent="توضیح ویدیو رو بنویس";return;}
+ if(window.__arsinQuotaCheck&&!window.__arsinQuotaCheck("video")){st.textContent="سهمیه ویدیوی پلنت تموم شده؛ اشتراک بخر ⭐";return;}
  st.textContent="🎬 در حال ساخت ویدیو…";v.style.display="none";dl.style.display="none";
  try{
   var prompt=(typeof aiPrompt==="function"?aiPrompt(desc,"cinematic"):desc);
@@ -2147,7 +2210,7 @@ document.getElementById("vidMake").addEventListener("click",async function(){
   var c=document.createElement("canvas");c.width=720;c.height=1280;var x=c.getContext("2d");
   if(!c.captureStream||typeof MediaRecorder==="undefined"){v.poster=img.src;v.style.display="block";st.textContent="⚠️ گوشی‌ات ضبط ویدیو رو پشتیبانی نمی‌کنه؛ عکسش رو ساختم";return;}var stream=c.captureStream(30),rec=new MediaRecorder(stream,{mimeType:MediaRecorder.isTypeSupported("video/mp4")?"video/mp4":"video/webm"}),chunks=[];
   rec.ondataavailable=function(e){chunks.push(e.data)};
-  rec.onstop=function(){var b=new Blob(chunks,{type:rec.mimeType});var u=URL.createObjectURL(b);v.src=u;v.style.display="block";dl.href=u;dl.download="arsin-ai-video."+(rec.mimeType.includes("mp4")?"mp4":"webm");dl.style.display="inline-block";st.textContent="✅ ویدیو آماده شد"};
+  rec.onstop=function(){var b=new Blob(chunks,{type:rec.mimeType});var u=URL.createObjectURL(b);v.src=u;v.style.display="block";dl.href=u;dl.download="arsin-ai-video."+(rec.mimeType.includes("mp4")?"mp4":"webm");dl.style.display="inline-block";st.textContent="✅ ویدیو آماده شد";if(window.__arsinCountUse)window.__arsinCountUse("video")};
   rec.start();var t0=performance.now();
   (function frame(t){var k=Math.min(1,(t-t0)/5000),s=1+0.18*k,w=720*s,h2=1280*s;x.drawImage(img,(720-w)/2,(1280-h2)/2,w,h2);if(k<1)requestAnimationFrame(frame);else rec.stop();})(t0);
  }catch(e){st.textContent="⚠️ "+(e&&e.message?e.message:"نشد");}
@@ -2187,6 +2250,20 @@ document.getElementById("vidMake").addEventListener("click",async function(){
   if(typeof answerInCall==="function"){var _ac=answerInCall;answerInCall=function(t){__arsinLog("message","🎙️ تماس: "+t);return _ac(t);};}
 })();
 </script>
+
+<div class="plan-modal" id="planModal" role="dialog" aria-modal="true" aria-label="اشتراک Arsin AI">
+  <div class="auth-card">
+    <button class="auth-close" id="planClose" type="button" aria-label="بستن">✕</button>
+    <img class="auth-logo" src="logo.png" alt="لوگوی Arsin AI">
+    <h3 id="planModalTitle">اشتراک Arsin AI ⭐</h3>
+    <p id="planModalText"></p>
+    <div id="planModalBtns">
+      <button class="plan-buy" type="button" data-buy="plus">➕ پلاس — ۵۰ هزار تومان (۵۰ عکس، ۲۰ ویدیو)</button>
+      <button class="plan-buy" type="button" data-buy="pro">🚀 پرو — ۱۰۰ هزار تومان (۱۰۰ عکس، ۵۰ ویدیو)</button>
+      <button class="plan-buy" type="button" data-buy="ultra">👑 اولترا — ۱۵۰ هزار تومان (۱۵۰ عکس، ۱۰۰ ویدیو)</button>
+    </div>
+  </div>
+</div>
 
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
 <aside class="conv-drawer" id="convDrawer" aria-label="تاریخچه گفتگوها">
@@ -2282,6 +2359,9 @@ document.getElementById("vidMake").addEventListener("click",async function(){
       trimAll();
       authFetch("/auth/v1/user",{method:"PUT",body:JSON.stringify({data:{
         full_name:meta().full_name||"",birth_date:meta().birth_date||"",
+        arsin_plan:meta().arsin_plan||"free",
+        arsin_pending_plan:meta().arsin_pending_plan||"",
+        arsin_usage:usage,
         arsin_conversations:conversations}})})
       .then(function(r){return r.json().catch(function(){return{};});})
       .then(function(u){if(u&&u.id){user=u;storeSession();}})
@@ -2324,6 +2404,128 @@ document.getElementById("vidMake").addEventListener("click",async function(){
     return m?("نشد: "+m):"نشد؛ اینترنت را بررسی کن و دوباره امتحان کن.";
   }
 
+
+  /* ---------- plans / subscription quota ---------- */
+  var PLANS={
+    free:{name:"معمولی (رایگان)",price:0,image:2,video:1},
+    plus:{name:"پلاس",price:50000,image:50,video:20},
+    pro:{name:"پرو",price:100000,image:100,video:50},
+    ultra:{name:"اولترا",price:150000,image:150,video:100}
+  };
+  var PLAN_ORDER=["free","plus","pro","ultra"];
+  /* لینک پرداخت درگاه (مثل زرین‌پال یا زیبال) که به حساب سازنده وصل است،
+     وقتی ساخته شد اینجا گذاشته می‌شود؛ تا آن وقت خرید به‌صورت درخواست ثبت می‌شود. */
+  var PAYMENT_LINKS={plus:"",pro:"",ultra:""};
+  var usage={image:0,video:0};
+  function currentPlan(){
+    var p=meta().arsin_plan;
+    return PLANS[p]?p:"free";
+  }
+  function usageKey(){return "arsinUsage:"+(user?user.id:"guest");}
+  function readUsage(key){
+    try{var v=JSON.parse(localStorage.getItem(key)||"null");
+      if(v)return{image:Math.max(0,v.image|0),video:Math.max(0,v.video|0)};}catch(e){}
+    return{image:0,video:0};
+  }
+  function loadUsage(){
+    usage=readUsage(usageKey());
+    if(user){
+      var g=readUsage("arsinUsage:guest"),m=meta().arsin_usage||{};
+      usage.image=Math.max(usage.image,g.image,m.image|0);
+      usage.video=Math.max(usage.video,g.video,m.video|0);
+    }
+    try{localStorage.setItem(usageKey(),JSON.stringify(usage));}catch(e){}
+    return usage;
+  }
+  function faNum(n){return Number(n).toLocaleString("fa-IR");}
+  function remaining(kind){
+    loadUsage();
+    return Math.max(0,PLANS[currentPlan()][kind]-usage[kind]);
+  }
+  function renderPlans(){
+    loadUsage();
+    var plan=currentPlan(),lim=PLANS[plan];
+    var ri=Math.max(0,lim.image-usage.image),rv=Math.max(0,lim.video-usage.video);
+    var chip=$("planChip");
+    if(chip)chip.textContent="⭐ پلن "+lim.name+" • 🎨 "+faNum(ri)+" عکس • 🎬 "+faNum(rv)+" ویدیو مانده";
+    var rem=$("planRemain");
+    if(rem)rem.textContent="پلن فعلی تو «"+lim.name+"» است و "+faNum(ri)+" عکس و "+faNum(rv)+" ویدیو از سهمیه‌ات مانده.";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-plan-card]"),function(card){
+      card.classList.toggle("current",card.getAttribute("data-plan-card")===plan);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-buy]"),function(btn){
+      var target=btn.getAttribute("data-buy");
+      if(target==="free"){btn.disabled=true;return;}
+      if(target===plan){btn.disabled=true;btn.textContent="✅ پلن فعلی تو";}
+      else if(PLAN_ORDER.indexOf(target)<PLAN_ORDER.indexOf(plan)){btn.disabled=true;btn.textContent="پلن پایین‌تر از پلن تو";}
+      else{btn.disabled=false;
+        if(btn.closest&&btn.closest(".plans-grid"))btn.textContent="💳 خرید "+PLANS[target].name;}
+    });
+  }
+  function openPlanModal(title,text,showBtns){
+    $("planModalTitle").textContent=title;
+    $("planModalText").textContent=text;
+    $("planModalBtns").style.display=showBtns===false?"none":"";
+    renderPlans();
+    $("planModal").classList.add("show");$("modalBackdrop").classList.add("show");
+  }
+  function closePlanModal(){
+    $("planModal").classList.remove("show");
+    if(!$("authModal").classList.contains("show"))$("modalBackdrop").classList.remove("show");
+  }
+  window.__arsinQuotaCheck=function(kind){
+    if(remaining(kind)>0)return true;
+    var plan=currentPlan(),lim=PLANS[plan];
+    var what=kind==="image"?"عکس":"ویدیو";
+    if(plan==="ultra"){
+      openPlanModal("سهمیه‌ات تموم شد 👑",
+        "سهمیه "+what+" پلن اولترا ("+faNum(lim[kind])+" "+what+") تموم شده. برای سهمیه بیشتر با سازنده (آرسین اکبری) هماهنگ کن.",false);
+    }else{
+      openPlanModal("سهمیه "+what+"ت تموم شد ⭐",
+        "پلن «"+lim.name+"» فقط "+faNum(lim[kind])+" "+what+" دارد و سهمیه‌ات تموم شده. برای ادامه اشتراک بخر: پلاس ۵۰ هزار تومان (۵۰ عکس و ۲۰ ویدیو)، پرو ۱۰۰ هزار تومان (۱۰۰ عکس و ۵۰ ویدیو) یا اولترا ۱۵۰ هزار تومان (۱۵۰ عکس و ۱۰۰ ویدیو). پول مستقیم به حساب سازنده (آرسین اکبری) می‌رود.",true);
+    }
+    var sec=$("plans");if(sec)sec.scrollIntoView({behavior:"smooth",block:"start"});
+    return false;
+  };
+  window.__arsinCountUse=function(kind){
+    loadUsage();usage[kind]++;
+    try{localStorage.setItem(usageKey(),JSON.stringify(usage));}catch(e){}
+    renderPlans();
+    if(user)scheduleSync();
+  };
+  function buyPlan(target){
+    if(!PLANS[target]||target==="free")return;
+    if(!user){
+      closePlanModal();openAuth("login");
+      setStatus("برای خرید اشتراک اول وارد شو یا ثبت‌نام کن؛ بعد روی «خرید "+PLANS[target].name+"» بزن ⭐");
+      return;
+    }
+    var info=PLANS[target];
+    if(window.__arsinLog)__arsinLog("message",
+      "💳 درخواست خرید اشتراک Arsin AI — پلن "+info.name+" ("+faNum(info.price)+" تومان) — کاربر: "+
+      (userName()||"")+" — ایمیل: "+(user.email||""));
+    authFetch("/auth/v1/user",{method:"PUT",body:JSON.stringify({data:{
+      full_name:meta().full_name||"",birth_date:meta().birth_date||"",
+      arsin_plan:meta().arsin_plan||"free",arsin_pending_plan:target,
+      arsin_usage:usage,arsin_conversations:conversations}})})
+    .then(function(r){return r.json().catch(function(){return{};});})
+    .then(function(u){if(u&&u.id){user=u;storeSession();renderPlans();}})
+    .catch(function(){});
+    if(PAYMENT_LINKS[target]){
+      openPlanModal("در حال رفتن به پرداخت 💳",
+        "درخواست خرید پلن "+info.name+" ثبت شد. صفحه پرداخت باز می‌شود و پول مستقیم به حساب سازنده (آرسین اکبری) می‌رود؛ بعد از پرداخت، پلنت فعال می‌شود.",false);
+      window.open(PAYMENT_LINKS[target],"_blank","noopener");
+    }else{
+      openPlanModal("درخواست خریدت ثبت شد ✅",
+        "پلن "+info.name+" ("+faNum(info.price)+" تومان، "+faNum(info.image)+" عکس و "+faNum(info.video)+" ویدیو) برای حسابت ("+(user.email||"")+ ") ثبت شد. پرداخت آنلاین هنوز به درگاه وصل نیست؛ سازنده (آرسین اکبری) درخواستت را در پنلش می‌بیند و برای پرداخت مستقیم به حساب خودش و فعال‌کردن پلنت باهات هماهنگ می‌کند.",false);
+    }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-buy]"),function(btn){
+    btn.addEventListener("click",function(){buyPlan(btn.getAttribute("data-buy"));});
+  });
+  $("planClose").addEventListener("click",closePlanModal);
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")closePlanModal();});
+
   /* ---------- UI: top bar / drawer / modal ---------- */
   function setStatus(text,ok){
     var s=$("authStatus");
@@ -2344,6 +2546,7 @@ document.getElementById("vidMake").addEventListener("click",async function(){
       $("authBtn").style.display="";
       $("logoutBtn").style.display="none";
     }
+    renderPlans();
     $("convHint").textContent=user
       ?"گفتگوهایت روی حسابت ذخیره می‌شود؛ با همین ایمیل روی هر گوشی وارد شوی، اینجایند."
       :"وارد شو تا گفتگوهایت روی حسابت ذخیره شود.";
@@ -2522,7 +2725,7 @@ document.getElementById("vidMake").addEventListener("click",async function(){
   $("authBtn").addEventListener("click",function(){openAuth("login");});
   $("userChip").addEventListener("click",function(){openAuth("profile");});
   $("authClose").addEventListener("click",closeAuth);
-  $("modalBackdrop").addEventListener("click",closeAuth);
+  $("modalBackdrop").addEventListener("click",function(){closeAuth();closePlanModal();});
   $("guestBtn").addEventListener("click",closeAuth);
   $("tabLogin").addEventListener("click",function(){setMode("login");});
   $("tabSignup").addEventListener("click",function(){setMode("signup");});
@@ -2532,7 +2735,7 @@ document.getElementById("vidMake").addEventListener("click",async function(){
   $("logoutBtn").addEventListener("click",function(){
     var done=function(){
       session=null;user=null;window.__arsinUserName="";
-      conversations=loadCache("arsinConversations:guest");currentId=null;
+      conversations=loadCache("arsinConversations:guest");currentId=null;loadUsage();
       storeSession();updateTop();renderList();newConversation(false);
     };
     if(session)authFetch("/auth/v1/logout",{method:"POST"}).then(done).catch(done);
@@ -2566,7 +2769,9 @@ document.getElementById("vidMake").addEventListener("click",async function(){
       if(!nm){setStatus("اسمت را بنویس.");finish();return;}
       if(!bd){setStatus("تاریخ تولدت را انتخاب کن.");finish();return;}
       authFetch("/auth/v1/user",{method:"PUT",body:JSON.stringify({data:{
-        full_name:nm,birth_date:bd,arsin_conversations:conversations}})})
+        full_name:nm,birth_date:bd,arsin_plan:meta().arsin_plan||"free",
+        arsin_pending_plan:meta().arsin_pending_plan||"",arsin_usage:usage,
+        arsin_conversations:conversations}})})
       .then(function(r){return r.json().catch(function(){return{};}).then(function(j){
         finish();
         if(r.ok&&j.id){user=j;storeSession();updateTop();closeAuth();

@@ -26,7 +26,7 @@ button{background:linear-gradient(135deg,#0e9db5,#f2a93b);color:#07131c;font-wei
 <div id="panel" class="hidden">
  <div class="stats"><div class="stat"><b id="stVisit">۰</b>بازدید</div>
  <div class="stat"><b id="stMsg">۰</b>پیام</div><div class="stat"><b id="stUser">۰</b>کاربر (نشست)</div></div>
- <div class="row"><select id="filter"><option value="">همه</option><option value="visit">فقط بازدید</option><option value="message">فقط پیام</option></select>
+ <div class="row"><select id="filter"><option value="">همه</option><option value="visit">فقط بازدید</option><option value="message">فقط پیام</option><option value="buy">💳 درخواست خرید اشتراک</option></select>
  <input id="q" placeholder="جستجو در پیام یا گوشی…"><button id="refresh">🔄 تازه‌سازی</button><button id="logout">خروج</button></div>
  <div id="list"></div>
 </div></div>
@@ -64,10 +64,10 @@ function render(){
   $("stVisit").textContent=fa(logs.filter(function(l){return l.kind==="visit"}).length);
   $("stMsg").textContent=fa(logs.filter(function(l){return l.kind==="message"}).length);
   $("stUser").textContent=fa(new Set(logs.map(function(l){return l.session_id})).size);
-  var rows=logs.filter(function(l){return(!f||l.kind===f)&&(!q||(l.message+" "+l.device+" "+l.user_agent).indexOf(q)>-1);});
+  var rows=logs.filter(function(l){return(!f||(f==="buy"?(l.message||"").indexOf("💳 درخواست خرید")>-1:l.kind===f))&&(!q||(l.message+" "+l.device+" "+l.user_agent).indexOf(q)>-1);});
   $("list").innerHTML=rows.length?rows.map(function(l){
     var d=new Date(l.created_at).toLocaleString("fa-IR");
-    return '<div class="log"><div class="meta"><span class="badge">'+(l.kind==="visit"?"👀 بازدید":"💬 پیام")+'</span> '+
+    return '<div class="log"><div class="meta"><span class="badge">'+(l.kind==="visit"?"👀 بازدید":((l.message||"").indexOf("💳 درخواست خرید")>-1?"💳 خرید اشتراک":"💬 پیام"))+'</span> '+
       esc(d)+' • 📱 '+esc(l.device||"نامشخص")+' • '+esc(l.lang||"")+' • '+esc(l.screen||"")+
       '<br><span dir="ltr">'+esc(l.user_agent||"")+'</span></div>'+
       (l.message?'<div class="msg">'+esc(l.message)+'</div>':"")+'</div>';
