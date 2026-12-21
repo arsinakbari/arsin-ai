@@ -384,6 +384,7 @@ footer a:hover{text-decoration:underline}
 
 /* attach photos */
 .attach-tray{display:none;flex-wrap:wrap;gap:10px;margin:4px 2px 12px}
+.file-input-hidden{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .attach-tray.show{display:flex}
 .attach-item{position:relative;width:84px;height:84px;border-radius:16px;overflow:hidden;border:1px solid var(--line-strong);box-shadow:var(--shadow-soft);animation:msgIn .3s ease both}
 .attach-item img{width:100%;height:100%;object-fit:cover;display:block}
@@ -490,7 +491,7 @@ footer a:hover{text-decoration:underline}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۳.۶</span>
+    <span class="badge">نسخه ۳.۷</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -582,7 +583,7 @@ footer a:hover{text-decoration:underline}
         <div class="attach-tray" id="attachTray" aria-label="عکس‌های پیوست‌شده"></div>
         <form class="composer" id="chatForm">
           <button class="send" id="attachBtn" type="button" title="پیوست عکس (بدون محدودیت تعداد)">📷</button>
-          <input id="attachInput" type="file" accept="image/*" multiple hidden>
+          <input id="attachInput" class="file-input-hidden" type="file" accept="image/*" multiple>
           <button class="send" id="voiceToggle" type="button" aria-pressed="true" title="صدای Arsin AI">🔊</button>
           <input id="chatInput" type="text" placeholder="پیامت را بنویس، عکس بفرست یا با میکروفون حرف بزن…" autocomplete="off" aria-label="پیام چت">
           <button class="send" id="micChat" type="button" title="حرف بزن">🎙️</button>
@@ -2220,7 +2221,7 @@ document.addEventListener("keydown",function(e){
 })();
 </script>
 <script>
-var APP_VERSION_CODE=14;
+var APP_VERSION_CODE=15;
 fetch("version.json?t="+Date.now()).then(function(r){return r.json();}).then(function(v){
   if(v.versionCode>APP_VERSION_CODE)document.getElementById("updateBanner").style.display="";
 }).catch(function(){});
