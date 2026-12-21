@@ -93,7 +93,7 @@ function render(){
   $("stVisit").textContent=fa(logs.filter(function(l){return l.kind==="visit"}).length);
   $("stMsg").textContent=fa(logs.filter(function(l){return l.kind==="message"}).length);
   $("stUser").textContent=fa(new Set(logs.map(function(l){return l.session_id})).size);
-  var rows=logs.filter(function(l){return(!f||(f==="buy"?(l.message||"").indexOf("💳 درخواست خرید")>-1:l.kind===f))&&(!q||(l.message+" "+l.device+" "+l.user_agent).indexOf(q)>-1);});
+  var rows=logs.filter(function(l){return(!f||(f==="buy"?(l.message||"").indexOf("💳")===0:l.kind===f))&&(!q||(l.message+" "+(l.user_name||"")+" "+(l.user_email||"")+" "+l.device+" "+l.user_agent).indexOf(q)>-1);});
   $("list").innerHTML=rows.length?rows.map(function(l){
     var d=new Date(l.created_at).toLocaleString("fa-IR");
     var m=l.message||"";
@@ -102,7 +102,9 @@ function render(){
       (m.indexOf("🤖")===0?"🤖 جواب Arsin AI":
       (m.indexOf("🎙️")===0?"🎙️ تماس":"👤 پیام کاربر")));
     return '<div class="log"><div class="meta"><span class="badge">'+badge+'</span> '+
-      esc(d)+' • 📱 '+esc(l.device||"نامشخص")+' • '+esc(l.lang||"")+' • '+esc(l.screen||"")+
+      esc(d)+' • 👤 <b>'+esc(l.user_name||"مهمان")+'</b>'+
+      (l.user_email?' (<span dir="ltr">'+esc(l.user_email)+'</span>)':"")+
+      ' • 📱 '+esc(l.device||"نامشخص")+' • '+esc(l.lang||"")+' • '+esc(l.screen||"")+
       '<br><span dir="ltr">'+esc(l.user_agent||"")+'</span></div>'+
       (l.message?'<div class="msg">'+esc(l.message)+'</div>':"")+'</div>';
   }).join(""):"<p>هنوز چیزی ثبت نشده است.</p>";

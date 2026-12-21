@@ -491,7 +491,7 @@ footer a:hover{text-decoration:underline}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۳.۸</span>
+    <span class="badge">نسخه ۳.۹</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -2277,10 +2277,12 @@ document.getElementById("vidMake").addEventListener("click",async function(){
         headers:{"Content-Type":"application/json","apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Prefer":"return=minimal"},
         body:JSON.stringify({kind:kind,message:String(message||"").slice(0,2000),user_agent:navigator.userAgent.slice(0,500),
           device:device(),session_id:sid,page:location.pathname,lang:navigator.language||"",
-          screen:(screen.width+"x"+screen.height)})}).catch(function(){});
+          screen:(screen.width+"x"+screen.height),
+          user_name:String(window.__arsinUserName||"").slice(0,120),
+          user_email:String(window.__arsinUserEmail||"").slice(0,200)})}).catch(function(){});
     }catch(e){}
   };
-  __arsinLog("visit","");
+  setTimeout(function(){__arsinLog("visit","");},1500);
   if(typeof addMsg==="function"){var _am=addMsg;addMsg=function(who,text,googleQ){
     __arsinLog("message",(who==="user"?"👤 کاربر: ":"🤖 Arsin AI: ")+String(text||""));
     return _am(who,text,googleQ);
@@ -2753,6 +2755,7 @@ document.getElementById("vidMake").addEventListener("click",async function(){
   function updateTop(){
     var name=userName();
     window.__arsinUserName=name;
+    window.__arsinUserEmail=user?(user.email||""):"";
     var chip=$("userChip");
     if(user){
       chip.textContent="👤 "+(name||user.email||"");
