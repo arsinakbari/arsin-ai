@@ -490,7 +490,7 @@ footer a:hover{text-decoration:underline}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۳.۲</span>
+    <span class="badge">نسخه ۳.۳</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -2454,7 +2454,13 @@ document.getElementById("vidMake").addEventListener("click",async function(){
   /* پرداخت کارت‌به‌کارت: شماره کارت از پنل مدیریت (payment_config) خوانده می‌شود
      و اسکرین‌شات رسید کاربر به پنل مدیریت (payment_requests) فرستاده می‌شود. */
   var usage={image:0,video:0};
+  /* ایمیل‌های خود سازنده: همه‌چیز رایگان و نامحدود، بدون سهمیه */
+  var OWNER_EMAILS=["a65407118@gmail.com","a65407118@hotmail.com"];
+  function isOwner(){
+    return !!(user&&OWNER_EMAILS.indexOf(String(user.email||"").toLowerCase())>-1);
+  }
   function currentPlan(){
+    if(isOwner())return "ultra";
     var p=meta().arsin_plan;
     return PLANS[p]?p:"free";
   }
@@ -2476,6 +2482,7 @@ document.getElementById("vidMake").addEventListener("click",async function(){
   }
   function faNum(n){return Number(n).toLocaleString("fa-IR");}
   function remaining(kind){
+    if(isOwner())return Infinity;
     loadUsage();
     return Math.max(0,PLANS[currentPlan()][kind]-usage[kind]);
   }
@@ -2484,9 +2491,14 @@ document.getElementById("vidMake").addEventListener("click",async function(){
     var plan=currentPlan(),lim=PLANS[plan];
     var ri=Math.max(0,lim.image-usage.image),rv=Math.max(0,lim.video-usage.video);
     var chip=$("planChip");
-    if(chip)chip.textContent="⭐ پلن "+lim.name+" • 🎨 "+faNum(ri)+" عکس • 🎬 "+faNum(rv)+" ویدیو مانده";
     var rem=$("planRemain");
-    if(rem)rem.textContent="پلن فعلی تو «"+lim.name+"» است و "+faNum(ri)+" عکس و "+faNum(rv)+" ویدیو از سهمیه‌ات مانده.";
+    if(isOwner()){
+      if(chip)chip.textContent="👑 ایمیل سازنده • همه‌چیز رایگان و نامحدود";
+      if(rem)rem.textContent="تو سازنده‌ای آرسین 👑 با ایمیل خودت همه‌چیز برایت رایگان و نامحدود است؛ سهمیه عکس و ویدیو نداری.";
+    }else{
+      if(chip)chip.textContent="⭐ پلن "+lim.name+" • 🎨 "+faNum(ri)+" عکس • 🎬 "+faNum(rv)+" ویدیو مانده";
+      if(rem)rem.textContent="پلن فعلی تو «"+lim.name+"» است و "+faNum(ri)+" عکس و "+faNum(rv)+" ویدیو از سهمیه‌ات مانده.";
+    }
     Array.prototype.forEach.call(document.querySelectorAll("[data-plan-card]"),function(card){
       card.classList.toggle("current",card.getAttribute("data-plan-card")===plan);
     });
@@ -2511,6 +2523,7 @@ document.getElementById("vidMake").addEventListener("click",async function(){
     if(!$("authModal").classList.contains("show"))$("modalBackdrop").classList.remove("show");
   }
   window.__arsinPlanInfo=function(){
+    if(isOwner())return "تو سازنده‌ای آرسین 👑 با ایمیل خودت همه‌چیز برایت رایگان و نامحدود است و سهمیه‌ای نداری.";
     var lim=PLANS[currentPlan()];
     return "پلن فعلی تو «"+lim.name+"» است و "+faNum(remaining("image"))+" عکس و "+faNum(remaining("video"))+" ویدیو از سهمیه‌ات مانده.";
   };
@@ -2529,6 +2542,7 @@ document.getElementById("vidMake").addEventListener("click",async function(){
     return false;
   };
   window.__arsinCountUse=function(kind){
+    if(isOwner())return;
     loadUsage();usage[kind]++;
     try{localStorage.setItem(usageKey(),JSON.stringify(usage));}catch(e){}
     renderPlans();
