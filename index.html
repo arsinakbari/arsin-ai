@@ -490,7 +490,7 @@ footer a:hover{text-decoration:underline}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۳.۴</span>
+    <span class="badge">نسخه ۳.۵</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -563,7 +563,7 @@ footer a:hover{text-decoration:underline}
             <button class="plan-buy" type="button" data-buy="ultra">💳 خرید اولترا</button>
           </div>
         </div>
-        <p class="hint">💳 روی «خرید» بزن؛ شماره کارت سازنده (آرسین اکبری) نشان داده می‌شود. کارت‌به‌کارت کن و اسکرین‌شات پرداخت را همان‌جا بفرست تا بعد از بررسی، پلنت فعال شود.</p>
+        <p class="hint">🔐 ساخت عکس و ویدیو فقط با ورود است و سهمیه به ایمیلت قفل می‌شود. 💳 روی «خرید» بزن؛ شماره کارت سازنده (آرسین اکبری) نشان داده می‌شود. کارت‌به‌کارت کن و اسکرین‌شات پرداخت را همان‌جا بفرست تا بعد از بررسی، پلنت فعال شود.</p>
       </section>
 
       <section class="card" id="chat" aria-label="چت فارسی با Arsin AI">
@@ -1307,14 +1307,18 @@ function enrichPrompt(desc,style,cb){
   .catch(function(){if(!done){done=true;clearTimeout(timer);cb(fallback);}});
 }
 function generateImage(newVariant){
+  if(!window.__arsinRequireLogin||!window.__arsinRequireLogin("image")){
+    $("imgStatus").textContent="🔐 برای ساخت عکس اول وارد شو یا ثبت‌نام کن؛ سهمیه رایگان به ایمیلت قفل می‌شود.";
+    return "login";
+  }
   if(!window.__arsinQuotaCheck||!window.__arsinQuotaCheck("image")){
     $("imgStatus").textContent="⛔ سهمیه رایگانت تموم شده؛ برای ساخت عکس باید اشتراک داشته باشید ⭐";
-    return false;
+    return "quota";
   }
   if(window.__arsinCountUse)window.__arsinCountUse("image");
   var mode=document.getElementById("imgMode")?$("imgMode").value:"ai";
   if(mode!=="ai"){ $("aiImg").style.display="none"; $("imgCanvas").style.display=""; generatePoster(newVariant);
-    return true; }
+    return "ok"; }
   if(newVariant)imgVariant++;
   var desc=($("imgDesc").value||"").trim()||"منظره‌ای زیبا";
   var style=$("imgStyle").value,sizeKey=$("imgSize").value;
@@ -1382,7 +1386,7 @@ function generateImage(newVariant){
   }
   tryLoad();
   });
-  return true;
+  return "ok";
 }
 function makeImageFromChat(desc){
   if(desc)$("imgDesc").value=desc;
@@ -1551,7 +1555,9 @@ function brain(raw){
   }
   if(/^(یکی دیگه|یکی دیگر|دوباره|ادامه بده|بازم|باز هم)/.test(t)){
     if(memory.lastKind==="image"){
-      if(!makeImageFromChat(""))return {text:"⛔ سهمیه عکست تموم شده؛ برای ساخت عکس باید اشتراک داشته باشید ⭐\nاز بخش «پلن‌های Arsin AI» بالای صفحه اشتراک بخر."};
+      var againRes=makeImageFromChat("");
+      if(againRes==="login")return {text:"🔐 برای ساخت عکس اول وارد شو یا ثبت‌نام کن؛ سهمیه رایگان به ایمیلت قفل می‌شود."};
+      if(againRes!=="ok")return {text:"⛔ سهمیه عکست تموم شده؛ برای ساخت عکس باید اشتراک داشته باشید ⭐\nاز بخش «پلن‌های Arsin AI» بالای صفحه اشتراک بخر."};
       return {text:"🎨 یه مدل دیگه ساختم؛ در بخش «ساخت عکس» ببینش و اگر خوشت آمد PNG را دانلود کن."};
     }
     if(memory.lastKind==="idea")return {text:seriesIdea()};
@@ -1580,7 +1586,10 @@ function brain(raw){
     else if(/فضا|سیاره|کهکشان/.test(t))$("imgStyle").value="space";
     else if(/طبیعت|جنگل/.test(t))$("imgStyle").value="nature";
     if(/(پوستر|کاور)/.test(t)&&idesc&&idesc.length<=30)$("imgTitle").value=idesc;
-    if(!makeImageFromChat(idesc))
+    var imgRes=makeImageFromChat(idesc);
+    if(imgRes==="login")
+      return {text:"🔐 برای ساخت عکس اول وارد شو یا ثبت‌نام کن؛ سهمیه رایگان به ایمیلت قفل می‌شود."};
+    if(imgRes!=="ok")
       return {text:"⛔ سهمیه عکست تموم شده؛ برای ساخت عکس باید اشتراک داشته باشید ⭐\nاز بخش «پلن‌های Arsin AI» بالای صفحه اشتراک بخر."};
     return {text:"🎨 عکس را ساختم"+(idesc?" («"+idesc+"»)":"")+"؛ در بخش «ساخت عکس» پایین چت می‌بینی‌اش.\nسبک و اندازه را همان‌جا عوض کن، «یه مدل دیگه بساز» را برای تنوع بزن و با «دانلود PNG» ذخیره‌اش کن.\nبا مدل هوش مصنوعی آنلاین ساخته می‌شود و به اینترنت نیاز دارد."};
   }
@@ -2223,6 +2232,7 @@ document.getElementById("vidMake").addEventListener("click",async function(){
  if(!desc){st.textContent="توضیح ویدیو رو بنویس";return;}
  var vidBtn=document.getElementById("vidMake"),isRetry=vidBtn.dataset.retry==="1";vidBtn.dataset.retry="";
  if(!isRetry){
+  if(!window.__arsinRequireLogin||!window.__arsinRequireLogin("video")){st.textContent="🔐 برای ساخت ویدیو اول وارد شو یا ثبت‌نام کن؛ سهمیه رایگان به ایمیلت قفل می‌شود.";return;}
   if(!window.__arsinQuotaCheck||!window.__arsinQuotaCheck("video")){st.textContent="⛔ سهمیه رایگانت تموم شده؛ برای ساخت ویدیو باید اشتراک داشته باشید ⭐";return;}
   if(window.__arsinCountUse)window.__arsinCountUse("video");
  }
@@ -2539,6 +2549,13 @@ document.getElementById("vidMake").addEventListener("click",async function(){
     if(isOwner())return "تو سازنده‌ای آرسین 👑 با ایمیل خودت همه‌چیز برایت رایگان و نامحدود است و سهمیه‌ای نداری.";
     var lim=PLANS[currentPlan()];
     return "پلن فعلی تو «"+lim.name+"» است و "+faNum(remaining("image"))+" عکس و "+faNum(remaining("video"))+" ویدیو از سهمیه‌ات مانده.";
+  };
+  window.__arsinRequireLogin=function(kind){
+    if(user)return true;
+    var what=kind==="image"?"عکس":"ویدیو";
+    openAuth("login");
+    setStatus("🔐 برای ساخت "+what+" اول وارد شو یا ثبت‌نام کن؛ سهمیه رایگان (۲ عکس و ۱ ویدیو) به ایمیلت قفل می‌شود ⭐");
+    return false;
   };
   window.__arsinQuotaCheck=function(kind){
     if(remaining(kind)>0)return true;
