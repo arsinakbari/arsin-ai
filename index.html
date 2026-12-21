@@ -461,7 +461,7 @@ footer a:hover{text-decoration:underline}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۲.۸</span>
+    <span class="badge">نسخه ۲.۹</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -2314,9 +2314,9 @@ document.getElementById("vidMake").addEventListener("click",async function(){
   }
   function validEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);}
   function faError(j,status){
-    var m=(j&&(j.msg||j.message||j.error_description||j.error))||"";
-    if(/invalid login credentials/i.test(m))return "ورود نشد: یا رمز اشتباه است، یا هنوز ثبت‌نام نکرده‌ای. اگر اولین بار است، اول از تب «ثبت‌نام» حساب بساز؛ اگر ثبت‌نام کرده‌ای، ایمیل تأیید را چک کن یا «ایمیل تأیید نیامد» را بزن.";
-    if(/email not confirmed/i.test(m))return "اول ایمیلت را از لینک تأییدی که فرستادیم تأیید کن، بعد وارد شو.";
+    var m=(j&&(j.msg||j.message||j.error_description||j.error_code||j.error))||"";
+    if(/invalid login credentials/i.test(m))return "ورود نشد: یا رمز اشتباه است، یا با این ایمیل هنوز ثبت‌نام نکرده‌ای. اگر اولین بار است، از تب «ثبت‌نام» حساب بساز تا مستقیم وارد شوی.";
+    if(/email not confirmed|email_not_confirmed/i.test(m))return "حسابت قبلاً ساخته شده ولی هنوز فعال نشده؛ دکمه «ایمیل تأیید نیامد» را بزن و روی لینک ایمیل بزن، بعد وارد شو.";
     if(/already registered|already exists/i.test(m))return "با این ایمیل قبلاً ثبت‌نام شده؛ از بخش «ورود» وارد شو.";
     if(/password/i.test(m)&&/6|short|least/i.test(m))return "رمز باید حداقل ۶ حرف باشد.";
     if(/rate limit|too many/i.test(m)||status===429)return "تلاش‌ها زیاد شد؛ چند دقیقه صبر کن و دوباره امتحان کن.";
@@ -2589,11 +2589,26 @@ document.getElementById("vidMake").addEventListener("click",async function(){
         {method:"POST",body:JSON.stringify({email:email,password:pass,
           data:{full_name:name,birth_date:birth}})})
       .then(function(r){return r.json().catch(function(){return{};}).then(function(j){
-        finish();
-        if(!r.ok){setStatus(faError(j,r.status));return;}
-        if(j.access_token&&j.user){applySession(j);afterLogin(true);return;}
-        setMode("login");$("authEmail").value=email;
-        setStatus("ثبت‌نام شد 🎉 یک ایمیل تأیید برایت فرستادیم؛ روی لینک داخلش بزن، بعد اینجا وارد شو.",true);
+        if(!r.ok){finish();setStatus(faError(j,r.status));return;}
+        if(j.access_token&&j.user){finish();applySession(j);afterLogin(true);return;}
+        /* No session returned: account may already exist (created before
+           email-confirm was turned off) or autoconfirm needs a login.
+           Log in right away with the same email+password. */
+        var already=j.user&&j.user.identities&&!j.user.identities.length;
+        setStatus("ثبت‌نام شد 🎉 دارم واردت می‌کنم…",true);
+        return authFetch("/auth/v1/token?grant_type=password",
+          {method:"POST",body:JSON.stringify({email:email,password:pass})})
+        .then(function(r2){return r2.json().catch(function(){return{};}).then(function(j2){
+          finish();
+          if(r2.ok&&j2.access_token){applySession(j2);afterLogin(true);return;}
+          var m=(j2&&(j2.msg||j2.message||j2.error_description||j2.error_code||j2.error))||"";
+          setMode("login");$("authEmail").value=email;
+          if(/email not confirmed|email_not_confirmed/i.test(m))
+            setStatus("حسابت قبلاً ساخته شده ولی هنوز فعال نشده؛ دکمه «ایمیل تأیید نیامد» را بزن و روی لینک ایمیل بزن، بعد وارد شو.");
+          else if(already)
+            setStatus("با این ایمیل قبلاً ثبت‌نام شده؛ رمزت اشتباه است. رمز درست را بزن یا «رمز را فراموش کرده‌ام» را بزن.");
+          else setStatus(faError(j2,r2.status));
+        });});
       });}).catch(function(){finish();setStatus(faError(null,0));});
       return;
     }
