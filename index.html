@@ -461,7 +461,7 @@ footer a:hover{text-decoration:underline}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۲.۷</span>
+    <span class="badge">نسخه ۲.۸</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -2221,7 +2221,7 @@ document.getElementById("vidMake").addEventListener("click",async function(){
       </div>
       <div class="auth-field" id="emailField">
         <label for="authEmail">ایمیل</label>
-        <input id="authEmail" type="email" dir="ltr" placeholder="you@example.com" autocomplete="email" required>
+        <input id="authEmail" type="text" inputmode="email" dir="ltr" placeholder="you@example.com" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" required>
       </div>
       <div class="auth-field" id="passField">
         <label for="authPass">رمز عبور</label>
@@ -2232,6 +2232,7 @@ document.getElementById("vidMake").addEventListener("click",async function(){
     </form>
     <div class="auth-links">
       <button class="auth-link" id="forgotBtn" type="button">رمز را فراموش کردم</button>
+      <button class="auth-link" id="resendBtn" type="button">ایمیل تأیید نیامد</button>
       <button class="auth-link" id="guestBtn" type="button">بدون ورود ادامه بده</button>
     </div>
   </div>
@@ -2301,14 +2302,25 @@ document.getElementById("vidMake").addEventListener("click",async function(){
     if(session&&session.access_token)headers["Authorization"]="Bearer "+session.access_token;
     return fetch(SB_URL+path,{method:opts.method||"GET",headers:headers,body:opts.body});
   }
+  function normalizeEmail(v){
+    var fa="۰۱۲۳۴۵۶۷۸۹",ar="٠١٢٣٤٥٦٧٨٩",out="";
+    String(v||"").trim().split("").forEach(function(ch){
+      var i=fa.indexOf(ch);if(i>=0){out+=String(i);return;}
+      i=ar.indexOf(ch);if(i>=0){out+=String(i);return;}
+      out+=ch;
+    });
+    return out.replace(/[\s\u200c\u200f\u200e]/g,"")
+      .replace(/＠/g,"@").replace(/．/g,".").toLowerCase();
+  }
+  function validEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);}
   function faError(j,status){
     var m=(j&&(j.msg||j.message||j.error_description||j.error))||"";
-    if(/invalid login credentials/i.test(m))return "ایمیل یا رمز اشتباه است؛ دوباره امتحان کن.";
+    if(/invalid login credentials/i.test(m))return "ورود نشد: یا رمز اشتباه است، یا هنوز ثبت‌نام نکرده‌ای. اگر اولین بار است، اول از تب «ثبت‌نام» حساب بساز؛ اگر ثبت‌نام کرده‌ای، ایمیل تأیید را چک کن یا «ایمیل تأیید نیامد» را بزن.";
     if(/email not confirmed/i.test(m))return "اول ایمیلت را از لینک تأییدی که فرستادیم تأیید کن، بعد وارد شو.";
     if(/already registered|already exists/i.test(m))return "با این ایمیل قبلاً ثبت‌نام شده؛ از بخش «ورود» وارد شو.";
     if(/password/i.test(m)&&/6|short|least/i.test(m))return "رمز باید حداقل ۶ حرف باشد.";
     if(/rate limit|too many/i.test(m)||status===429)return "تلاش‌ها زیاد شد؛ چند دقیقه صبر کن و دوباره امتحان کن.";
-    if(/invalid.*email|email.*invalid/i.test(m))return "ایمیل را درست بنویس.";
+    if(/invalid.*email|email.*invalid/i.test(m))return "فرم ایمیل درست نیست؛ مثل name@gmail.com بنویس (با حروف و اعداد انگلیسی).";
     return m?("نشد: "+m):"نشد؛ اینترنت را بررسی کن و دوباره امتحان کن.";
   }
 
@@ -2526,9 +2538,18 @@ document.getElementById("vidMake").addEventListener("click",async function(){
     if(session)authFetch("/auth/v1/logout",{method:"POST"}).then(done).catch(done);
     else done();
   });
+  $("resendBtn").addEventListener("click",function(){
+    var email=normalizeEmail($("authEmail").value);$("authEmail").value=email;
+    if(!validEmail(email)){setStatus("اول ایمیلت را درست بنویس تا ایمیل تأیید را دوباره بفرستم.");return;}
+    authFetch("/auth/v1/resend",{method:"POST",body:JSON.stringify({type:"signup",email:email})})
+    .then(function(r){
+      if(r.ok)setStatus("ایمیل تأیید دوباره فرستاده شد 📩 اینباکس و اسپم را چک کن.",true);
+      else return r.json().catch(function(){return{};}).then(function(j){setStatus(faError(j,r.status));});
+    }).catch(function(){setStatus(faError(null,0));});
+  });
   $("forgotBtn").addEventListener("click",function(){
-    var email=$("authEmail").value.trim();
-    if(!email){setStatus("اول ایمیلت را بنویس تا لینک بازیابی رمز را بفرستم.");return;}
+    var email=normalizeEmail($("authEmail").value);$("authEmail").value=email;
+    if(!validEmail(email)){setStatus("اول ایمیلت را درست بنویس تا لینک بازیابی رمز را بفرستم.");return;}
     authFetch("/auth/v1/recover?redirect_to="+encodeURIComponent(location.origin+location.pathname),
       {method:"POST",body:JSON.stringify({email:email})})
     .then(function(r){
@@ -2554,7 +2575,10 @@ document.getElementById("vidMake").addEventListener("click",async function(){
       });}).catch(function(){finish();setStatus(faError(null,0));});
       return;
     }
-    var email=$("authEmail").value.trim(),pass=$("authPass").value;
+    var email=normalizeEmail($("authEmail").value),pass=$("authPass").value;
+    $("authEmail").value=email;
+    if(!validEmail(email)){setStatus("فرم ایمیل درست نیست؛ مثل name@gmail.com بنویس (با حروف و اعداد انگلیسی).");finish();return;}
+    if(!pass){setStatus("رمز را بنویس.");finish();return;}
     if(mode==="signup"){
       var name=$("authName").value.trim(),birth=$("authBirth").value;
       if(!name){setStatus("اسمت را بنویس.");finish();return;}
