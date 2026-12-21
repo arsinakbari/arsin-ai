@@ -491,7 +491,7 @@ footer a:hover{text-decoration:underline}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۳.۷</span>
+    <span class="badge">نسخه ۳.۸</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -2027,6 +2027,7 @@ function stopListening(){
 function answerInCall(text){
   setStatus("Arsin AI در حال فکر کردن است…");
   smartBrain(text,function(r){
+    if(window.__arsinLog)__arsinLog("message","🤖 تماس Arsin AI: "+r.text);
     if(!callOpen)return;
     setStatus("🔊 Arsin AI در حال حرف زدن است…");
     speak(r.text,function(){
@@ -2280,9 +2281,12 @@ document.getElementById("vidMake").addEventListener("click",async function(){
     }catch(e){}
   };
   __arsinLog("visit","");
-  if(typeof sendChat==="function"){var _sc=sendChat;sendChat=function(t){__arsinLog("message",t);return _sc(t);};}
-  if(typeof sendPhotosChat==="function"){var _sp=sendPhotosChat;sendPhotosChat=function(t,p){__arsinLog("message",(t||"")+" [📷 "+((p&&p.length)||0)+" عکس]");return _sp(t,p);};}
-  if(typeof answerInCall==="function"){var _ac=answerInCall;answerInCall=function(t){__arsinLog("message","🎙️ تماس: "+t);return _ac(t);};}
+  if(typeof addMsg==="function"){var _am=addMsg;addMsg=function(who,text,googleQ){
+    __arsinLog("message",(who==="user"?"👤 کاربر: ":"🤖 Arsin AI: ")+String(text||""));
+    return _am(who,text,googleQ);
+  };}
+  if(typeof sendPhotosChat==="function"){var _sp=sendPhotosChat;sendPhotosChat=function(t,p){__arsinLog("message","👤 کاربر: "+(t||"")+" [📷 "+((p&&p.length)||0)+" عکس]");return _sp(t,p);};}
+  if(typeof answerInCall==="function"){var _ac=answerInCall;answerInCall=function(t){__arsinLog("message","🎙️ تماس کاربر: "+t);return _ac(t);};}
 })();
 </script>
 

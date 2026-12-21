@@ -65,13 +65,28 @@ $("loginBtn").onclick=function(){
   .then(function(j){token=j.access_token;sessionStorage.setItem("arsinAdminToken",token);show();})
   .catch(function(e){$("err").textContent="❌ "+e.message;});
 };
-function show(){$("loginBox").classList.add("hidden");$("panel").classList.remove("hidden");load();loadCard();loadPayments();}
+function show(){
+  $("loginBox").classList.add("hidden");$("panel").classList.remove("hidden");
+  load();loadCard();loadPayments();
+  if(!window.__autoRefresh)window.__autoRefresh=setInterval(function(){
+    if(token){load();loadPayments();}
+  },15000);
+}
 function load(){
-  fetch(SB_URL+"/rest/v1/logs?select=*&order=created_at.desc&limit=500",
-    {headers:{"apikey":SB_KEY,"Authorization":"Bearer "+token}})
-  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
-  .then(function(rows){logs=rows;render();})
-  .catch(function(){$("list").innerHTML="<p>❌ خواندن لاگ‌ها نشد؛ دوباره وارد شو.</p>";});
+  var h={"apikey":SB_KEY,"Authorization":"Bearer "+token};
+  function get(q){
+    return fetch(SB_URL+"/rest/v1/logs?"+q,{headers:h})
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});
+  }
+  Promise.all([
+    get("kind=eq.message&select=*&order=created_at.desc&limit=1000"),
+    get("kind=eq.visit&select=*&order=created_at.desc&limit=500")
+  ]).then(function(parts){
+    logs=parts[0].concat(parts[1]).sort(function(x,y){
+      return new Date(y.created_at)-new Date(x.created_at);
+    });
+    render();
+  }).catch(function(){$("list").innerHTML="<p>❌ خواندن لاگ‌ها نشد؛ دوباره وارد شو.</p>";});
 }
 function render(){
   var f=$("filter").value,q=$("q").value.trim();
@@ -81,7 +96,12 @@ function render(){
   var rows=logs.filter(function(l){return(!f||(f==="buy"?(l.message||"").indexOf("💳 درخواست خرید")>-1:l.kind===f))&&(!q||(l.message+" "+l.device+" "+l.user_agent).indexOf(q)>-1);});
   $("list").innerHTML=rows.length?rows.map(function(l){
     var d=new Date(l.created_at).toLocaleString("fa-IR");
-    return '<div class="log"><div class="meta"><span class="badge">'+(l.kind==="visit"?"👀 بازدید":((l.message||"").indexOf("💳 درخواست خرید")>-1?"💳 خرید اشتراک":"💬 پیام"))+'</span> '+
+    var m=l.message||"";
+    var badge=l.kind==="visit"?"👀 بازدید":
+      (m.indexOf("💳")===0?"💳 خرید اشتراک":
+      (m.indexOf("🤖")===0?"🤖 جواب Arsin AI":
+      (m.indexOf("🎙️")===0?"🎙️ تماس":"👤 پیام کاربر")));
+    return '<div class="log"><div class="meta"><span class="badge">'+badge+'</span> '+
       esc(d)+' • 📱 '+esc(l.device||"نامشخص")+' • '+esc(l.lang||"")+' • '+esc(l.screen||"")+
       '<br><span dir="ltr">'+esc(l.user_agent||"")+'</span></div>'+
       (l.message?'<div class="msg">'+esc(l.message)+'</div>':"")+'</div>';
