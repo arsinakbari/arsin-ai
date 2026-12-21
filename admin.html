@@ -36,7 +36,7 @@ h2{font-size:17px;margin:22px 0 10px}
  <p class="hint2">این شماره کارت وقتی کاربر روی «خرید» پلاس، پرو یا اولترا می‌زند به او نشان داده می‌شود تا کارت‌به‌کارت کند و اسکرین‌شات پرداخت را بفرستد.</p>
  <h2>🧾 رسیدهای پرداخت اشتراک (<span id="payCount">۰</span>)</h2>
  <div id="payList"><p>در حال خواندن…</p></div>
- <p class="hint2">برای فعال‌کردن پلن بعد از دیدن رسید: در Supabase بخش Authentication ← Users کاربر را پیدا کن و در user_metadata مقدار arsin_plan را plus یا pro یا ultra بگذار.</p>
+ <p class="hint2">فقط دکمه «قبول کن و اشتراک را فعال کن» را بزن؛ اشتراک کاربر همان لحظه فعال می‌شود و لازم نیست جای دیگری بروی ✅</p>
  <h2>👀 بازدیدها و پیام‌ها</h2>
  <div class="stats"><div class="stat"><b id="stVisit">۰</b>بازدید</div>
  <div class="stat"><b id="stMsg">۰</b>پیام</div><div class="stat"><b id="stUser">۰</b>کاربر (نشست)</div></div>
@@ -133,14 +133,37 @@ function loadPayments(){
         ' — '+fa(p.amount)+' تومان</span> '+esc(d)+' • '+st+'</div>'+
         '<div class="msg">👤 '+esc(p.user_name||"")+' — <span dir="ltr">'+esc(p.user_email||"")+'</span>'+
         (p.tracking_code?'<br>کد پیگیری: <span dir="ltr">'+esc(p.tracking_code)+'</span>':"")+'</div>'+img+
-        (p.status==="pending"?'<br><button onclick="approvePay(\''+p.id+'\')">✅ رسید را دیدم</button>':"")+
+        (p.status!=="rejected"?'<br><button data-approve="'+p.id+'" data-email="'+esc(p.user_email||"")+'" data-plan="'+esc(p.plan)+'">✅ قبول کن و اشتراک را فعال کن</button>':"")+
+        (p.status==="pending"?' <button data-reject="'+p.id+'">❌ رد کن</button>':"")+
         '</div>';
     }).join(""):"<p>هنوز رسید پرداختی نیامده است.</p>";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-approve]"),function(btn){
+      btn.onclick=function(){approvePay(btn.getAttribute("data-approve"),btn.getAttribute("data-email"),btn.getAttribute("data-plan"),btn);};
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-reject]"),function(btn){
+      btn.onclick=function(){rejectPay(btn.getAttribute("data-reject"));};
+    });
   }).catch(function(){$("payList").innerHTML="<p>❌ خواندن رسیدها نشد؛ دوباره وارد شو.</p>";});
 }
-function approvePay(id){
+function approvePay(id,email,plan,btn){
+  if(btn){btn.disabled=true;btn.textContent="در حال فعال‌کردن اشتراک…";}
+  sbFetch("/rest/v1/user_plans?on_conflict=email",{method:"POST",
+    prefer:"resolution=merge-duplicates,return=minimal",
+    body:JSON.stringify({email:String(email||"").toLowerCase(),plan:plan,
+      updated_at:new Date().toISOString()})})
+  .then(function(r){
+    if(!r.ok)throw new Error(r.status);
+    return sbFetch("/rest/v1/payment_requests?id=eq."+encodeURIComponent(id),
+      {method:"PATCH",prefer:"return=minimal",body:JSON.stringify({status:"approved"})});
+  })
+  .then(function(){loadPayments();})
+  .catch(function(){
+    if(btn){btn.disabled=false;btn.textContent="❌ نشد؛ دوباره بزن";}
+  });
+}
+function rejectPay(id){
   sbFetch("/rest/v1/payment_requests?id=eq."+encodeURIComponent(id),
-    {method:"PATCH",prefer:"return=minimal",body:JSON.stringify({status:"approved"})})
+    {method:"PATCH",prefer:"return=minimal",body:JSON.stringify({status:"rejected"})})
   .then(function(){loadPayments();}).catch(function(){});
 }
 $("filter").onchange=render;$("q").oninput=render;

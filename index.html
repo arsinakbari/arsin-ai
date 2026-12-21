@@ -490,7 +490,7 @@ footer a:hover{text-decoration:underline}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۳.۵</span>
+    <span class="badge">نسخه ۳.۶</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -2482,10 +2482,36 @@ document.getElementById("vidMake").addEventListener("click",async function(){
   function isOwner(){
     return !!(user&&OWNER_EMAILS.indexOf(String(user.email||"").toLowerCase())>-1);
   }
+  /* پلن فعال‌شده از پنل مدیریت در جدول user_plans ذخیره می‌شود و اینجا خوانده می‌شود */
+  var serverPlan="",serverPlanAt=0;
   function currentPlan(){
     if(isOwner())return "ultra";
+    if(PLANS[serverPlan])return serverPlan;
     var p=meta().arsin_plan;
     return PLANS[p]?p:"free";
+  }
+  function fetchServerPlan(){
+    if(!user||!session){serverPlan="";return;}
+    var email=String(user.email||"").toLowerCase();
+    try{
+      var cached=localStorage.getItem("arsinServerPlan:"+email);
+      if(cached&&PLANS[cached])serverPlan=cached;
+    }catch(e){}
+    var now=Date.now();
+    if(now-serverPlanAt<10000)return;
+    serverPlanAt=now;
+    fetch(SB_URL+"/rest/v1/user_plans?email=eq."+encodeURIComponent(email)+"&select=plan",
+      {headers:{"apikey":SB_KEY,"Authorization":"Bearer "+session.access_token}})
+    .then(function(r){return r.ok?r.json():[];})
+    .then(function(rows){
+      var p=rows&&rows[0]&&rows[0].plan;
+      if(p&&PLANS[p]){
+        var changed=p!==serverPlan;
+        serverPlan=p;
+        try{localStorage.setItem("arsinServerPlan:"+email,p);}catch(e){}
+        if(changed)renderPlans();
+      }
+    }).catch(function(){});
   }
   function usageKey(){return "arsinUsage:"+(user?user.id:"guest");}
   function readUsage(key){
@@ -2733,7 +2759,7 @@ document.getElementById("vidMake").addEventListener("click",async function(){
       $("authBtn").style.display="";
       $("logoutBtn").style.display="none";
     }
-    renderPlans();
+    renderPlans();fetchServerPlan();
     $("convHint").textContent=user
       ?"گفتگوهایت روی حسابت ذخیره می‌شود؛ با همین ایمیل روی هر گوشی وارد شوی، اینجایند."
       :"وارد شو تا گفتگوهایت روی حسابت ذخیره شود.";
@@ -3016,6 +3042,7 @@ document.getElementById("vidMake").addEventListener("click",async function(){
   /* ---------- init: session restore / email-confirm redirect ---------- */
   conversations=loadCache("arsinConversations:guest");
   updateTop();renderList();
+  setInterval(fetchServerPlan,30000);
   function maybePrompt(){
     var dismissed=false;
     try{dismissed=!!sessionStorage.getItem("arsinAuthDismissed");}catch(e){}
