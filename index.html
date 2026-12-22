@@ -606,7 +606,7 @@ footer a{color:var(--brand)}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۵.۴</span>
+    <span class="badge">نسخه ۵.۵</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -2030,11 +2030,13 @@ var __knowledge=null,__knowledgeAt=0;
 function normFa(t){return String(t||"").toLowerCase().replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[؟?!.،,؛:«»"']/g," ").replace(/\s+/g," ").trim();}
 function loadKnowledge(cb){
   if(__knowledge&&Date.now()-__knowledgeAt<60000){cb(__knowledge);return;}
+  var ctrl=(window.AbortController?new AbortController():null);
+  var timer=setTimeout(function(){if(ctrl)ctrl.abort();},2500);
   fetch("https://utsvimdvoubtaomocoex.supabase.co/rest/v1/knowledge?select=question,answer&order=id.desc&limit=500",
-    {headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY}})
+    {headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY},signal:ctrl?ctrl.signal:undefined})
   .then(function(r){return r.ok?r.json():[];})
-  .then(function(rows){__knowledge=Array.isArray(rows)?rows:[];__knowledgeAt=Date.now();cb(__knowledge);})
-  .catch(function(){cb(__knowledge||[]);});
+   .then(function(rows){clearTimeout(timer);__knowledge=Array.isArray(rows)?rows:[];__knowledgeAt=Date.now();cb(__knowledge);})
+  .catch(function(){clearTimeout(timer);cb(__knowledge||[]);});
 }
 function knowledgeAnswer(text,rows){
   var q=normFa(text);if(!q)return null;
