@@ -606,7 +606,7 @@ footer a{color:var(--brand)}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۵.۱</span>
+    <span class="badge">نسخه ۵.۲</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -1976,6 +1976,7 @@ function isLocalIntent(t){
 }
 function aiChat(msgs,cb){
   var providers=[
+    {url:"https://utsvimdvoubtaomocoex.supabase.co/functions/v1/chat-proxy",model:"auto",sb:true},
     {url:"https://api.free.ai/v1/chat/completions",model:"auto"},
     {url:"https://api.free.ai/v1/chat/completions",model:"auto-fast"},
     {url:"https://text.pollinations.ai/openai",model:"openai-fast"},
@@ -1995,7 +1996,7 @@ function aiChat(msgs,cb){
   function one(pr){
     return new Promise(function(resolve,reject){
       var timer=setTimeout(function(){reject(new Error("timeout"));},15000);
-      fetch(pr.url,{method:"POST",headers:{"Content-Type":"application/json"},
+      fetch(pr.url,{method:"POST",headers:pr.sb?{"Content-Type":"application/json","apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY}:{"Content-Type":"application/json"},
         body:JSON.stringify({model:pr.model,messages:msgs})})
       .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
       .then(function(j){
