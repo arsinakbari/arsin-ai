@@ -606,7 +606,7 @@ footer a{color:var(--brand)}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۴.۹</span>
+    <span class="badge">نسخه ۵.۰</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -1971,7 +1971,7 @@ var voiceOn=true;
 /* مغز پیشرفته آنلاین */
 var chatHistory=[];
 function isLocalIntent(t){
-  return /(عکس|تصویر|پوستر|کاور).*(بساز|درست کن|بکش)|ساعت|وقت|تاریخ|کار اضافه|کارها|گوگل|کوئیز|سازنده|کی ساخت|اسمم|اشتراک|پلن|پلاس|اولترا|سهمیه|خرید پرو|احمق|خر|گاو|الاغ|بیشعور|لعنتی|گمشو|خفه شو|نفهم|کثافت|آشغال|دیوونه|مزخرف|خنگ|کسکش|کصکش|حرومزاده|حرامزاده|بی ناموس|بیناموس|پدرسگ|جنده|فاحشه|کیر|کص|ریدم|ناموس/.test(t)
+  return /^(سلام|درود|هی|hello|hi)\b|خوبی|چطوری|حالت چطور|ممنون|مرسی|خداحافظ|جوک|ایده سریال|کپشن|(عکس|تصویر|پوستر|کاور).*(بساز|درست کن|بکش)|ساعت|وقت|تاریخ|کار اضافه|کارها|گوگل|کوئیز|سازنده|کی ساخت|اسمم|اشتراک|پلن|پلاس|اولترا|سهمیه|خرید پرو|احمق|خر|گاو|الاغ|بیشعور|لعنتی|گمشو|خفه شو|نفهم|کثافت|آشغال|دیوونه|مزخرف|خنگ|کسکش|کصکش|حرومزاده|حرامزاده|بی ناموس|بیناموس|پدرسگ|جنده|فاحشه|کیر|کص|ریدم|ناموس/.test(t)
     || /^[0-9۰-۹\s+\-*/×÷().=؟?]+$/.test(t);
 }
 function aiChat(msgs,cb){
@@ -1994,7 +1994,7 @@ function aiChat(msgs,cb){
   var finished=false;
   function one(pr){
     return new Promise(function(resolve,reject){
-      var timer=setTimeout(function(){reject(new Error("timeout"));},12000);
+      var timer=setTimeout(function(){reject(new Error("timeout"));},9000);
       fetch(pr.url,{method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify({model:pr.model,messages:msgs})})
       .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
