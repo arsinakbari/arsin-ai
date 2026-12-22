@@ -606,7 +606,7 @@ footer a{color:var(--brand)}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۴.۵</span>
+    <span class="badge">نسخه ۴.۶</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -1828,7 +1828,7 @@ function brain(raw){
   }
   if(/(اشتراک|پلن|پلاس|اولترا|سهمیه|خرید پرو|قیمت عکس|قیمت ویدیو|قیمت فیلم)/.test(t)){
     var planNow=(window.__arsinPlanInfo?window.__arsinPlanInfo():"");
-    return {text:"⭐ اشتراک‌های Arsin AI این‌هاست:\n🆓 معمولی (رایگان): ۲ عکس و ۱ ویدیو\n➕ پلاس: ۵۰ هزار تومان — ۵۰ عکس و ۲۰ ویدیو\n🚀 پرو: ۱۰۰ هزار تومان — ۱۰۰ عکس و ۵۰ ویدیو\n👑 اولترا: ۱۵۰ هزار تومان — ۱۵۰ عکس و ۱۰۰ ویدیو\n💬 چت و تماس در همه پلن‌ها رایگان است؛ سهمیه فقط برای ساخت عکس و ویدیو است."+(planNow?"\n"+planNow:"")+"\n💳 برای خرید، بالای صفحه در بخش «پلن‌های Arsin AI» روی دکمه خرید همان پلن بزن؛ پول مستقیم به حساب سازنده (آرسین اکبری) می‌رود. شماره کارت سازنده (آرسین اکبری) نشان داده می‌شود؛ کارت‌به‌کارت کن و اسکرین‌شات پرداخت را همان‌جا بفرست تا رسیدت به پنل مدیریت برود و بعد از بررسی، پلنت فعال شود."};
+    return {text:"⭐ اشتراک‌های Arsin AI این‌هاست:\n🆓 معمولی (رایگان): هر روز ۲ عکس و ۱ ویدیو\n➕ پلاس: ۵۰ هزار تومان — هر روز ۵۰ عکس و ۲۰ ویدیو\n🚀 پرو: ۱۰۰ هزار تومان — هر روز ۱۰۰ عکس و ۵۰ ویدیو\n👑 اولترا: ۱۵۰ هزار تومان — هر روز ۱۵۰ عکس و ۱۰۰ ویدیو\n🔄 سهمیه همه پلن‌ها هر روز از نو پر می‌شود.\n💬 چت و تماس در همه پلن‌ها رایگان است؛ سهمیه فقط برای ساخت عکس و ویدیو است."+(planNow?"\n"+planNow:"")+"\n💳 برای خرید، بالای صفحه در بخش «پلن‌های Arsin AI» روی دکمه خرید همان پلن بزن؛ پول مستقیم به حساب سازنده (آرسین اکبری) می‌رود. شماره کارت سازنده (آرسین اکبری) نشان داده می‌شود؛ کارت‌به‌کارت کن و اسکرین‌شات پرداخت را همان‌جا بفرست تا رسیدت به پنل مدیریت برود و بعد از بررسی، پلنت فعال شود."};
   }
   if(/^(یکی دیگه|یکی دیگر|دوباره|ادامه بده|بازم|باز هم)/.test(t)){
     if(memory.lastKind==="image"){
@@ -2013,7 +2013,7 @@ function aiChat(msgs,cb){
 function smartBrain(text,cb){
   if(isLocalIntent(text)||!navigator.onLine){cb(brain(text));return;}
   chatHistory.push({role:"user",content:text});
-  var msgs=[{role:"system",content:"تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. همیشه به فارسی روان و صمیمی جواب بده، مگر کاربر زبان دیگری بخواهد. به هر سؤالی دقیق و مفید جواب بده؛ برای درس و مدرسه ساده و قدم‌به‌قدم توضیح بده. اگر چیزی را نمی‌دانی صادقانه بگو. جواب‌ها را کوتاه ولی کامل نگه دار. اشتراک‌های Arsin AI: معمولی رایگان (۲ عکس و ۱ ویدیو)، پلاس ۵۰ هزار تومان (۵۰ عکس و ۲۰ ویدیو)، پرو ۱۰۰ هزار تومان (۱۰۰ عکس و ۵۰ ویدیو)، اولترا ۱۵۰ هزار تومان (۱۵۰ عکس و ۱۰۰ ویدیو)؛ چت و تماس در همه پلن‌ها رایگان است و سهمیه فقط برای ساخت عکس و ویدیو است. درباره اشتراک و قیمت خودت همین‌ها را بگو و کاربر را به بخش «پلن‌های Arsin AI» بالای صفحه و دکمه خرید راهنمایی کن؛ هرگز نگو به تیم زنگ بزن یا با پشتیبانی تماس بگیر، چون تیم و شماره‌ای وجود ندارد."+(window.__arsinUserName?(" اسم کاربر «"+window.__arsinUserName+"» است؛ او را با اسمش صدا کن و صمیمی باش."):"")}]
+  var msgs=[{role:"system",content:"تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. همیشه به فارسی روان و صمیمی جواب بده، مگر کاربر زبان دیگری بخواهد. به هر سؤالی دقیق و مفید جواب بده؛ برای درس و مدرسه ساده و قدم‌به‌قدم توضیح بده. اگر چیزی را نمی‌دانی صادقانه بگو. جواب‌ها را کوتاه ولی کامل نگه دار. اشتراک‌های Arsin AI: معمولی رایگان (هر روز ۲ عکس و ۱ ویدیو)، پلاس ۵۰ هزار تومان (هر روز ۵۰ عکس و ۲۰ ویدیو)، پرو ۱۰۰ هزار تومان (هر روز ۱۰۰ عکس و ۵۰ ویدیو)، اولترا ۱۵۰ هزار تومان (هر روز ۱۵۰ عکس و ۱۰۰ ویدیو)؛ سهمیه همه پلن‌ها هر روز از نو پر می‌شود؛ چت و تماس در همه پلن‌ها رایگان است و سهمیه فقط برای ساخت عکس و ویدیو است. درباره اشتراک و قیمت خودت همین‌ها را بگو و کاربر را به بخش «پلن‌های Arsin AI» بالای صفحه و دکمه خرید راهنمایی کن؛ هرگز نگو به تیم زنگ بزن یا با پشتیبانی تماس بگیر، چون تیم و شماره‌ای وجود ندارد."+(window.__arsinUserName?(" اسم کاربر «"+window.__arsinUserName+"» است؛ او را با اسمش صدا کن و صمیمی باش."):"")}]
     .concat(chatHistory.slice(-8));
   aiChat(msgs,function(ans){
     if(ans){chatHistory.push({role:"assistant",content:ans});cb({text:ans});return;}
@@ -2803,18 +2803,27 @@ document.getElementById("vidMake").addEventListener("click",async function(){
     }).catch(function(){});
   }
   function usageKey(){return "arsinUsage:"+(user?user.id:"guest");}
+  /* سهمیه همه پلن‌ها روزانه است: هر روز (به وقت ایران) از نو پر می‌شود */
+  function todayTehran(){
+    try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tehran"}).format(new Date());}
+    catch(e){return new Date().toISOString().slice(0,10);}
+  }
+  function freshUsage(v){
+    if(!v||v.day!==todayTehran())return{image:0,video:0,day:todayTehran()};
+    return{image:Math.max(0,v.image|0),video:Math.max(0,v.video|0),day:v.day};
+  }
   function readUsage(key){
-    try{var v=JSON.parse(localStorage.getItem(key)||"null");
-      if(v)return{image:Math.max(0,v.image|0),video:Math.max(0,v.video|0)};}catch(e){}
-    return{image:0,video:0};
+    try{return freshUsage(JSON.parse(localStorage.getItem(key)||"null"));}
+    catch(e){return freshUsage(null);}
   }
   function loadUsage(){
     usage=readUsage(usageKey());
     if(user){
-      var g=readUsage("arsinUsage:guest"),m=meta().arsin_usage||{};
-      usage.image=Math.max(usage.image,g.image,m.image|0);
-      usage.video=Math.max(usage.video,g.video,m.video|0);
+      var g=readUsage("arsinUsage:guest"),m=freshUsage(meta().arsin_usage||null);
+      usage.image=Math.max(usage.image,g.image,m.image);
+      usage.video=Math.max(usage.video,g.video,m.video);
     }
+    usage.day=todayTehran();
     try{localStorage.setItem(usageKey(),JSON.stringify(usage));}catch(e){}
     return usage;
   }
@@ -2835,7 +2844,7 @@ document.getElementById("vidMake").addEventListener("click",async function(){
       if(rem)rem.textContent="تو سازنده‌ای آرسین 👑 با ایمیل خودت همه‌چیز برایت رایگان و نامحدود است؛ سهمیه عکس و ویدیو نداری.";
     }else{
       if(chip)chip.textContent="⭐ پلن "+lim.name+" • 🎨 "+faNum(ri)+" عکس • 🎬 "+faNum(rv)+" ویدیو مانده";
-      if(rem)rem.textContent="پلن فعلی تو «"+lim.name+"» است و "+faNum(ri)+" عکس و "+faNum(rv)+" ویدیو از سهمیه‌ات مانده.";
+      if(rem)rem.textContent="پلن فعلی تو «"+lim.name+"» است و "+faNum(ri)+" عکس و "+faNum(rv)+" ویدیو از سهمیه امروزت مانده؛ فردا دوباره پر می‌شود.";
     }
     Array.prototype.forEach.call(document.querySelectorAll("[data-plan-card]"),function(card){
       card.classList.toggle("current",card.getAttribute("data-plan-card")===plan);
@@ -2863,7 +2872,7 @@ document.getElementById("vidMake").addEventListener("click",async function(){
   window.__arsinPlanInfo=function(){
     if(isOwner())return "تو سازنده‌ای آرسین 👑 با ایمیل خودت همه‌چیز برایت رایگان و نامحدود است و سهمیه‌ای نداری.";
     var lim=PLANS[currentPlan()];
-    return "پلن فعلی تو «"+lim.name+"» است و "+faNum(remaining("image"))+" عکس و "+faNum(remaining("video"))+" ویدیو از سهمیه‌ات مانده.";
+    return "پلن فعلی تو «"+lim.name+"» است و "+faNum(remaining("image"))+" عکس و "+faNum(remaining("video"))+" ویدیو از سهمیه امروزت مانده؛ فردا دوباره پر می‌شود.";
   };
   window.__arsinRequireLogin=function(kind){
     if(user)return true;
@@ -2878,10 +2887,10 @@ document.getElementById("vidMake").addEventListener("click",async function(){
     var what=kind==="image"?"عکس":"ویدیو";
     if(plan==="ultra"){
       openPlanModal("سهمیه‌ات تموم شد 👑",
-        "سهمیه "+what+" پلن اولترا ("+faNum(lim[kind])+" "+what+") تموم شده. برای سهمیه بیشتر با سازنده (آرسین اکبری) هماهنگ کن.",false);
+        "سهمیه امروز "+what+" پلن اولترا ("+faNum(lim[kind])+" "+what+") تموم شده؛ فردا دوباره پر می‌شود 🔄",false);
     }else{
       openPlanModal("باید اشتراک داشته باشید ⭐",
-        "سهمیه "+what+" پلن «"+lim.name+"» ("+faNum(lim[kind])+" "+what+") تموم شده و دیگه نمی‌تونی "+what+" بسازی. برای ادامه باید اشتراک داشته باشید: پلاس ۵۰ هزار تومان (۵۰ عکس و ۲۰ ویدیو)، پرو ۱۰۰ هزار تومان (۱۰۰ عکس و ۵۰ ویدیو) یا اولترا ۱۵۰ هزار تومان (۱۵۰ عکس و ۱۰۰ ویدیو).",true);
+        "سهمیه امروز "+what+" پلن «"+lim.name+"» ("+faNum(lim[kind])+" "+what+") تموم شده؛ فردا دوباره پر می‌شود 🔄 برای سهمیه بیشتر همین امروز باید اشتراک داشته باشید: پلاس ۵۰ هزار تومان (۵۰ عکس و ۲۰ ویدیو)، پرو ۱۰۰ هزار تومان (۱۰۰ عکس و ۵۰ ویدیو) یا اولترا ۱۵۰ هزار تومان (۱۵۰ عکس و ۱۰۰ ویدیو).",true);
     }
     var sec=$("plans");if(sec)sec.scrollIntoView({behavior:"smooth",block:"start"});
     return false;
