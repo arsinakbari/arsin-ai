@@ -606,7 +606,7 @@ footer a{color:var(--brand)}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۵.۳</span>
+    <span class="badge">نسخه ۵.۴</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -2024,7 +2024,60 @@ function aiChat(msgs,cb){
   }
   batch(0);
 }
+
+/* یادگیری از سازنده: «یاد بگیر: سؤال = جواب» */
+var __knowledge=null,__knowledgeAt=0;
+function normFa(t){return String(t||"").toLowerCase().replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[؟?!.،,؛:«»"']/g," ").replace(/\s+/g," ").trim();}
+function loadKnowledge(cb){
+  if(__knowledge&&Date.now()-__knowledgeAt<60000){cb(__knowledge);return;}
+  fetch("https://utsvimdvoubtaomocoex.supabase.co/rest/v1/knowledge?select=question,answer&order=id.desc&limit=500",
+    {headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY}})
+  .then(function(r){return r.ok?r.json():[];})
+  .then(function(rows){__knowledge=Array.isArray(rows)?rows:[];__knowledgeAt=Date.now();cb(__knowledge);})
+  .catch(function(){cb(__knowledge||[]);});
+}
+function knowledgeAnswer(text,rows){
+  var q=normFa(text);if(!q)return null;
+  var qw=q.split(" ").filter(function(w){return w.length>1;});
+  var best=null,bestScore=0;
+  rows.forEach(function(row){
+    var kq=normFa(row.question);if(!kq)return;
+    var score=0;
+    if(q===kq)score=1;
+    else if(q.indexOf(kq)>-1||kq.indexOf(q)>-1)score=0.9;
+    else{
+      var kw=kq.split(" ").filter(function(w){return w.length>1;});
+      var hit=kw.filter(function(w){return qw.indexOf(w)>-1;}).length;
+      score=kw.length?hit/Math.max(kw.length,qw.length):0;
+    }
+    if(score>bestScore){bestScore=score;best=row;}
+  });
+  return bestScore>=0.6?best.answer:null;
+}
+function teachKnowledge(text,cb){
+  var m=text.match(/^(?:یاد بگیر|یادت باشه|یادش بگیر)\s*[:：]?\s*(.+?)\s*=\s*([\s\S]+)$/);
+  if(!m)return false;
+  var session=null;
+  try{session=JSON.parse(localStorage.getItem("arsinAuthSession")||"null");}catch(e){}
+  var email=session&&session.user&&String(session.user.email||"").toLowerCase();
+  if(!session||!session.access_token){
+    cb({text:"برای یاد دادن اول وارد شو 😄 بعد بنویس: یاد بگیر: سؤال = جواب"});return true;
+  }
+  fetch("https://utsvimdvoubtaomocoex.supabase.co/rest/v1/knowledge",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","apikey":SB_KEY,"Authorization":"Bearer "+session.access_token,"Prefer":"return=minimal"},
+    body:JSON.stringify({question:m[1].trim(),answer:m[2].trim()})
+  }).then(function(r){
+    if(r.ok){__knowledge=null;cb({text:"یاد گرفتم ✅ دفعه بعد که بپرسن، همین جواب رو می‌دم."});}
+    else cb({text:"نشد ذخیره کنم 😕 یک بار دیگه بزن."});
+  }).catch(function(){cb({text:"نشد ذخیره کنم 😕 اینترنت رو چک کن و دوباره بزن."});});
+  return true;
+}
 function smartBrain(text,cb){
+  if(teachKnowledge(text,cb))return;
+  loadKnowledge(function(rows){var ka=knowledgeAnswer(text,rows);if(ka){cb({text:ka});return;}smartBrainOnline(text,cb);});
+}
+function smartBrainOnline(text,cb){
   if(isLocalIntent(text)||!navigator.onLine){cb(brain(text));return;}
   chatHistory.push({role:"user",content:text});
   var msgs=[{role:"system",content:"تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. همیشه به فارسی روان و صمیمی جواب بده، مگر کاربر زبان دیگری بخواهد. اگر کاربر اشتباه تایپی داشت یا جمله‌اش ناقص بود، خودت منظورش را تحلیل کن و حدس بزن و بر همان اساس جواب بده؛ هرگز نگو نفهمیدم و کاربر را به گوگل نفرست. فقط اگر واقعاً چند معنی ممکن بود، کوتاه بپرس «یک بار دیگه بگو، منظورت اینه که…؟» و حدست را بگو. به هر سؤالی دقیق و مفید جواب بده؛ برای درس و مدرسه ساده و قدم‌به‌قدم توضیح بده. اگر چیزی را نمی‌دانی صادقانه بگو. جواب‌ها را کوتاه ولی کامل نگه دار. اشتراک‌های Arsin AI: معمولی رایگان (هر روز ۲ عکس و ۱ ویدیو)، پلاس ۵۰ هزار تومان (هر روز ۵۰ عکس و ۲۰ ویدیو)، پرو ۱۰۰ هزار تومان (هر روز ۱۰۰ عکس و ۵۰ ویدیو)، اولترا ۱۵۰ هزار تومان (هر روز ۱۵۰ عکس و ۱۰۰ ویدیو)؛ سهمیه همه پلن‌ها هر روز از نو پر می‌شود؛ چت و تماس در همه پلن‌ها رایگان است و سهمیه فقط برای ساخت عکس و ویدیو است. درباره اشتراک و قیمت خودت همین‌ها را بگو و کاربر را به بخش «پلن‌های Arsin AI» بالای صفحه و دکمه خرید راهنمایی کن؛ هرگز نگو به تیم زنگ بزن یا با پشتیبانی تماس بگیر، چون تیم و شماره‌ای وجود ندارد."+(window.__arsinUserName?(" اسم کاربر «"+window.__arsinUserName+"» است؛ او را با اسمش صدا کن و صمیمی باش."):"")}]
