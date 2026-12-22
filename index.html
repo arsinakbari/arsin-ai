@@ -606,7 +606,7 @@ footer a{color:var(--brand)}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۵.۰</span>
+    <span class="badge">نسخه ۵.۱</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -1976,10 +1976,10 @@ function isLocalIntent(t){
 }
 function aiChat(msgs,cb){
   var providers=[
+    {url:"https://api.free.ai/v1/chat/completions",model:"auto"},
+    {url:"https://api.free.ai/v1/chat/completions",model:"auto-fast"},
     {url:"https://text.pollinations.ai/openai",model:"openai-fast"},
     {url:"https://api.free.ai/v1/chat/completions",model:"auto"},
-    {url:"https://text.pollinations.ai/openai",model:"openai-fast"},
-    {url:"https://api.free.ai/v1/chat/completions",model:"auto-fast"},
     {url:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",model:"Qwen2.5-VL-72B-Instruct"},
     {url:"https://api.kilo.ai/api/gateway/chat/completions",model:"prime-intellect/intellect-4:free"},
     {url:"https://api.llm7.io/v1/chat/completions",model:"gpt-oss:20b"},
@@ -1994,7 +1994,7 @@ function aiChat(msgs,cb){
   var finished=false;
   function one(pr){
     return new Promise(function(resolve,reject){
-      var timer=setTimeout(function(){reject(new Error("timeout"));},9000);
+      var timer=setTimeout(function(){reject(new Error("timeout"));},15000);
       fetch(pr.url,{method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify({model:pr.model,messages:msgs})})
       .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
@@ -2027,7 +2027,7 @@ function smartBrain(text,cb){
   if(isLocalIntent(text)||!navigator.onLine){cb(brain(text));return;}
   chatHistory.push({role:"user",content:text});
   var msgs=[{role:"system",content:"تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. همیشه به فارسی روان و صمیمی جواب بده، مگر کاربر زبان دیگری بخواهد. اگر کاربر اشتباه تایپی داشت یا جمله‌اش ناقص بود، خودت منظورش را تحلیل کن و حدس بزن و بر همان اساس جواب بده؛ هرگز نگو نفهمیدم و کاربر را به گوگل نفرست. فقط اگر واقعاً چند معنی ممکن بود، کوتاه بپرس «یک بار دیگه بگو، منظورت اینه که…؟» و حدست را بگو. به هر سؤالی دقیق و مفید جواب بده؛ برای درس و مدرسه ساده و قدم‌به‌قدم توضیح بده. اگر چیزی را نمی‌دانی صادقانه بگو. جواب‌ها را کوتاه ولی کامل نگه دار. اشتراک‌های Arsin AI: معمولی رایگان (هر روز ۲ عکس و ۱ ویدیو)، پلاس ۵۰ هزار تومان (هر روز ۵۰ عکس و ۲۰ ویدیو)، پرو ۱۰۰ هزار تومان (هر روز ۱۰۰ عکس و ۵۰ ویدیو)، اولترا ۱۵۰ هزار تومان (هر روز ۱۵۰ عکس و ۱۰۰ ویدیو)؛ سهمیه همه پلن‌ها هر روز از نو پر می‌شود؛ چت و تماس در همه پلن‌ها رایگان است و سهمیه فقط برای ساخت عکس و ویدیو است. درباره اشتراک و قیمت خودت همین‌ها را بگو و کاربر را به بخش «پلن‌های Arsin AI» بالای صفحه و دکمه خرید راهنمایی کن؛ هرگز نگو به تیم زنگ بزن یا با پشتیبانی تماس بگیر، چون تیم و شماره‌ای وجود ندارد."+(window.__arsinUserName?(" اسم کاربر «"+window.__arsinUserName+"» است؛ او را با اسمش صدا کن و صمیمی باش."):"")}]
-    .concat(chatHistory.slice(-8));
+    .concat(chatHistory.slice(-4));
   aiChat(msgs,function(ans){
     if(ans){chatHistory.push({role:"assistant",content:ans});cb({text:ans});return;}
     /* یک بار دیگر با مدل‌های آنلاین تلاش کن، بعد مؤدبانه بخواه تکرار کند */
