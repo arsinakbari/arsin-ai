@@ -606,7 +606,7 @@ footer a{color:var(--brand)}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۴.۴</span>
+    <span class="badge">نسخه ۴.۵</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -782,6 +782,21 @@ footer a{color:var(--brand)}
           <button class="btn" id="imgAgain" type="button">🔀 دوباره بساز</button>
           <button class="btn" id="imgEnhance" type="button">✨ بهترش کن</button>
           <button class="btn video" id="imgDownload" type="button">⬇️ دانلود با کیفیت</button>
+        </div>
+        <div class="full" style="margin-top:14px;border-top:1px dashed #ddd;padding-top:14px">
+          <h3 style="margin:0 0 6px">✏️ ادیت عکس تو</h3>
+          <p class="sub">عکست رو اضافه کن و بگو چه تغییری می‌خوای؛ مثلاً «پس‌زمینه رو ساحل کن» یا «لباسم رو طلایی کن».</p>
+          <label for="editFile">📷 افزودن عکس برای ادیت</label>
+          <input id="editFile" type="file" accept="image/*">
+          <img id="editPreview" alt="پیش‌نمایش عکس برای ادیت" style="display:none;max-width:180px;border-radius:12px;margin-top:8px">
+          <label for="editDesc" style="display:block;margin-top:10px">چه تغییری بدم؟</label>
+          <textarea id="editDesc" rows="2" placeholder="مثلاً: پس‌زمینه را غروب دریا کن و نور را سینمایی کن" style="width:100%"></textarea>
+          <div class="img-actions">
+            <button class="btn primary" id="editMake" type="button">✨ ادیت کن</button>
+            <a class="btn video" id="editDownload" style="display:none" download="arsin-ai-edited.jpg">⬇️ دانلود عکس ادیت‌شده</a>
+          </div>
+          <img id="editResult" alt="عکس ادیت‌شده با Arsin AI" style="display:none;max-width:100%;border-radius:14px;margin-top:8px">
+          <p class="img-status" id="editStatus" aria-live="polite"></p>
         </div>
         <div class="img-stage">
           <img id="aiImg" alt="عکس ساخته‌شده با هوش مصنوعی Arsin AI" style="display:none;max-width:100%;border-radius:14px">
@@ -1421,7 +1436,7 @@ function enrichPrompt(desc,style,cb){
   var done=false;
   var timer=setTimeout(function(){if(!done){done=true;cb(fallback);}},4000);
   fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({model:"openai-fast",referrer:"arsinakbari.github.io",messages:[
+    body:JSON.stringify({model:"openai-fast",messages:[
       {role:"system",content:"You turn a Persian image description into ONE rich English prompt for an AI image generator. Reply with only the prompt, one paragraph, detailed: subject, setting, lighting, mood, colors, camera/composition. No quotes, no explanation."},
       {role:"user",content:"سبک: "+style+" — توضیح: "+desc}]})})
   .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
@@ -1584,6 +1599,79 @@ function makeImageFromChat(desc){
   return ok;
 }
 $("imgMake").addEventListener("click",function(){generateImage(false);});
+/* ---------- ادیت عکس کاربر با مدل kontext از طریق تابع سروری ---------- */
+var editPhotoData="";
+$("editFile").addEventListener("change",function(){
+  var f=this.files&&this.files[0];if(!f)return;
+  var img=new Image();
+  img.onload=function(){
+    var max=1024,sc=Math.min(1,max/Math.max(img.width,img.height));
+    var c=document.createElement("canvas");
+    c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    editPhotoData=c.toDataURL("image/jpeg",0.88);
+    var p=$("editPreview");p.src=editPhotoData;p.style.display="";
+    $("editStatus").textContent="عکس اضافه شد ✅ حالا بگو چه تغییری بدم و «ادیت کن» را بزن.";
+    URL.revokeObjectURL(img.src);
+  };
+  img.onerror=function(){$("editStatus").textContent="❌ این عکس خوانده نشد؛ یک عکس دیگر انتخاب کن.";};
+  img.src=URL.createObjectURL(f);
+});
+function editPromptEn(desc,cb){
+  var fallback="Edit this photo: "+desc+". Keep the same person, face, pose and composition unless asked otherwise. Photorealistic, high quality, no text, no watermark.";
+  if(!navigator.onLine){cb(fallback);return;}
+  var done=false;
+  var timer=setTimeout(function(){if(!done){done=true;cb(fallback);}},5000);
+  fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({model:"openai-fast",messages:[
+      {role:"system",content:"Turn the Persian photo-edit instruction into ONE clear English edit prompt for an image editing model. Start with the change. Preserve the person's identity, face and pose unless the instruction says otherwise. Reply with only the prompt."},
+      {role:"user",content:desc}]})})
+  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+  .then(function(j){
+    if(done)return;done=true;clearTimeout(timer);
+    var t=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+    t=t?String(t).trim():"";
+    cb(t.length>10&&t.length<800?t+", photorealistic, high quality, no text, no watermark":fallback);
+  })
+  .catch(function(){if(!done){done=true;clearTimeout(timer);cb(fallback);}});
+}
+$("editMake").addEventListener("click",function(){
+  var st=$("editStatus"),btn=$("editMake");
+  if(!editPhotoData){st.textContent="📷 اول یک عکس اضافه کن.";return;}
+  var desc=($("editDesc").value||"").trim();
+  if(!desc){st.textContent="✏️ بنویس چه تغییری می‌خوای.";return;}
+  if(!window.__arsinRequireLogin||!window.__arsinRequireLogin("image")){
+    st.textContent="🔐 برای ادیت عکس اول وارد شو یا ثبت‌نام کن؛ سهمیه به ایمیلت قفل می‌شود.";return;
+  }
+  if(!window.__arsinQuotaCheck||!window.__arsinQuotaCheck("image")){
+    st.textContent="⛔ سهمیه عکست تموم شده؛ برای ادیت عکس باید اشتراک داشته باشید ⭐";return;
+  }
+  if(window.__arsinCountUse)window.__arsinCountUse("image");
+  btn.disabled=true;st.textContent="✨ دارم عکست رو ادیت می‌کنم… کمی صبر کن.";
+  editPromptEn(desc,function(promptEn){
+    var token="";
+    try{
+      var saved=JSON.parse(localStorage.getItem("arsinAuthSession")||"null");
+      if(saved&&saved.access_token)token=saved.access_token;
+    }catch(e){}
+    fetch("https://utsvimdvoubtaomocoex.supabase.co/functions/v1/image-edit",{
+      method:"POST",
+      headers:{"Content-Type":"application/json",
+        "apikey":"sb_publishable_W2WlOhqkcY63ZmLnbB6AEw_5q3_-Tpb",
+        "Authorization":"Bearer "+token},
+      body:JSON.stringify({prompt:promptEn,image:editPhotoData})})
+    .then(function(r){return r.json().then(function(j){if(!r.ok||!j.image)throw new Error(j.error||r.status);return j;});})
+    .then(function(j){
+      var im=$("editResult");im.src=j.image;im.style.display="";
+      var dl=$("editDownload");dl.href=j.image;dl.style.display="";
+      st.textContent="✅ ادیت شد! اگه خواستی دوباره با یک توضیح دیگر امتحان کن.";
+    })
+    .catch(function(){
+      st.textContent="❌ ادیت نشد؛ سرویس ادیت الان در دسترس نیست. کمی بعد دوباره بزن.";
+    })
+    .then(function(){btn.disabled=false;});
+  });
+});
 $("imgAgain").addEventListener("click",function(){generateImage(true);});
 $("imgEnhance").addEventListener("click",function(){enhanceLevel++;generateImage(true);});
 $("imgStyle").addEventListener("change",function(){$("imgStatus").textContent="سبک عوض شد؛ «بساز عکس» را بزن 🎨";});
@@ -1875,27 +1963,33 @@ function isLocalIntent(t){
 }
 function aiChat(msgs,cb){
   var providers=[
+    {url:"https://text.pollinations.ai/openai",model:"openai-fast"},
     {url:"https://api.free.ai/v1/chat/completions",model:"auto"},
     {url:"https://text.pollinations.ai/openai",model:"openai-fast"},
-    {url:"https://text.pollinations.ai/openai",model:"openai-fast"},
-    {url:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",model:"Qwen2.5-VL-72B-Instruct"},
     {url:"https://api.free.ai/v1/chat/completions",model:"auto-fast"},
+    {url:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",model:"Qwen2.5-VL-72B-Instruct"},
     {url:"https://api.kilo.ai/api/gateway/chat/completions",model:"prime-intellect/intellect-4:free"},
     {url:"https://api.llm7.io/v1/chat/completions",model:"gpt-oss:20b"},
     {url:"https://api.free.ai/v1/chat/completions",model:"auto-coding"}
   ];
+  function goodAnswer(ans){
+    ans=String(ans||"").trim();
+    if(ans.length<15)return false;
+    if(/^(sorry|i (don't|do not|cannot|can't)|as an ai)/i.test(ans))return false;
+    return true;
+  }
   var finished=false;
   function one(pr){
     return new Promise(function(resolve,reject){
       var timer=setTimeout(function(){reject(new Error("timeout"));},12000);
       fetch(pr.url,{method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({model:pr.model,messages:msgs,referrer:"arsinakbari.github.io"})})
+        body:JSON.stringify({model:pr.model,messages:msgs})})
       .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
       .then(function(j){
         clearTimeout(timer);
         var ans=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
-        if(ans&&String(ans).trim())resolve(String(ans).trim());
-        else reject(new Error("empty"));
+        if(ans&&goodAnswer(ans))resolve(String(ans).trim());
+        else reject(new Error("weak"));
       })
       .catch(function(e){clearTimeout(timer);reject(e);});
     });

@@ -174,13 +174,16 @@ function approvePay(id,email,plan,btn){
     body:JSON.stringify({email:String(email||"").toLowerCase(),plan:plan,
       updated_at:new Date().toISOString()})})
   .then(function(r){
-    if(!r.ok)throw new Error(r.status);
+    if(!r.ok)return r.text().then(function(t){throw new Error(r.status+" "+t.slice(0,180));});
     return sbFetch("/rest/v1/payment_requests?id=eq."+encodeURIComponent(id),
       {method:"PATCH",prefer:"return=minimal",body:JSON.stringify({status:"approved"})});
   })
-  .then(function(){loadPayments();})
-  .catch(function(){
-    if(btn){btn.disabled=false;btn.textContent="❌ نشد؛ دوباره بزن";}
+  .then(function(r){
+    if(r&&!r.ok)return r.text().then(function(t){throw new Error(r.status+" "+t.slice(0,180));});
+    loadPayments();
+  })
+  .catch(function(e){
+    if(btn){btn.disabled=false;btn.textContent="❌ نشد ("+e.message+")؛ دوباره بزن";}
   });
 }
 function rejectPay(id){
