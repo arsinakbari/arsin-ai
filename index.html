@@ -606,7 +606,7 @@ footer a{color:var(--brand)}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۴.۲</span>
+    <span class="badge">نسخه ۴.۳</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -1465,13 +1465,15 @@ function generateImage(newVariant){
   startProg();
   $("imgStatus").textContent="✍️ دارم توضیحت را به پرامپت حرفه‌ای تبدیل می‌کنم…";
   enrichPrompt(desc,style,function(prompt){
-  var urls=[
-    "https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+"?width="+dims[0]+"&height="+dims[1]+"&model=flux&seed="+seed+"&nologo=true&enhance=true&referrer=arsinakbari.github.io",
-    "https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+"?width="+dims[0]+"&height="+dims[1]+"&model=sana&seed="+(seed+13)+"&nologo=true&referrer=arsinakbari.github.io",
-    "https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+"?width="+dims[0]+"&height="+dims[1]+"&model=turbo&seed="+(seed+21)+"&nologo=true&referrer=arsinakbari.github.io"
-  ];
   $("imgStatus").textContent="🤖 دارم با هوش مصنوعی عکس واقعی می‌سازم… چند ثانیه صبر کن.";
-  var attempt=0;
+  var round=0;
+  function buildUrls(){
+    var baseSeed=seed+round*100003+Math.floor(Math.random()*9999);
+    var small=[Math.round(dims[0]*0.75),Math.round(dims[1]*0.75)];
+    function u(model,w,h,sd){return "https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+
+      "?width="+w+"&height="+h+"&model="+model+"&seed="+sd+"&nologo=true&enhance=true&referrer=arsinakbari.github.io";}
+    return [u("flux",dims[0],dims[1],baseSeed),u("sana",dims[0],dims[1],baseSeed+13),u("turbo",small[0],small[1],baseSeed+21)];
+  }
   function finishOk(src){
     var probe=new Image();
     probe.onload=function(){
@@ -1522,30 +1524,52 @@ function generateImage(newVariant){
     $("imgStatus").textContent="⚠️ سرویس عکس آنلاین جواب نداد؛ پوستر روی دستگاه را ساختم. دوباره امتحان کن.";
     img.style.display="none";canvas.style.display="";generatePoster(false);
   }
-  function waitRetry(sec){
-    var left=sec;
+  function waitRetry(){
+    var waits=[10,20,35,46];
+    var left=waits[Math.min(round,waits.length-1)];
+    round++;
     var iv=setInterval(function(){
-      $("imgStatus").textContent="⏳ سرویس عکس رایگان هر ۴۵ ثانیه یک عکس می‌دهد؛ "+toFa(left)+" ثانیه دیگر خودش دوباره می‌سازد…";
+      $("imgStatus").textContent="⏳ سرور عکس شلوغه؛ "+toFa(left)+" ثانیه دیگر خودم دوباره تلاش می‌کنم (تلاش "+toFa(round+1)+")…";
       left--;
       if(left<0){clearInterval(iv);tryLoad();}
     },1000);
   }
   function tryLoad(){
-    if(attempt>=urls.length){waitRetry(46);attempt=0;return;}
-    var u=urls[attempt++];
-    fetch(u).then(function(r){
-      if(r.status===402||r.status===429)throw new Error("rate");
-      if(!r.ok)throw new Error(r.status);
-      return r.blob();
-    }).then(function(blob){
-      if(blob.size<60000)throw new Error("rate");
-      finishOk(URL.createObjectURL(blob));
-    }).catch(function(e){
-      if(e&&e.message==="rate"){
-        if(attempt<urls.length){$("imgStatus").textContent="⏳ یک سرور شلوغ است؛ دارم سرور بعدی را امتحان می‌کنم…";setTimeout(tryLoad,1500);}
-        else{attempt=0;waitRetry(46);}
-      }else if(attempt<urls.length)setTimeout(tryLoad,1500);
-      else finishFail();
+    if(round>=7){finishFail();return;}
+    if(round>0)$("imgStatus").textContent="🤖 دارم دوباره عکس می‌سازم… (تلاش "+toFa(round+1)+")";
+    var urls=buildUrls(),pending=urls.length,done=false;
+    function failOne(){
+      if(done)return;
+      pending--;
+      if(pending<=0)waitRetry();
+    }
+    urls.forEach(function(u){
+      var ctrl=("AbortController" in window)?new AbortController():null;
+      var killer=ctrl?setTimeout(function(){ctrl.abort();},75000):null;
+      fetch(u,ctrl?{signal:ctrl.signal}:undefined).then(function(r){
+        if(killer)clearTimeout(killer);
+        if(r.status===402||r.status===429)throw new Error("rate");
+        if(!r.ok)throw new Error(r.status);
+        return r.blob();
+      }).then(function(blob){
+        if(done)return;
+        if(!blob||blob.size<20000||(blob.type&&blob.type.indexOf("image")!==0))throw new Error("rate");
+        done=true;finishOk(URL.createObjectURL(blob));
+      }).catch(function(e){
+        if(killer)clearTimeout(killer);
+        if(done)return;
+        /* اگر fetch به‌خاطر شبکه/CORS نشد، با خودِ عکس امتحان کن */
+        if(e&&e.message!=="rate"){
+          var probe=new Image();
+          probe.onload=function(){
+            if(done)return;
+            if(probe.naturalWidth>=300){done=true;finishOk(u);}
+            else failOne();
+          };
+          probe.onerror=function(){failOne();};
+          probe.src=u;
+        }else failOne();
+      });
     });
   }
   tryLoad();
