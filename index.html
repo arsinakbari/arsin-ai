@@ -606,7 +606,7 @@ footer a{color:var(--brand)}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۵.۵</span>
+    <span class="badge">نسخه ۵.۶</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -1970,6 +1970,7 @@ var voiceOn=true;
 
 /* مغز پیشرفته آنلاین */
 var chatHistory=[];
+var SB_KEY="sb_publishable_W2WlOhqkcY63ZmLnbB6AEw_5q3_-Tpb";
 function isLocalIntent(t){
   return /^(سلام|درود|هی|hello|hi)\b|خوبی|چطوری|حالت چطور|حالت خوبه|حالت خوب|چه خبر|ممنون|مرسی|خداحافظ|جوک|ایده سریال|کپشن|(عکس|تصویر|پوستر|کاور).*(بساز|درست کن|بکش)|ساعت|وقت|تاریخ|کار اضافه|کارها|گوگل|کوئیز|سازنده|کی ساخت|اسمم|اشتراک|پلن|پلاس|اولترا|سهمیه|خرید پرو|احمق|خر|گاو|الاغ|بیشعور|لعنتی|گمشو|خفه شو|نفهم|کثافت|آشغال|دیوونه|مزخرف|خنگ|کسکش|کصکش|حرومزاده|حرامزاده|بی ناموس|بیناموس|پدرسگ|جنده|فاحشه|کیر|کص|ریدم|ناموس/.test(t)
     || /^[0-9۰-۹\s+\-*/×÷().=؟?]+$/.test(t);
