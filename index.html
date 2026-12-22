@@ -606,7 +606,7 @@ footer a{color:var(--brand)}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۴.۰</span>
+    <span class="badge">نسخه ۴.۱</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -1467,10 +1467,9 @@ function generateImage(newVariant){
   $("imgStatus").textContent="✍️ دارم توضیحت را به پرامپت حرفه‌ای تبدیل می‌کنم…";
   enrichPrompt(desc,style,function(prompt){
   var urls=[
-    "https://gen.pollinations.ai/image/"+encodeURIComponent(prompt)+"?width="+dims[0]+"&height="+dims[1]+"&model=flux&seed="+seed+"&nologo=true&enhance=true",
-    "https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+"?width="+dims[0]+"&height="+dims[1]+"&model=flux&seed="+(seed+7)+"&nologo=true&enhance=true&referrer=arsinakbari.github.io",
+    "https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+"?width="+dims[0]+"&height="+dims[1]+"&model=flux&seed="+seed+"&nologo=true&enhance=true&referrer=arsinakbari.github.io",
     "https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+"?width="+dims[0]+"&height="+dims[1]+"&model=sana&seed="+(seed+13)+"&nologo=true&referrer=arsinakbari.github.io",
-    "https://gen.pollinations.ai/image/"+encodeURIComponent(prompt)+"?width="+dims[0]+"&height="+dims[1]+"&model=zimage&seed="+(seed+21)+"&nologo=true"
+    "https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+"?width="+dims[0]+"&height="+dims[1]+"&model=turbo&seed="+(seed+21)+"&nologo=true&referrer=arsinakbari.github.io"
   ];
   $("imgStatus").textContent="🤖 دارم با هوش مصنوعی عکس واقعی می‌سازم… چند ثانیه صبر کن.";
   var attempt=0;
