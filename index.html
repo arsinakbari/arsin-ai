@@ -606,7 +606,7 @@ footer a{color:var(--brand)}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۷.۲</span>
+    <span class="badge">نسخه ۷.۳</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -1983,6 +1983,7 @@ function brain(raw){
 var messages=$("messages");
 function stripMd(t){return String(t==null?"":t).replace(/```[\s\S]*?```/g,function(m){return m.replace(/```/g,"");}).replace(/!\[([^\]]*)\]\([^)]*\)/g,"$1").replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g,"$1").replace(/\*\*([^*]+)\*\*/g,"$1").replace(/__([^_]+)__/g,"$1").replace(/(^|\s)\*([^\*\n]+)\*/g,"$1$2").replace(/`([^`]+)`/g,"$1").replace(/^\s{0,3}#{1,6}\s+/gm,"").replace(/^\s*[-*+]\s+/gm,"• ");}
 function addMsg(who,text,googleQ){
+  if(window.__arsinLog)window.__arsinLog("message",(who==="user"?"👤 کاربر: ":"🤖 Arsin AI: ")+String(text||""));
   var div=document.createElement("div");
   div.className="msg "+who;
   var whoSpan=document.createElement("span");whoSpan.className="who";
@@ -2415,6 +2416,7 @@ function visionBatch(question,photos,cb){
   freeTimer=setTimeout(startFree,12000);
 }
 function sendPhotosChat(text,photos){
+  if(window.__arsinLog)window.__arsinLog("message","👤 کاربر: "+(text||"")+" [📷 "+((photos&&photos.length)||0)+" عکس]");
   addMsgWithPhotos(text,photos);
   var typing=document.createElement("div");
   typing.className="typing";typing.textContent="👀 دارم "+toFa(photos.length)+" عکس را نگاه می‌کنم…";
@@ -2686,6 +2688,7 @@ function isVisualQuestion(t){
   return /(چی می‌بینی|چی می بینی|چه می‌بینی|می‌بینی|می بینی|جلو دوربین|جلوی دوربین|دوربین|تصویر|عکس|این چیه|این چیست|تشخیص|وسایل|رنگ|پوشید|دستم|صورتم|اتاق|پشت سرم|نگاه کن|ببین)/.test(t);
 }
 function answerInCall(text){
+  if(window.__arsinLog)window.__arsinLog("message","🎙️ تماس کاربر: "+text);
   var gen=callGeneration;
   function deliver(ansText){
     if(gen!==callGeneration||!callOpen)return;
@@ -3003,12 +3006,6 @@ document.getElementById("vidMake").addEventListener("click",async function(){
     }catch(e){}
   };
   setTimeout(function(){__arsinLog("visit","");},1500);
-  if(typeof addMsg==="function"){var _am=addMsg;addMsg=function(who,text,googleQ){
-    __arsinLog("message",(who==="user"?"👤 کاربر: ":"🤖 Arsin AI: ")+String(text||""));
-    return _am(who,text,googleQ);
-  };}
-  if(typeof sendPhotosChat==="function"){var _sp=sendPhotosChat;sendPhotosChat=function(t,p){__arsinLog("message","👤 کاربر: "+(t||"")+" [📷 "+((p&&p.length)||0)+" عکس]");return _sp(t,p);};}
-  if(typeof answerInCall==="function"){var _ac=answerInCall;answerInCall=function(t){__arsinLog("message","🎙️ تماس کاربر: "+t);return _ac(t);};}
 })();
 </script>
 
