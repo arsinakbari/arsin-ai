@@ -606,7 +606,7 @@ footer a{color:var(--brand)}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۶.۳</span>
+    <span class="badge">نسخه ۶.۴</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -2467,21 +2467,50 @@ function stopListening(){
   $("micBtn").textContent="🎙️ حرف بزن";
   if(recognition){try{recognition.stop();}catch(e){} recognition=null;}
 }
+function captureCameraFrame(){
+  try{
+    if(!stream||!videoEl||videoEl.readyState<2||!videoEl.videoWidth||!videoEl.videoHeight)return null;
+    var track=stream.getVideoTracks&&stream.getVideoTracks()[0];
+    if(track&&track.readyState!=="live")return null;
+    var scale=Math.min(1,768/Math.max(videoEl.videoWidth,videoEl.videoHeight));
+    var cv=document.createElement("canvas");
+    cv.width=Math.max(1,Math.round(videoEl.videoWidth*scale));
+    cv.height=Math.max(1,Math.round(videoEl.videoHeight*scale));
+    cv.getContext("2d").drawImage(videoEl,0,0,cv.width,cv.height);
+    return cv.toDataURL("image/jpeg",0.8);
+  }catch(e){return null;}
+}
 function answerInCall(text){
-  setStatus("Arsin AI در حال فکر کردن است…");
-  window.__arsinCallMode=true;
-  smartBrain(text,function(r){
-    window.__arsinCallMode=false;
-    var parts=String(r.text).split(/(?<=[.!؟?])\s+/);if(parts.length>2)r.text=parts.slice(0,2).join(" ");if(r.text.length>300)r.text=r.text.slice(0,300);
-    if(window.__arsinLog)__arsinLog("message","🤖 تماس Arsin AI: "+r.text);
-    if(!callOpen)return;
+  var gen=callGeneration;
+  function deliver(ansText){
+    if(gen!==callGeneration||!callOpen)return;
+    var t=String(ansText||"یک بار دیگه بگو 🤔");
+    var parts=t.split(/(?<=[.!؟?])\s+/);if(parts.length>2)t=parts.slice(0,2).join(" ");if(t.length>300)t=t.slice(0,300);
+    if(window.__arsinLog)__arsinLog("message","🤖 تماس Arsin AI: "+t);
     setStatus("🔊 Arsin AI در حال حرف زدن است…");
-    speak(r.text,function(){
-      if(!callOpen)return;
+    speak(t,function(){
+      if(gen!==callGeneration||!callOpen)return;
       setStatus("🎙️ گوش می‌دهم؛ حرف بزن.");
       startListening();
     });
-  });
+  }
+  function brainFallback(){
+    if(gen!==callGeneration||!callOpen)return;
+    setStatus("Arsin AI در حال فکر کردن است…");
+    window.__arsinCallMode=true;
+    smartBrain(text,function(r){
+      window.__arsinCallMode=false;
+      deliver(r&&r.text);
+    });
+  }
+  var frame=(wantVideo||stream)?captureCameraFrame():null;
+  if(frame){
+    setStatus("👀 دارم نگاه می‌کنم…");
+    visionBatch(text+"\nاین تصویر زنده دوربین کاربر در تماس تصویری است. فقط بر اساس همین تصویر جواب بده و حداکثر دو جمله کوتاه بگو.",[{dataUrl:frame}],function(ans){
+      if(gen!==callGeneration||!callOpen)return;
+      if(ans)deliver(ans);else brainFallback();
+    });
+  }else brainFallback();
 }
 var mediaRecorder=null,recordChunks=[],recording=false,recordStream=null,callGeneration=0,cancelRecording=false;
 function stopRecordingUI(){
