@@ -15,7 +15,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "method" }, 405);
   if (!req.headers.get("apikey")) return json({ error: "apikey-required" }, 401);
-  const key = Deno.env.get("POLLINATIONS_KEY") || "";
+  const key = Deno.env.get("POLLINATIONS_AUDIO_KEY") || Deno.env.get("POLLINATIONS_KEY") || "";
   if (!key) return json({ error: "not-configured" }, 503);
   let body: { text?: string };
   try { body = await req.json(); } catch { return json({ error: "bad-json" }, 400); }
