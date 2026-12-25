@@ -606,7 +606,7 @@ footer a{color:var(--brand)}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۷.۱</span>
+    <span class="badge">نسخه ۷.۲</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -2152,37 +2152,78 @@ function bookKeywords(text){
   });
   return out.slice(0,4);
 }
+var BOOK_SUBJECTS=["مطالعات اجتماعی","پیام‌های آسمان","پیام های آسمان","کار و فناوری","فرهنگ و هنر","تفکر و سبک زندگی","زبان انگلیسی","علوم تجربی","آموزش قرآن","هدیه‌های آسمان","هدیه های آسمان","ریاضی","علوم","فارسی","عربی","انگلیسی","قرآن","نگارش","هدیه","تفکر","اجتماعی","فیزیک","شیمی","زیست","تاریخ","جغرافیا","دینی","ادبیات","هندسه","حساب","آمار","فلسفه","منطق","روانشناسی","اقتصاد","جامعه‌شناسی","زمین‌شناسی"];
+var BOOK_GRADES={"اول":"۱","دوم":"۲","سوم":"۳","چهارم":"۴","پنجم":"۵","ششم":"۶","هفتم":"۷","هشتم":"۸","نهم":"۹","دهم":"۱۰","یازدهم":"۱۱","دوازدهم":"۱۲"};
+var BOOK_CHAPTER_WORDS={"اول":"۱","دوم":"۲","سوم":"۳","چهارم":"۴","پنجم":"۵","ششم":"۶","هفتم":"۷","هشتم":"۸","نهم":"۹","دهم":"۱۰","یازدهم":"۱۱","دوازدهم":"۱۲"};
+function parseBookQuery(text){
+  var t=normFa(text),subject=null,grade=null,gradeWord=null,chapter=null,chapterWord=null;
+  for(var i=0;i<BOOK_SUBJECTS.length;i++){if(t.indexOf(normFa(BOOK_SUBJECTS[i]))>=0){subject=BOOK_SUBJECTS[i];break;}}
+  var gm=t.match(/(?:پایه|کلاس)?\s*(اول|دوم|سوم|چهارم|پنجم|ششم|هفتم|هشتم|نهم|دهم|یازدهم|دوازدهم)(?=\s|$)/);
+  // grade word usually after subject/book; avoid فصل دوم being read as grade
+  var tNoChapter=t.replace(/فصل\s*(اول|دوم|سوم|چهارم|پنجم|ششم|هفتم|هشتم|نهم|دهم|یازدهم|دوازدهم|[0-9۰-۹]+)/g," ");
+  gm=tNoChapter.match(/(اول|دوم|سوم|چهارم|پنجم|ششم|هفتم|هشتم|نهم|دهم|یازدهم|دوازدهم)/);
+  if(gm){gradeWord=gm[1];grade=BOOK_GRADES[gm[1]];}
+  else{var gn=tNoChapter.match(/(?:پایه|کلاس)\s*([0-9۰-۹]{1,2})/);if(gn){grade=gn[1].replace(/[0-9]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹"[+d];});}}
+  var cm=t.match(/فصل\s*(اول|دوم|سوم|چهارم|پنجم|ششم|هفتم|هشتم|نهم|دهم|یازدهم|دوازدهم|[0-9۰-۹]+)/);
+  if(cm){chapterWord=cm[1];chapter=BOOK_CHAPTER_WORDS[cm[1]]||cm[1].replace(/[0-9]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹"[+d];});}
+  return {subject:subject,grade:grade,gradeWord:gradeWord,chapter:chapter,chapterWord:chapterWord};
+}
+function scoreBookRows(rows,kws,parsed){
+  rows.forEach(function(row){
+    var c=normFa(row.chunk),b=normFa(row.book),score=0;
+    kws.forEach(function(w){var n=c.split(w).length-1;if(n>0)score+=10+Math.min(n,5);});
+    if(parsed.subject&&b.indexOf(normFa(parsed.subject).split(" ")[0])>=0)score+=100;
+    if(parsed.grade&&(b.indexOf(parsed.grade)>=0||(parsed.gradeWord&&b.indexOf(parsed.gradeWord)>=0)))score+=100;
+    if(parsed.chapter){
+      if(c.indexOf("فصل "+parsed.chapter)>=0||c.indexOf("فصل"+parsed.chapter)>=0)score+=80;
+      if(parsed.chapterWord&&c.indexOf("فصل "+parsed.chapterWord)>=0)score+=80;
+    }
+    row.__score=score;
+  });
+  return rows.filter(function(r){return r.__score>0;}).sort(function(a,b){return b.__score-a.__score;}).slice(0,4);
+}
 function fetchBookContext(text,cb){
   var done=false;function finish(ctx){if(!done){done=true;cb(ctx||"");}}
   if(!text||text.trim().length<=3||!navigator.onLine){finish("");return;}
+  var parsed=parseBookQuery(text);
   var kws=bookKeywords(text);
-  if(!kws.length){finish("");return;}
+  if(!kws.length&&!parsed.subject){finish("");return;}
   if(__booksExist===false&&Date.now()-__booksAt<60000){finish("");return;}
   var ctrl=(window.AbortController?new AbortController():null);
-  var timer=setTimeout(function(){if(ctrl)ctrl.abort();finish("");},3000);
-  var orExpr="("+kws.map(function(w){return "chunk.ilike.*"+w.replace(/[%_]/g,"")+"*";}).join(",")+")";
-  var url="https://utsvimdvoubtaomocoex.supabase.co/rest/v1/book_chunks?select=book,chunk&limit=20&or="+encodeURIComponent(orExpr);
-  fetch(url,{headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY},signal:ctrl?ctrl.signal:undefined})
-  .then(function(r){return r.ok?r.json():[];})
-  .then(function(rows){
+  var timer=setTimeout(function(){if(ctrl)ctrl.abort();finish("");},5000);
+  var base="https://utsvimdvoubtaomocoex.supabase.co/rest/v1/book_chunks?select=book,chunk&limit=60";
+  var filters=[];
+  if(parsed.subject)filters.push("book=ilike."+encodeURIComponent("*"+parsed.subject.split(" ")[0]+"*"));
+  var gradeOr=null;
+  if(parsed.grade){
+    var gv=["*پایه "+parsed.grade+"*","*"+parsed.grade+"*"];
+    if(parsed.gradeWord)gv.push("*"+parsed.gradeWord+"*");
+    gradeOr="or(book.ilike."+gv.join(",book.ilike.")+")";
+  }
+  var kwOr=kws.length?"or("+kws.map(function(w){return "chunk.ilike.*"+w.replace(/[%_]/g,"")+"*";}).join(",")+")":null;
+  var url;
+  if(gradeOr&&kwOr)url=base+(filters.length?"&"+filters.join("&"):"")+"&and="+encodeURIComponent("("+gradeOr+","+kwOr+")");
+  else if(kwOr)url=base+(filters.length?"&"+filters.join("&"):"")+"&or="+encodeURIComponent(kwOr.slice(3,-1).replace(/^\(|\)$/g,"")?"("+kws.map(function(w){return "chunk.ilike.*"+w.replace(/[%_]/g,"")+"*";}).join(",")+")":"");
+  else url=base+(filters.length?"&"+filters.join("&"):"")+"&order=id.asc";
+  function get(u){return fetch(u,{headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY},signal:ctrl?ctrl.signal:undefined}).then(function(r){return r.ok?r.json():[];});}
+  get(url).then(function(rows){
+    if((!Array.isArray(rows)||!rows.length)&&(parsed.subject||parsed.grade)){
+      // fallback: first chunks of requested book (TOC / chapter start)
+      var u2=base+"&order=id.asc"+(filters.length?"&"+filters.join("&"):"");
+      if(gradeOr)u2+="&and="+encodeURIComponent("("+gradeOr+")");
+      return get(u2);
+    }
+    return rows;
+  }).then(function(rows){
     clearTimeout(timer);
     if(!Array.isArray(rows)||!rows.length){__booksExist=false;__booksAt=Date.now();finish("");return;}
     __booksExist=true;__booksAt=Date.now();
-    rows.forEach(function(row){
-      var c=normFa(row.chunk),score=0;
-      kws.forEach(function(w){
-        var n=c.split(w).length-1;
-        if(n>0)score+=10+Math.min(n,5);
-      });
-      row.__score=score;
-    });
-    var top=rows.filter(function(r){return r.__score>0;})
-      .sort(function(a,b){return b.__score-a.__score;}).slice(0,4);
+    var top=scoreBookRows(rows,kws,parsed);
     if(!top.length){finish("");return;}
-    finish("بر اساس کتاب‌ها جواب بده؛ فقط از متن زیر استفاده کن و اگر جواب در متن نبود بگو «در کتاب نیست». نام کتاب را هم در جواب بگو.\n\n"+
+    var wanted=(parsed.subject?parsed.subject:"")+(parsed.gradeWord?" "+parsed.gradeWord:(parsed.grade?" پایه "+parsed.grade:""));
+    finish("بر اساس کتاب درسی جواب بده؛ متن زیر از کتاب"+(wanted?" «"+wanted+"»":"")+" است. از همین متن جواب بده و نام کتاب را بگو. فقط اگر پاسخ واقعاً در این متن نبود بگو «در کتاب نیست»؛ هرگز فصل‌های کتاب دیگری را به‌عنوان جواب فهرست نکن.\n\n"+
       top.map(function(r){return "[کتاب: "+r.book+"]\n"+r.chunk;}).join("\n\n---\n\n"));
-  })
-  .catch(function(){clearTimeout(timer);finish("");});
+  }).catch(function(){clearTimeout(timer);finish("");});
 }
 
 /* اخبار روز: خبرها از سرور خودمان (news-proxy) گرفته و به مغز داده می‌شود */
