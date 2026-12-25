@@ -1,6 +1,4 @@
-# Arsin AI v6.0
+# Arsin AI v6.3
 User-agent: *
 Allow: /
 Sitemap: https://arsinakbari.github.io/arsin-ai/sitemap.xml
-
-# redeploy

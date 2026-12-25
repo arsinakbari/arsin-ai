@@ -606,7 +606,7 @@ footer a{color:var(--brand)}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۶.۲</span>
+    <span class="badge">نسخه ۶.۳</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -1981,13 +1981,14 @@ function brain(raw){
 
 /* ---------------- چت ---------------- */
 var messages=$("messages");
+function stripMd(t){return String(t==null?"":t).replace(/```[\s\S]*?```/g,function(m){return m.replace(/```/g,"");}).replace(/!\[([^\]]*)\]\([^)]*\)/g,"$1").replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g,"$1").replace(/\*\*([^*]+)\*\*/g,"$1").replace(/__([^_]+)__/g,"$1").replace(/(^|\s)\*([^\*\n]+)\*/g,"$1$2").replace(/`([^`]+)`/g,"$1").replace(/^\s{0,3}#{1,6}\s+/gm,"").replace(/^\s*[-*+]\s+/gm,"• ");}
 function addMsg(who,text,googleQ){
   var div=document.createElement("div");
   div.className="msg "+who;
   var whoSpan=document.createElement("span");whoSpan.className="who";
   whoSpan.textContent=(who==="user")?"تو":"Arsin AI";
   div.appendChild(whoSpan);
-  div.appendChild(document.createTextNode(text));
+  div.appendChild(document.createTextNode(who==="bot"?stripMd(text):text));
   if(googleQ){
     var row=document.createElement("div");row.className="row-actions";
     var a=document.createElement("a");a.className="mini";
@@ -2028,7 +2029,7 @@ function isLocalIntent(t){
 function aiChat(msgs,cb,visionOnly){
   var providers=[
     {url:"https://utsvimdvoubtaomocoex.supabase.co/functions/v1/chat-proxy",model:"auto",sb:true},
-    {url:"https://api.free.ai/v1/chat/completions",model:"auto"},
+    {url:"https://api.free.ai/v1/chat/completions",model:"auto",vision:true},
     {url:"https://api.free.ai/v1/chat/completions",model:"auto-fast"},
     {url:"https://text.pollinations.ai/openai",model:"openai-fast"},
     {url:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",model:"Qwen2.5-VL-72B-Instruct",vision:true},
@@ -2053,7 +2054,7 @@ function aiChat(msgs,cb,visionOnly){
     return true;
   }
   var finished=false;
-  if(visionOnly)providers=providers.filter(function(pr){return pr.vision;});
+  if(visionOnly)providers=providers.filter(function(pr){return pr.vision;}).sort(function(a,b){return (b.url.indexOf("ovh")>-1?1:0)-(a.url.indexOf("ovh")>-1?1:0);});
   function one(pr,timeoutMs){
     return new Promise(function(resolve,reject){
       var timer=setTimeout(function(){reject(new Error("timeout"));},timeoutMs||15000);
@@ -2072,9 +2073,9 @@ function aiChat(msgs,cb,visionOnly){
   function batch(i){
     if(finished)return;
     if(i>=providers.length){finished=true;cb(null);return;}
-    var size=(i===0?2:4);
+    var size=visionOnly?1:(i===0?2:4);
     var group=providers.slice(i,i+size).map(function(pr){
-      return one(pr,visionOnly?30000:(i===0?10000:15000));});
+      return one(pr,visionOnly?20000:(i===0?10000:15000));});
     var pending=group.length;
     group.forEach(function(pr){
       pr.then(function(ans){
@@ -2309,12 +2310,40 @@ function unlockAudio(){try{if(!ttsAudio)ttsAudio=new Audio();ttsAudio.src='data:
 function speechChunks(clean){
   var parts=clean.split(/(?<=[.!؟?؛\n])\s+/),chunks=[],cur="";
   parts.forEach(function(s){
-    while(s.length>180){chunks.push(s.slice(0,180));s=s.slice(180);}
-    if((cur+" "+s).trim().length>180){if(cur)chunks.push(cur);cur=s;}
+    while(s.length>120){chunks.push(s.slice(0,120));s=s.slice(120);}
+    if((cur+" "+s).trim().length>120){if(cur)chunks.push(cur);cur=s;}
     else cur=(cur+" "+s).trim();
   });
   if(cur)chunks.push(cur);
   return chunks.length?chunks:[clean];
+}
+var ttsCache={};
+function fetchTts(text){
+  if(ttsCache[text])return Promise.resolve(ttsCache[text]);
+  var ctrl=(window.AbortController?new AbortController():null);
+  var timer=setTimeout(function(){if(ctrl)ctrl.abort();},12000);
+  return fetch("https://utsvimdvoubtaomocoex.supabase.co/functions/v1/tts",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY},
+    body:JSON.stringify({text:text}),
+    signal:ctrl?ctrl.signal:undefined
+  }).then(function(r){clearTimeout(timer);if(!r.ok)throw new Error(r.status);return r.blob();})
+  .then(function(blob){
+    if(!blob||blob.size<500)throw new Error("empty");
+    if(Object.keys(ttsCache).length>40)ttsCache={};
+    ttsCache[text]=blob;return blob;
+  }).catch(function(e){clearTimeout(timer);throw e;});
+}
+var greetPrefetched=false;
+function prefetchGreeting(){
+  if(greetPrefetched)return;greetPrefetched=true;
+  var hasFa=false;
+  if("speechSynthesis" in window){
+    var vs=window.speechSynthesis.getVoices()||[];
+    for(var i=0;i<vs.length;i++)if(vs[i].lang&&vs[i].lang.toLowerCase().indexOf("fa")===0){hasFa=true;break;}
+  }
+  if(hasFa)return;
+  speechChunks("سلام! من Arsin AI هستم، ساخته آرسین اکبری. حرف بزن، گوش می‌دهم.").forEach(function(c){fetchTts(c.slice(0,300)).catch(function(){});});
 }
 function speakOnline(clean,stage,onDone){
   var chunks=speechChunks(clean),i=0;
@@ -2327,17 +2356,8 @@ function speakOnline(clean,stage,onDone){
   function next(){
     if(muted||i>=chunks.length){finishSpeak();return;}
     var text=chunks[i++].slice(0,300);
-    var ctrl=(window.AbortController?new AbortController():null);
-    var timer=setTimeout(function(){if(ctrl)ctrl.abort();},12000);
-    fetch("https://utsvimdvoubtaomocoex.supabase.co/functions/v1/tts",{
-      method:"POST",
-      headers:{"Content-Type":"application/json","apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY},
-      body:JSON.stringify({text:text}),
-      signal:ctrl?ctrl.signal:undefined
-    }).then(function(r){clearTimeout(timer);if(!r.ok)throw new Error(r.status);return r.blob();})
-    .then(function(blob){
+    fetchTts(text).then(function(blob){
       if(muted){finishSpeak();return;}
-      if(!blob||blob.size<500)throw new Error("empty");
       if(!ttsAudio)ttsAudio=new Audio();
       var url=URL.createObjectURL(blob);
       ttsAudio.onended=function(){URL.revokeObjectURL(url);next();};
@@ -2345,7 +2365,7 @@ function speakOnline(clean,stage,onDone){
       ttsAudio.src=url;
       var pr=ttsAudio.play();
       if(pr&&pr.catch)pr.catch(function(){fail();});
-    }).catch(function(){clearTimeout(timer);if(!muted)fail();});
+    }).catch(function(){if(!muted)fail();});
   }
   next();
 }
@@ -2353,7 +2373,7 @@ function speak(text,onDone){
   var stage=$("callStage");
   if(muted){if(onDone)onDone();return;}
   speakDoneCb=onDone||null;speakingNow=true;onDone=finishSpeak;
-  var clean=String(text).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu,"").trim();
+  var clean=stripMd(String(text)).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu,"").trim();
   if(!clean){finishSpeak();return;}
   function go(){
     var faVoice=null;
@@ -2625,6 +2645,8 @@ function closeCall(){
   overlay.classList.remove("open");
   document.body.style.overflow="";
 }
+["startVoice","startVideo"].forEach(function(id){var b=$(id);if(b){b.addEventListener("mouseenter",prefetchGreeting);b.addEventListener("touchstart",prefetchGreeting,{passive:true});b.addEventListener("focus",prefetchGreeting);}});
+document.querySelectorAll("[data-proxy='startVoice'],[data-proxy='startVideo']").forEach(function(b){b.addEventListener("mouseenter",prefetchGreeting);b.addEventListener("touchstart",prefetchGreeting,{passive:true});});
 $("startVoice").addEventListener("click",function(){openCall(false);});
 $("startVideo").addEventListener("click",function(){openCall(true);});
 $("endCallBtn").addEventListener("click",closeCall);

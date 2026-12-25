@@ -26,12 +26,10 @@ Deno.serve(async (req) => {
   for (const pr of PROVIDERS) {
     try {
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 20000);
+      const timer = setTimeout(() => ctrl.abort(), 8000);
       const r = await fetch(pr.url, {
         method: "POST",
-        headers: pr.gap
-          ? { "Content-Type": "application/json", Authorization: "Bearer " + (Deno.env.get("GAPGPT_KEY") || "") }
-          : { "Content-Type": "application/json" },
+headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ model: pr.model, messages }),
         signal: ctrl.signal,
       });
