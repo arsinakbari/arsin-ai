@@ -606,7 +606,7 @@ footer a{color:var(--brand)}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۶.۴</span>
+    <span class="badge">نسخه ۶.۵</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -872,7 +872,7 @@ footer a{color:var(--brand)}
     </div>
     <div class="note">
       <strong>درباره تشخیص وسایل جلوی دوربین:</strong>
-      در نسخه عمومی، تشخیص وسایل وجود ندارد؛ این قابلیت در نسخه خصوصی Arsin AI هست. در تماس تصویری این نسخه، دوربین خودت را می‌بینی و با آواتار حرف می‌زنی.
+      در تماس تصویری، Arsin AI تصویر زنده دوربینت را می‌بیند؛ بپرس «چی می‌بینی؟» تا بر اساس همان تصویر جواب بدهد.
     </div>
     <div class="note">
       <strong>هوش Arsin AI در این نسخه:</strong>
@@ -1955,8 +1955,8 @@ function brain(raw){
     return {text:"خداحافظ! 👋 باز هم به Arsin AI سر بزن."};
   if(/(تماس|زنگ)/.test(t))
     return {text:"📞 برای تماس، دکمه «تماس صوتی» یا «تماس تصویری» بالای صفحه را بزن. داخل تماس هم می‌توانی تایپ کنی."};
-  if(/(تشخیص|وسایل|جلو دوربین)/.test(t))
-    return {text:"در نسخه عمومی تشخیص وسایل جلوی دوربین وجود ندارد؛ این قابلیت در نسخه خصوصی Arsin AI هست. اینجا در تماس تصویری دوربین خودت را می‌بینی و با آواتار حرف می‌زنی."};
+  if(/(تشخیص|وسایل|جلو دوربین|چی می‌بینی|چی می بینی)/.test(t))
+    return {text:"👀 در تماس تصویری می‌تونم از دوربینت ببینم؛ دکمه «تماس تصویری» رو بزن و بپرس «چی می‌بینی؟» تا بگم جلو دوربین چیه."};
   if(/(چیکار|چه کار|بلدی|قابلیت|کمک)/.test(t))
     return {text:"من این کارها را بلدم:\n🎨 ساخت عکس و پوستر (بنویس: «یه عکس از غروب دریا بساز»)\n💡 ایده سریال\n✍️ کپشن و هشتگ اینستاگرام\n🎬 پرامپت ویدیو\n🧬 کوئیز زیست\n🧮 ماشین‌حساب\n🕐 ساعت ایران\n✅ لیست کارها\n📞 تماس صوتی و تصویری\n⭐ اشتراک‌ها (بنویس: «اشتراک‌ها رو بگو»)\n\nیکی را انتخاب کن یا فارسی بنویس."};
 
@@ -2044,6 +2044,7 @@ function aiChat(msgs,cb,visionOnly){
     ans=String(ans||"").trim();
     if(ans.length<3)return false;
     if(/^(sorry|i (don't|do not|cannot|can't)|as an ai)/i.test(ans))return false;
+    if(visionOnly&&/(چشم ندارم|نمی‌توانم ببینم|نمیتونم ببینم|قابلیت دیدن ندارم|دسترسی به دوربین ندارم|تصویری دریافت نکردم|عکسی به دستم نرسید|نمی‌توانم تصویر|توانایی دیدن ندارم)/.test(ans))return false;
     if(__qPersian){
       if(/[\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]/.test(ans))return false;
       var clean=ans.replace(/https?:\/\/\S+/g," ").replace(/```[\s\S]*?```/g," ").replace(/`[^`]*`/g," ");
@@ -2146,7 +2147,7 @@ function smartBrain(text,cb){
 function smartBrainOnline(text,cb){
   if(isLocalIntent(text)||!navigator.onLine){cb(brain(text));return;}
   chatHistory.push({role:"user",content:text});
-  var msgs=[{role:"system",content:"تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. همیشه به فارسی روان و صمیمی جواب بده، مگر کاربر زبان دیگری بخواهد. اگر کاربر اشتباه تایپی داشت یا جمله‌اش ناقص بود، خودت منظورش را تحلیل کن و حدس بزن و بر همان اساس جواب بده؛ هرگز نگو نفهمیدم و کاربر را به گوگل نفرست. فقط اگر واقعاً چند معنی ممکن بود، کوتاه بپرس «یک بار دیگه بگو، منظورت اینه که…؟» و حدست را بگو. به هر سؤالی دقیق و مفید جواب بده؛ برای درس و مدرسه ساده و قدم‌به‌قدم توضیح بده. اگر چیزی را نمی‌دانی صادقانه بگو. جواب‌ها را کوتاه ولی کامل نگه دار. اشتراک‌های Arsin AI: معمولی رایگان (هر روز ۲ عکس و ۱ ویدیو)، پلاس ۵۰ هزار تومان (هر روز ۵۰ عکس و ۲۰ ویدیو)، پرو ۱۰۰ هزار تومان (هر روز ۱۰۰ عکس و ۵۰ ویدیو)، اولترا ۱۵۰ هزار تومان (هر روز ۱۵۰ عکس و ۱۰۰ ویدیو)؛ سهمیه همه پلن‌ها هر روز از نو پر می‌شود؛ چت و تماس در همه پلن‌ها رایگان است و سهمیه فقط برای ساخت عکس و ویدیو است. درباره اشتراک و قیمت خودت همین‌ها را بگو و کاربر را به بخش «پلن‌های Arsin AI» بالای صفحه و دکمه خرید راهنمایی کن؛ هرگز نگو به تیم زنگ بزن یا با پشتیبانی تماس بگیر، چون تیم و شماره‌ای وجود ندارد."+(window.__arsinUserName?(" اسم کاربر «"+window.__arsinUserName+"» است؛ او را با اسمش صدا کن و صمیمی باش."):"")+(window.__arsinCallMode?" الان در تماس صوتی هستی؛ حداکثر دو جمله کوتاه جواب بده.":"")}]
+  var msgs=[{role:"system",content:"تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. همیشه به فارسی روان و صمیمی جواب بده، مگر کاربر زبان دیگری بخواهد. اگر کاربر اشتباه تایپی داشت یا جمله‌اش ناقص بود، خودت منظورش را تحلیل کن و حدس بزن و بر همان اساس جواب بده؛ هرگز نگو نفهمیدم و کاربر را به گوگل نفرست. فقط اگر واقعاً چند معنی ممکن بود، کوتاه بپرس «یک بار دیگه بگو، منظورت اینه که…؟» و حدست را بگو. به هر سؤالی دقیق و مفید جواب بده؛ برای درس و مدرسه ساده و قدم‌به‌قدم توضیح بده. اگر چیزی را نمی‌دانی صادقانه بگو. جواب‌ها را کوتاه ولی کامل نگه دار. اشتراک‌های Arsin AI: معمولی رایگان (هر روز ۲ عکس و ۱ ویدیو)، پلاس ۵۰ هزار تومان (هر روز ۵۰ عکس و ۲۰ ویدیو)، پرو ۱۰۰ هزار تومان (هر روز ۱۰۰ عکس و ۵۰ ویدیو)، اولترا ۱۵۰ هزار تومان (هر روز ۱۵۰ عکس و ۱۰۰ ویدیو)؛ سهمیه همه پلن‌ها هر روز از نو پر می‌شود؛ چت و تماس در همه پلن‌ها رایگان است و سهمیه فقط برای ساخت عکس و ویدیو است. درباره اشتراک و قیمت خودت همین‌ها را بگو و کاربر را به بخش «پلن‌های Arsin AI» بالای صفحه و دکمه خرید راهنمایی کن؛ هرگز نگو به تیم زنگ بزن یا با پشتیبانی تماس بگیر، چون تیم و شماره‌ای وجود ندارد."+(window.__arsinUserName?(" اسم کاربر «"+window.__arsinUserName+"» است؛ او را با اسمش صدا کن و صمیمی باش."):"")+(window.__arsinCallMode?" الان در تماس هستی؛ حداکثر دو جمله کوتاه جواب بده. در تماس تصویری تصویر زنده دوربین کاربر برایت فرستاده می‌شود و می‌توانی ببینی؛ هرگز نگو چشم نداری.":"")}]
     .concat(chatHistory.slice(-4));
   aiChat(msgs,function(ans){
     if(ans){chatHistory.push({role:"assistant",content:ans});cb({text:ans});return;}
@@ -2228,7 +2229,7 @@ function visionBatch(question,photos,cb){
     "\nبه فارسی روان و صمیمی جواب بده. اگر سؤال درسی/ریاضی است، قدم‌به‌قدم حل کن و جواب نهایی را مشخص کن. اگر چند عکس است، به هر عکس جداگانه اشاره کن."}];
   photos.forEach(function(ph){content.push({type:"image_url",image_url:{url:ph.dataUrl}});});
   aiChat([
-    {role:"system",content:"تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. عکس‌ها را دقیق تحلیل کن و به فارسی جواب بده."+(window.__arsinUserName?(" اسم کاربر «"+window.__arsinUserName+"» است؛ او را با اسمش صدا کن."):"")},
+    {role:"system",content:"تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. تو همین الان تصویر را دریافت کرده‌ای و آن را می‌بینی؛ هرگز نگو چشم نداری، نمی‌توانی ببینی یا به دوربین دسترسی نداری. بر اساس خود تصویر دقیق تحلیل کن و به فارسی جواب بده."+(window.__arsinUserName?(" اسم کاربر «"+window.__arsinUserName+"» است؛ او را با اسمش صدا کن."):"")},
     {role:"user",content:content}],cb,true);
 }
 function sendPhotosChat(text,photos){
@@ -2451,6 +2452,7 @@ function startCamera(){
   }
   return navigator.mediaDevices.getUserMedia({video:true,audio:false}).then(function(s){
     stream=s;videoEl.srcObject=s;
+    try{var pp=videoEl.play();if(pp&&pp.catch)pp.catch(function(){});}catch(e){}
     overlay.classList.add("video-on");
     $("camBtn").setAttribute("aria-pressed","true");
     clearError();
@@ -2469,7 +2471,9 @@ function stopListening(){
 }
 function captureCameraFrame(){
   try{
-    if(!stream||!videoEl||videoEl.readyState<2||!videoEl.videoWidth||!videoEl.videoHeight)return null;
+    if(!stream||!videoEl)return null;
+    if(videoEl.paused){try{var pp=videoEl.play();if(pp&&pp.catch)pp.catch(function(){});}catch(e){}}
+    if(videoEl.readyState<2||!videoEl.videoWidth||!videoEl.videoHeight)return null;
     var track=stream.getVideoTracks&&stream.getVideoTracks()[0];
     if(track&&track.readyState!=="live")return null;
     var scale=Math.min(1,768/Math.max(videoEl.videoWidth,videoEl.videoHeight));
@@ -2477,8 +2481,20 @@ function captureCameraFrame(){
     cv.width=Math.max(1,Math.round(videoEl.videoWidth*scale));
     cv.height=Math.max(1,Math.round(videoEl.videoHeight*scale));
     cv.getContext("2d").drawImage(videoEl,0,0,cv.width,cv.height);
-    return cv.toDataURL("image/jpeg",0.8);
+    var url=cv.toDataURL("image/jpeg",0.8);
+    return url&&url.length>2000?url:null;
   }catch(e){return null;}
+}
+function captureCameraFrameAsync(cb){
+  var tries=0;
+  (function attempt(){
+    var f=captureCameraFrame();
+    if(f||tries>=10){cb(f);return;}
+    tries++;setTimeout(attempt,200);
+  })();
+}
+function isVisualQuestion(t){
+  return /(چی می‌بینی|چی می بینی|چه می‌بینی|می‌بینی|می بینی|جلو دوربین|جلوی دوربین|دوربین|تصویر|عکس|این چیه|این چیست|تشخیص|وسایل|رنگ|پوشید|دستم|صورتم|اتاق|پشت سرم|نگاه کن|ببین)/.test(t);
 }
 function answerInCall(text){
   var gen=callGeneration;
@@ -2503,13 +2519,25 @@ function answerInCall(text){
       deliver(r&&r.text);
     });
   }
-  var frame=(wantVideo||stream)?captureCameraFrame():null;
-  if(frame){
+  var visual=isVisualQuestion(text);
+  if(wantVideo||stream){
     setStatus("👀 دارم نگاه می‌کنم…");
-    visionBatch(text+"\nاین تصویر زنده دوربین کاربر در تماس تصویری است. فقط بر اساس همین تصویر جواب بده و حداکثر دو جمله کوتاه بگو.",[{dataUrl:frame}],function(ans){
+    captureCameraFrameAsync(function(frame){
       if(gen!==callGeneration||!callOpen)return;
-      if(ans)deliver(ans);else brainFallback();
+      if(!frame){
+        if(visual)deliver("دوربین رو نتونستم بخونم، دوباره بپرس 👀");
+        else brainFallback();
+        return;
+      }
+      visionBatch(text+"\nاین تصویر زنده دوربین کاربر در تماس تصویری است و تو آن را می‌بینی. فقط بر اساس همین تصویر جواب بده، هرگز نگو چشم نداری و حداکثر دو جمله کوتاه بگو.",[{dataUrl:frame}],function(ans){
+        if(gen!==callGeneration||!callOpen)return;
+        if(ans)deliver(ans);
+        else if(visual)deliver("دوربین رو نتونستم بخونم، دوباره بپرس 👀");
+        else brainFallback();
+      });
     });
+  }else if(visual){
+    deliver("برای دیدن، تماس تصویری رو بزن تا از دوربینت ببینم 👀");
   }else brainFallback();
 }
 var mediaRecorder=null,recordChunks=[],recording=false,recordStream=null,callGeneration=0,cancelRecording=false;
