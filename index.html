@@ -606,7 +606,7 @@ footer a{color:var(--brand)}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۵.۶</span>
+    <span class="badge">نسخه ۵.۷</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -1490,12 +1490,12 @@ function generateImage(newVariant){
       "?width="+w+"&height="+h+"&model="+model+"&seed="+sd+"&nologo=true&enhance=true&referrer=arsinakbari.github.io";}
     return [u("flux",dims[0],dims[1],baseSeed),u("sana",dims[0],dims[1],baseSeed+13),u("turbo",small[0],small[1],baseSeed+21)];
   }
-  function finishOk(src){
+  function finishOk(src,noCrop){
     var probe=new Image();
     probe.onload=function(){
       try{
         var sw=probe.naturalWidth,sh=probe.naturalHeight;
-        var cropH=Math.round(sh*0.935); /* بریدن نوار واترمارک پایین عکس */
+        var cropH=noCrop?sh:Math.round(sh*0.935); /* بریدن نوار واترمارک پایین عکس */
         var scale=highQ?2:1.5;
         canvas.width=Math.round(sw*scale);canvas.height=Math.round(cropH*scale);
         canvas.className=sizeKey==="square"?"square":(sizeKey==="landscape"||sizeKey==="wide")?"landscape":"vertical";
@@ -1550,7 +1550,26 @@ function generateImage(newVariant){
       if(left<0){clearInterval(iv);tryLoad();}
     },1000);
   }
+  function tryGemini(cb){
+    var session=null;
+    try{session=JSON.parse(localStorage.getItem("arsinAuthSession")||"null");}catch(e){}
+    if(!session||!session.access_token){cb(false);return;}
+    $("imgStatus").textContent="🍌 دارم با جمنایی (Nano Banana) عکس می‌سازم…";
+    var ctrl=("AbortController" in window)?new AbortController():null;
+    var killer=ctrl?setTimeout(function(){ctrl.abort();},90000):null;
+    fetch("https://utsvimdvoubtaomocoex.supabase.co/functions/v1/image-gen",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","apikey":SB_KEY,"Authorization":"Bearer "+session.access_token},
+      body:JSON.stringify({prompt:prompt,width:dims[0],height:dims[1]}),
+      signal:ctrl?ctrl.signal:undefined
+    }).then(function(r){if(killer)clearTimeout(killer);if(!r.ok)throw new Error(r.status);return r.json();})
+    .then(function(j){
+      if(j&&j.image){finishOk(j.image,true);cb(true);}
+      else cb(false);
+    }).catch(function(){if(killer)clearTimeout(killer);cb(false);});
+  }
   function tryLoad(){
+    if(round===0){round=1;tryGemini(function(ok){if(!ok)tryLoad();});return;}
     if(round>=7){finishFail();return;}
     if(round>0)$("imgStatus").textContent="🤖 دارم دوباره عکس می‌سازم… (تلاش "+toFa(round+1)+")";
     var urls=buildUrls(),pending=urls.length,done=false;
