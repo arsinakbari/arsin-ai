@@ -606,7 +606,7 @@ footer a{color:var(--brand)}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۵.۷</span>
+    <span class="badge">نسخه ۵.۸</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -1997,9 +1997,9 @@ function isLocalIntent(t){
 function aiChat(msgs,cb){
   var providers=[
     {url:"https://utsvimdvoubtaomocoex.supabase.co/functions/v1/chat-proxy",model:"auto",sb:true},
+    {url:"https://text.pollinations.ai/openai",model:"openai-fast"},
     {url:"https://api.free.ai/v1/chat/completions",model:"auto"},
     {url:"https://api.free.ai/v1/chat/completions",model:"auto-fast"},
-    {url:"https://text.pollinations.ai/openai",model:"openai-fast"},
     {url:"https://api.free.ai/v1/chat/completions",model:"auto"},
     {url:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",model:"Qwen2.5-VL-72B-Instruct"},
     {url:"https://api.kilo.ai/api/gateway/chat/completions",model:"prime-intellect/intellect-4:free"},
@@ -2031,14 +2031,15 @@ function aiChat(msgs,cb){
   function batch(i){
     if(finished)return;
     if(i>=providers.length){finished=true;cb(null);return;}
-    var group=providers.slice(i,i+4).map(one);
+    var size=(i===0?2:4);
+    var group=providers.slice(i,i+size).map(one);
     var pending=group.length;
     group.forEach(function(pr){
       pr.then(function(ans){
         if(!finished){finished=true;cb(ans);}
       }).catch(function(){
         pending--;
-        if(pending===0&&!finished)batch(i+4);
+        if(pending===0&&!finished)batch(i+size);
       });
     });
   }
