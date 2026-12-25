@@ -606,7 +606,7 @@ footer a{color:var(--brand)}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۷.۳</span>
+    <span class="badge">نسخه ۷.۴</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -3103,7 +3103,8 @@ document.getElementById("vidMake").addEventListener("click",async function(){
 
 <script>
 /* Arsin AI: email/password auth (Supabase) + conversation history at top.
-   History syncs to the account (user_metadata) and caches on this device. */
+   History stays on this device (localStorage) only; syncing it into
+   user_metadata bloated the JWT and broke admin requests (headers too large). */
 (function(){
   var SB_URL="https://utsvimdvoubtaomocoex.supabase.co";
   var SB_KEY="sb_publishable_W2WlOhqkcY63ZmLnbB6AEw_5q3_-Tpb";
@@ -3147,7 +3148,7 @@ document.getElementById("vidMake").addEventListener("click",async function(){
         arsin_plan:meta().arsin_plan||"free",
         arsin_pending_plan:meta().arsin_pending_plan||"",
         arsin_usage:usage,
-        arsin_conversations:conversations}})})
+        arsin_conversations:null}})})
       .then(function(r){return r.json().catch(function(){return{};});})
       .then(function(u){if(u&&u.id){user=u;storeSession();}})
       .catch(function(){});
@@ -3428,7 +3429,7 @@ document.getElementById("vidMake").addEventListener("click",async function(){
       return authFetch("/auth/v1/user",{method:"PUT",body:JSON.stringify({data:{
         full_name:meta().full_name||"",birth_date:meta().birth_date||"",
         arsin_plan:meta().arsin_plan||"free",arsin_pending_plan:payTarget,
-        arsin_usage:usage,arsin_conversations:conversations}})});
+        arsin_usage:usage,arsin_conversations:null}})});
     }).then(function(r){return r.json().catch(function(){return{};});})
     .then(function(u){
       if(u&&u.id){user=u;storeSession();renderPlans();}
@@ -3641,8 +3642,7 @@ document.getElementById("vidMake").addEventListener("click",async function(){
   }
   function afterLogin(fromSignup){
     var guest=loadCache("arsinConversations:guest");
-    var account=meta().arsin_conversations||[];
-    conversations=mergeConvs(mergeConvs(account,loadCache(cacheKey())),guest);
+    conversations=mergeConvs(loadCache(cacheKey()),guest);
     trimAll();
     try{localStorage.removeItem("arsinConversations:guest");}catch(e){}
     updateTop();storeSession();scheduleSync();renderList();
@@ -3718,7 +3718,7 @@ document.getElementById("vidMake").addEventListener("click",async function(){
       authFetch("/auth/v1/user",{method:"PUT",body:JSON.stringify({data:{
         full_name:nm,birth_date:bd,arsin_plan:meta().arsin_plan||"free",
         arsin_pending_plan:meta().arsin_pending_plan||"",arsin_usage:usage,
-        arsin_conversations:conversations}})})
+        arsin_conversations:null}})})
       .then(function(r){return r.json().catch(function(){return{};}).then(function(j){
         finish();
         if(r.ok&&j.id){user=j;storeSession();updateTop();closeAuth();
@@ -3805,7 +3805,7 @@ document.getElementById("vidMake").addEventListener("click",async function(){
     if(saved&&saved.access_token&&saved.user){
       session={access_token:saved.access_token,refresh_token:saved.refresh_token,expires_at:saved.expires_at};
       user=saved.user;updateTop();
-      conversations=mergeConvs(meta().arsin_conversations||[],loadCache(cacheKey()));
+      conversations=loadCache(cacheKey());
       renderList();
       if(saved.expires_at&&saved.expires_at*1000<Date.now()+60000){
         refresh(saved.refresh_token).then(function(ok){
@@ -3815,7 +3815,6 @@ document.getElementById("vidMake").addEventListener("click",async function(){
         authFetch("/auth/v1/user").then(function(r){return r.json().catch(function(){return{};});})
         .then(function(u){
           if(u&&u.id){user=u;storeSession();updateTop();
-            conversations=mergeConvs(meta().arsin_conversations||[],conversations);
             renderList();}
           else if(saved.refresh_token)refresh(saved.refresh_token);
         }).catch(function(){});
