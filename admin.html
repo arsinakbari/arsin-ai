@@ -43,16 +43,7 @@ h2{font-size:17px;margin:22px 0 10px}
  <h2>🧾 رسیدهای پرداخت اشتراک (<span id="payCount">۰</span>)</h2>
  <div id="payList"><p>در حال خواندن…</p></div>
  <p class="hint2">فقط دکمه «قبول کن و اشتراک را فعال کن» را بزن؛ اشتراک کاربر همان لحظه فعال می‌شود و لازم نیست جای دیگری بروی ✅</p>
- <h2>🧠 چیزهایی که مردم یاد داده‌اند (<span id="knowCount">۰</span>)</h2>
- <div id="knowList"><p>در حال خواندن…</p></div>
- <p class="hint2">اگر جواب اشتباه یا خراب یاد داده شده، با دکمه حذف پاکش کن تا دیگر برای هیچ‌کس نیاید.</p>
- <h2>📚 کتاب‌ها (<span id="bookCount">۰</span>)</h2>
- <div class="row"><input id="bookName" placeholder="نام کتاب (اختیاری؛ خالی = اسم فایل)">
- <input id="bookFile" type="file" accept=".txt,.md,.pdf" multiple></div>
- <p id="bookErr" class="hint2"></p><button id="uploadBook" style="width:100%">📚 آپلود کتاب و یادگیری</button>
- <div id="bookList"><p>در حال خواندن…</p></div>
- <p class="hint2">فایل کتاب درسی (PDF یا متن) را انتخاب کن و آپلود بزن؛ از آن به بعد Arsin AI به سؤال‌ها بر اساس همین کتاب جواب می‌دهد. اگر جدول کتاب‌ها ساخته نشده باشد اول books-setup.sql را در Supabase اجرا کن.</p>
- <h2>👀 بازدیدها و پیام‌ها</h2>
+  <h2>👀 بازدیدها و پیام‌ها</h2>
  <div class="stats"><div class="stat"><b id="stVisit">۰</b>بازدید</div>
  <div class="stat"><b id="stMsg">۰</b>پیام</div><div class="stat"><b id="stUser">۰</b>کاربر (نشست)</div></div>
  <div class="row"><select id="filter"><option value="">همه</option><option value="visit">فقط بازدید</option><option value="message">فقط پیام</option><option value="buy">💳 درخواست خرید اشتراک</option></select>
@@ -142,9 +133,9 @@ function sessionExpired(){
 }
 function show(){
   $("loginBox").classList.add("hidden");$("panel").classList.remove("hidden");
-  load();loadCard();loadPayments();loadKnowledge();loadBooks();
+  load();loadCard();loadPayments();
   if(!window.__autoRefresh)window.__autoRefresh=setInterval(function(){
-    if(token){load();loadPayments();loadKnowledge();}
+    if(token){load();loadPayments();}
   },15000);
 }
 function load(){
@@ -268,176 +259,8 @@ function rejectPay(id){
     {method:"PATCH",prefer:"return=minimal",body:JSON.stringify({status:"rejected"})})
   .then(function(){loadPayments();}).catch(function(){});
 }
-function loadKnowledge(){
-  sbFetch("/rest/v1/knowledge?select=id,question,answer,created_at&order=id.desc&limit=500")
-  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
-  .then(function(rows){
-    $("knowCount").textContent=fa(rows.length);
-    $("knowList").innerHTML=rows.length?rows.map(function(k){
-      var d=k.created_at?new Date(k.created_at).toLocaleString("fa-IR"):"";
-      return '<div class="log"><div class="meta"><span class="badge">🧠 یادگرفته‌شده</span> '+esc(d)+'</div>'+
-        '<div class="msg"><b>سؤال:</b> '+esc(k.question)+'<br><b>جواب:</b> '+esc(k.answer)+'</div>'+
-        '<br><button data-del-know="'+k.id+'">🗑️ حذف این جواب</button></div>';
-    }).join(""):"<p>هنوز چیزی یاد داده نشده است.</p>";
-    Array.prototype.forEach.call(document.querySelectorAll("[data-del-know]"),function(btn){
-      btn.onclick=function(){
-        if(!confirm("این جواب یادگرفته‌شده حذف شود؟"))return;
-        btn.disabled=true;btn.textContent="در حال حذف…";
-        sbFetch("/rest/v1/knowledge?id=eq."+encodeURIComponent(btn.getAttribute("data-del-know")),
-          {method:"DELETE",prefer:"return=minimal"})
-        .then(function(r){if(!r.ok)throw new Error(r.status);loadKnowledge();})
-        .catch(function(){btn.disabled=false;btn.textContent="❌ حذف نشد؛ دوباره وارد شو";});
-      };
-    });
-  }).catch(function(){$("knowList").innerHTML="<p>❌ خواندن یادگرفته‌ها نشد؛ دوباره وارد شو.</p>";});
-}
-
-/* کتاب‌ها: آپلود PDF/متن، تکه‌تکه‌کردن و ذخیره در book_chunks */
-function bookMsg(t,ok){var e=$("bookErr");e.style.color=ok?"#7fe3a8":"#ff9c9c";e.textContent=t;}
-function loadBooks(){
-  /* شمارش کل با HEAD (بدون دانلود ۲۴هزار تکه) + فقط صفحه اول نام کتاب‌ها */
-  var countP=sbFetch("/rest/v1/book_chunks?select=id&limit=1",
-      {method:"HEAD",prefer:"count=exact"})
-    .then(function(r){
-      if(!r.ok)throw new Error(r.status);
-      var cr=r.headers.get("content-range")||"";
-      var total=parseInt((cr.split("/")[1]||"").trim(),10);
-      return isNaN(total)?null:total;
-    }).catch(function(){return null;});
-  var pageP=sbFetch("/rest/v1/book_chunks?select=book&order=book.asc&limit=1000")
-    .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
-    .catch(function(){return null;});
-  Promise.all([countP,pageP]).then(function(parts){
-    var total=parts[0],rows=parts[1];
-    if(total===null&&rows===null)throw new Error("books");
-    $("bookCount").textContent=fa(total!==null?total:(rows?rows.length:0))+" تکه";
-    if(!rows||!rows.length){
-      $("bookList").innerHTML=total
-        ?"<p>📚 "+fa(total)+" تکه کتاب ذخیره شده است.</p>"
-        :"<p>هنوز کتابی آپلود نشده است.</p>";
-      return;
-    }
-    var counts={};
-    rows.forEach(function(r){counts[r.book]=(counts[r.book]||0)+1;});
-    var names=Object.keys(counts).sort();
-    var partial=total!==null&&total>rows.length;
-    $("bookList").innerHTML=
-      "<p>📚 مجموع "+fa(total!==null?total:rows.length)+" تکه کتاب ذخیره شده است."+
-      (partial?" برای سبک ماندن پنل فقط صفحه اول ("+fa(rows.length)+" تکه) گروه‌بندی شده؛ عدد کنار هر کتاب فقط از همین صفحه است.":"")+"</p>"+
-      names.map(function(n){
-        return '<div class="log"><div class="meta"><span class="badge">📚 کتاب</span></div>'+
-          '<div class="msg"><b>'+esc(n)+'</b> — '+fa(counts[n])+' تکه'+(partial?" در صفحه اول":"")+'</div>'+
-          '<br><button data-del-book="'+esc(n)+'">🗑️ حذف این کتاب</button></div>';
-      }).join("");
-    Array.prototype.forEach.call(document.querySelectorAll("[data-del-book]"),function(btn){
-      btn.onclick=function(){
-        var name=btn.getAttribute("data-del-book");
-        if(!confirm("کتاب «"+name+"» حذف شود؟"))return;
-        btn.disabled=true;btn.textContent="در حال حذف…";
-        sbFetch("/rest/v1/book_chunks?book=eq."+encodeURIComponent(name),
-          {method:"DELETE",prefer:"return=minimal"})
-        .then(function(r){if(!r.ok)throw new Error(r.status);loadBooks();})
-        .catch(function(){btn.disabled=false;btn.textContent="❌ حذف نشد؛ دوباره وارد شو";});
-      };
-    });
-  }).catch(function(){$("bookList").innerHTML="<p>❌ خواندن کتاب‌ها نشد؛ اگر تازه است اول books-setup.sql را در Supabase اجرا کن.</p>";});
-}
-function chunkText(text){
-  text=String(text||"").replace(/\r\n?/g,"\n").replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n").trim();
-  var chunks=[],start=0;
-  while(start<text.length){
-    var end=Math.min(start+1200,text.length);
-    if(end<text.length){
-      var cut=Math.max(text.lastIndexOf("\n",end),text.lastIndexOf("۔",end),
-        text.lastIndexOf(".",end),text.lastIndexOf("؟",end),text.lastIndexOf(" ",end));
-      if(cut>start+700)end=cut+1;
-    }
-    var piece=text.slice(start,end).trim();
-    if(piece)chunks.push(piece.slice(0,2000));
-    if(end>=text.length)break;
-    start=Math.max(end-150,start+1);
-  }
-  return chunks;
-}
-function loadPdfJs(){
-  if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
-  return new Promise(function(resolve,reject){
-    var sc=document.createElement("script");
-    sc.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
-    sc.onload=function(){
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc=
-        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-      resolve(window.pdfjsLib);
-    };
-    sc.onerror=function(){reject(new Error("pdf.js load"));};
-    document.head.appendChild(sc);
-  });
-}
-function extractPdfText(file,progress){
-  return loadPdfJs().then(function(pdfjs){
-    return file.arrayBuffer().then(function(buf){
-      return pdfjs.getDocument({data:buf}).promise;
-    }).then(function(pdf){
-      var pages=[],chain=Promise.resolve();
-      for(var i=1;i<=pdf.numPages;i++)(function(n){
-        chain=chain.then(function(){
-          progress("در حال خواندن صفحه "+fa(n)+" از "+fa(pdf.numPages)+"…");
-          return pdf.getPage(n).then(function(page){return page.getTextContent();})
-          .then(function(tc){
-            pages.push(tc.items.map(function(it){return it.str;}).join(" "));
-          });
-        });
-      })(i);
-      return chain.then(function(){return pages.join("\n\n");});
-    });
-  });
-}
-function uploadOneBook(file,name){
-  var isPdf=/\.pdf$/i.test(file.name)||file.type==="application/pdf";
-  var read=isPdf?extractPdfText(file,function(t){bookMsg(t,true);})
-                 :file.text();
-  return read.then(function(text){
-    var chunks=chunkText(text);
-    if(!chunks.length)throw new Error("متنی از فایل خوانده نشد");
-    bookMsg("«"+name+"»: "+fa(chunks.length)+" تکه شد؛ در حال ذخیره…",true);
-    var chain=Promise.resolve(),done=0;
-    for(var i=0;i<chunks.length;i+=50)(function(batch){
-      chain=chain.then(function(){
-        return sbFetch("/rest/v1/book_chunks",{method:"POST",prefer:"return=minimal",
-          body:JSON.stringify(batch.map(function(c){return{book:name,chunk:c};}))})
-        .then(function(r){
-          if(!r.ok)return r.text().then(function(t){throw new Error(r.status+" "+t.slice(0,160));});
-          done+=batch.length;
-          bookMsg("«"+name+"»: "+fa(done)+" از "+fa(chunks.length)+" تکه ذخیره شد…",true);
-        });
-      });
-    })(chunks.slice(i,i+50));
-    return chain.then(function(){return chunks.length;});
-  });
-}
-$("uploadBook").onclick=function(){
-  var files=Array.prototype.slice.call($("bookFile").files||[]);
-  if(!files.length){bookMsg("اول فایل کتاب را انتخاب کن 📚",false);return;}
-  var btn=$("uploadBook");btn.disabled=true;btn.textContent="در حال آپلود…";
-  var custom=$("bookName").value.trim(),chain=Promise.resolve(),total=0;
-  files.forEach(function(file){
-    var name=(files.length===1&&custom)?custom:file.name.replace(/\.(pdf|txt|md)$/i,"");
-    chain=chain.then(function(){return uploadOneBook(file,name);})
-      .then(function(n){total+=n;});
-  });
-  chain.then(function(){
-    btn.disabled=false;btn.textContent="📚 آپلود کتاب و یادگیری";
-    $("bookFile").value="";$("bookName").value="";
-    bookMsg("✅ کتاب یاد گرفته شد ("+fa(total)+" تکه)؛ حالا در چت ازش سؤال بپرس.",true);
-    loadBooks();
-  }).catch(function(e){
-    btn.disabled=false;btn.textContent="📚 آپلود کتاب و یادگیری";
-    bookMsg("❌ آپلود نشد: "+e.message+" — اگر جدول ساخته نشده books-setup.sql را در Supabase اجرا کن.",false);
-    loadBooks();
-  });
-};
 $("filter").onchange=render;$("q").oninput=render;
-$("refresh").onclick=function(){load();loadCard();loadPayments();loadKnowledge();loadBooks();};
+$("refresh").onclick=function(){load();loadCard();loadPayments();};
 $("logout").onclick=function(){token="";sessionStorage.removeItem("arsinAdminToken");location.reload();};
 if(token){
   fetch(SB_URL+"/auth/v1/user",{headers:{"apikey":SB_KEY,"Authorization":"Bearer "+token}})
