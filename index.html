@@ -606,7 +606,7 @@ footer a{color:var(--brand)}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۶.۶</span>
+    <span class="badge">نسخه ۶.۷</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -2139,6 +2139,50 @@ function teachKnowledge(text,cb){
   });
   return true;
 }
+
+/* کتاب‌ها: جواب بر اساس متن کتاب‌های آپلودشده در پنل مدیریت */
+var __booksAt=0,__booksExist=null;
+var BOOK_STOP={"است":1,"بود":1,"شود":1,"می":1,"نمی":1,"های":1,"ها":1,"این":1,"آن":1,"را":1,"به":1,"از":1,"در":1,"که":1,"با":1,"برای":1,"چیست":1,"چیه":1,"چرا":1,"چگونه":1,"چطور":1,"کجا":1,"کی":1,"چه":1,"آیا":1,"بگو":1,"بده":1,"کن":1,"میشه":1,"می‌شود":1,"توضیح":1,"درباره":1,"مورد":1,"من":1,"تو":1,"او":1,"ما":1,"شما":1,"آنها":1,"یک":1,"دو":1,"هم":1,"یا":1,"و":1,"تا":1,"بر":1,"بی":1,"اگر":1,"اما":1,"ولی":1,"پس":1,"هر":1,"همه":1};
+function bookKeywords(text){
+  var seen={},out=[];
+  normFa(text).split(" ").forEach(function(w){
+    w=w.replace(/[^0-9a-z\u0600-\u06FF]/g,"");
+    if(w.length>2&&!BOOK_STOP[w]&&!seen[w]){seen[w]=1;out.push(w);}
+  });
+  return out.slice(0,4);
+}
+function fetchBookContext(text,cb){
+  var done=false;function finish(ctx){if(!done){done=true;cb(ctx||"");}}
+  if(!text||text.trim().length<=3||!navigator.onLine){finish("");return;}
+  var kws=bookKeywords(text);
+  if(!kws.length){finish("");return;}
+  if(__booksExist===false&&Date.now()-__booksAt<60000){finish("");return;}
+  var ctrl=(window.AbortController?new AbortController():null);
+  var timer=setTimeout(function(){if(ctrl)ctrl.abort();finish("");},3000);
+  var orExpr="("+kws.map(function(w){return "chunk.ilike.*"+w.replace(/[%_]/g,"")+"*";}).join(",")+")";
+  var url="https://utsvimdvoubtaomocoex.supabase.co/rest/v1/book_chunks?select=book,chunk&limit=20&or="+encodeURIComponent(orExpr);
+  fetch(url,{headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY},signal:ctrl?ctrl.signal:undefined})
+  .then(function(r){return r.ok?r.json():[];})
+  .then(function(rows){
+    clearTimeout(timer);
+    if(!Array.isArray(rows)||!rows.length){__booksExist=false;__booksAt=Date.now();finish("");return;}
+    __booksExist=true;__booksAt=Date.now();
+    rows.forEach(function(row){
+      var c=normFa(row.chunk),score=0;
+      kws.forEach(function(w){
+        var n=c.split(w).length-1;
+        if(n>0)score+=10+Math.min(n,5);
+      });
+      row.__score=score;
+    });
+    var top=rows.filter(function(r){return r.__score>0;})
+      .sort(function(a,b){return b.__score-a.__score;}).slice(0,4);
+    if(!top.length){finish("");return;}
+    finish("بر اساس کتاب‌ها جواب بده؛ فقط از متن زیر استفاده کن و اگر جواب در متن نبود بگو «در کتاب نیست». نام کتاب را هم در جواب بگو.\n\n"+
+      top.map(function(r){return "[کتاب: "+r.book+"]\n"+r.chunk;}).join("\n\n---\n\n"));
+  })
+  .catch(function(){clearTimeout(timer);finish("");});
+}
 function smartBrain(text,cb){
   if(teachKnowledge(text,cb))return;
   if(isLocalIntent(text)){smartBrainOnline(text,cb);return;}
@@ -2146,9 +2190,10 @@ function smartBrain(text,cb){
 }
 function smartBrainOnline(text,cb){
   if(isLocalIntent(text)||!navigator.onLine){cb(brain(text));return;}
+  fetchBookContext(text,function(bookCtx){
   chatHistory.push({role:"user",content:text});
   var msgs=[{role:"system",content:"تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. همیشه به فارسی روان و صمیمی جواب بده، مگر کاربر زبان دیگری بخواهد. اگر کاربر اشتباه تایپی داشت یا جمله‌اش ناقص بود، خودت منظورش را تحلیل کن و حدس بزن و بر همان اساس جواب بده؛ هرگز نگو نفهمیدم و کاربر را به گوگل نفرست. فقط اگر واقعاً چند معنی ممکن بود، کوتاه بپرس «یک بار دیگه بگو، منظورت اینه که…؟» و حدست را بگو. به هر سؤالی دقیق و مفید جواب بده؛ برای درس و مدرسه ساده و قدم‌به‌قدم توضیح بده. اگر چیزی را نمی‌دانی صادقانه بگو. جواب‌ها را کوتاه ولی کامل نگه دار. اشتراک‌های Arsin AI: معمولی رایگان (هر روز ۲ عکس و ۱ ویدیو)، پلاس ۵۰ هزار تومان (هر روز ۵۰ عکس و ۲۰ ویدیو)، پرو ۱۰۰ هزار تومان (هر روز ۱۰۰ عکس و ۵۰ ویدیو)، اولترا ۱۵۰ هزار تومان (هر روز ۱۵۰ عکس و ۱۰۰ ویدیو)؛ سهمیه همه پلن‌ها هر روز از نو پر می‌شود؛ چت و تماس در همه پلن‌ها رایگان است و سهمیه فقط برای ساخت عکس و ویدیو است. درباره اشتراک و قیمت خودت همین‌ها را بگو و کاربر را به بخش «پلن‌های Arsin AI» بالای صفحه و دکمه خرید راهنمایی کن؛ هرگز نگو به تیم زنگ بزن یا با پشتیبانی تماس بگیر، چون تیم و شماره‌ای وجود ندارد."+(window.__arsinUserName?(" اسم کاربر «"+window.__arsinUserName+"» است؛ او را با اسمش صدا کن و صمیمی باش."):"")+(window.__arsinCallMode?" الان در تماس هستی؛ حداکثر دو جمله کوتاه جواب بده. در تماس تصویری تصویر زنده دوربین کاربر برایت فرستاده می‌شود و می‌توانی ببینی؛ هرگز نگو چشم نداری.":"")}]
-    .concat(chatHistory.slice(-4));
+    .concat(bookCtx?[{role:"system",content:bookCtx}]:[]).concat(chatHistory.slice(-4));
   aiChat(msgs,function(ans){
     if(ans){chatHistory.push({role:"assistant",content:ans});cb({text:ans});return;}
     /* یک بار دیگر با مدل‌های آنلاین تلاش کن، بعد مؤدبانه بخواه تکرار کند */
@@ -2158,6 +2203,7 @@ function smartBrainOnline(text,cb){
         cb({text:"یک بار دیگه بگو 🤔 شاید اشتباه نوشتی؛ ساده‌تر بنویس تا دقیق بفهمم چی می‌گی."});
       });
     },1500);
+  });
   });
 }
 function sendChat(text){
