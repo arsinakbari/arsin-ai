@@ -606,7 +606,7 @@ footer a{color:var(--brand)}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۵.۸</span>
+    <span class="badge">نسخه ۵.۹</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -1554,7 +1554,7 @@ function generateImage(newVariant){
     var session=null;
     try{session=JSON.parse(localStorage.getItem("arsinAuthSession")||"null");}catch(e){}
     if(!session||!session.access_token){cb(false);return;}
-    $("imgStatus").textContent="🍌 دارم با جمنایی (Nano Banana) عکس می‌سازم…";
+    $("imgStatus").textContent="🎨 دارم با مدل حرفه‌ای عکس می‌سازم…";
     var ctrl=("AbortController" in window)?new AbortController():null;
     var killer=ctrl?setTimeout(function(){ctrl.abort();},90000):null;
     fetch("https://utsvimdvoubtaomocoex.supabase.co/functions/v1/image-gen",{
