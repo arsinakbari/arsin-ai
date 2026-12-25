@@ -26,7 +26,13 @@ h2{font-size:17px;margin:22px 0 10px}
 <div id="loginBox">
  <div class="row"><input id="email" type="email" dir="ltr" placeholder="ایمیل" value="a65407118@gmail.com">
  <input id="pass" type="password" dir="ltr" placeholder="رمز عبور"></div>
- <p id="err"></p><button id="loginBtn" style="width:100%">ورود</button>
+ <p id="err"></p><button id="loginBtn" style="width:100%">ورود با رمز</button>
+ <p class="hint2">رمز را یادت نیست؟ کد ورود به ایمیلت می‌فرستیم:</p>
+ <button id="otpBtn" style="width:100%">📧 کد ورود به ایمیل بفرست</button>
+ <div id="otpBox" class="hidden" style="margin-top:10px">
+  <div class="row"><input id="otpCode" dir="ltr" inputmode="numeric" autocomplete="one-time-code" placeholder="کد ۶ رقمی ایمیل">
+  <button id="otpVerifyBtn">✅ تأیید کد و ورود</button></div>
+ </div>
 </div>
 <div id="panel" class="hidden">
  <h2>💳 شماره کارت برای خرید اشتراک</h2>
@@ -62,17 +68,71 @@ var logs=[];
 function $(id){return document.getElementById(id)}
 function fa(n){return Number(n).toLocaleString("fa-IR")}
 function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-$("loginBtn").onclick=function(){
-  var email=$("email").value.trim().toLowerCase(),pass=$("pass").value;
-  if(email!==ADMIN_EMAIL){$("err").textContent="این پنل فقط برای آرسین است.";return;}
-  if(SB_KEY.indexOf("__SB_")===0){$("err").textContent="کلید Supabase هنوز وصل نشده است.";return;}
-  $("err").textContent="در حال ورود…";
-  fetch(SB_URL+"/auth/v1/token?grant_type=password",{method:"POST",
+function adminEmail(){
+  var email=$("email").value.trim().toLowerCase();
+  if(email!==ADMIN_EMAIL){$("err").textContent="این پنل فقط برای آرسین است.";return "";}
+  if(SB_KEY.indexOf("__SB_")===0){$("err").textContent="کلید Supabase هنوز وصل نشده است.";return "";}
+  return email;
+}
+function authFetch(path,body){
+  return fetch(SB_URL+path,{method:"POST",
     headers:{"Content-Type":"application/json","apikey":SB_KEY},
-    body:JSON.stringify({email:email,password:pass})})
-  .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error_description||j.msg||"رمز اشتباه است");return j;});})
-  .then(function(j){token=j.access_token;sessionStorage.setItem("arsinAdminToken",token);show();})
-  .catch(function(e){$("err").textContent="❌ "+e.message;});
+    body:JSON.stringify(body)})
+  .then(function(r){
+    return r.text().then(function(t){
+      var j={};try{j=t?JSON.parse(t):{};}catch(e){}
+      if(!r.ok)throw new Error("خطای "+r.status+": "+(j.error_description||j.msg||j.message||j.error||"درخواست انجام نشد"));
+      return j;
+    });
+  });
+}
+function finishLogin(j){
+  var em=j&&j.user&&String(j.user.email||"").toLowerCase();
+  if(em&&em!==ADMIN_EMAIL)throw new Error("این حساب مدیر نیست.");
+  if(!j||!j.access_token)throw new Error("نشست ورود برنگشت؛ دوباره امتحان کن.");
+  token=j.access_token;sessionStorage.setItem("arsinAdminToken",token);show();
+}
+$("loginBtn").onclick=function(){
+  var email=adminEmail();if(!email)return;
+  $("err").textContent="در حال ورود…";
+  authFetch("/auth/v1/token?grant_type=password",{email:email,password:$("pass").value})
+  .then(finishLogin)
+  .catch(function(e){$("err").textContent="❌ ورود با رمز نشد؛ "+e.message+" — یا با کد ایمیل وارد شو.";});
+};
+$("otpBtn").onclick=function(){
+  var email=adminEmail();if(!email)return;
+  var btn=$("otpBtn");btn.disabled=true;
+  $("err").style.color="";$("err").textContent="در حال فرستادن کد به ایمیل…";
+  authFetch("/auth/v1/otp",{email:email,create_user:false})
+  .then(function(){
+    btn.disabled=false;
+    $("otpBox").classList.remove("hidden");
+    $("err").style.color="#7fe3a8";
+    $("err").textContent="✅ کد به ایمیلت فرستاده شد؛ کد را اینجا وارد کن.";
+    $("otpCode").focus();
+  })
+  .catch(function(e){
+    btn.disabled=false;$("err").style.color="";
+    $("err").textContent="❌ کد فرستاده نشد؛ "+e.message;
+  });
+};
+$("otpVerifyBtn").onclick=function(){
+  var email=adminEmail();if(!email)return;
+  var faD="۰۱۲۳۴۵۶۷۸۹",arD="٠١٢٣٤٥٦٧٨٩",code="";
+  $("otpCode").value.split("").forEach(function(ch){
+    var i=faD.indexOf(ch);if(i>=0){code+=String(i);return;}
+    i=arD.indexOf(ch);if(i>=0){code+=String(i);return;}
+    if(/[0-9]/.test(ch))code+=ch;
+  });
+  if(code.length<6){$("err").style.color="";$("err").textContent="کد ایمیل را کامل وارد کن.";return;}
+  var btn=$("otpVerifyBtn");btn.disabled=true;
+  $("err").style.color="";$("err").textContent="در حال بررسی کد…";
+  authFetch("/auth/v1/verify",{type:"email",email:email,token:code})
+  .then(finishLogin)
+  .catch(function(e){
+    btn.disabled=false;
+    $("err").textContent="❌ کد درست نیست یا تمام شده؛ "+e.message+" — کد جدید بگیر.";
+  });
 };
 function show(){
   $("loginBox").classList.add("hidden");$("panel").classList.remove("hidden");
@@ -123,6 +183,7 @@ function sbFetch(path,opts){
   opts=opts||{};var h={"apikey":SB_KEY,"Authorization":"Bearer "+token};
   if(opts.body)h["Content-Type"]="application/json";
   if(opts.prefer)h["Prefer"]=opts.prefer;
+  if(opts.headers)for(var k in opts.headers)h[k]=opts.headers[k];
   return fetch(SB_URL+path,{method:opts.method||"GET",headers:h,body:opts.body});
 }
 function loadCard(){
@@ -227,18 +288,40 @@ function loadKnowledge(){
 /* کتاب‌ها: آپلود PDF/متن، تکه‌تکه‌کردن و ذخیره در book_chunks */
 function bookMsg(t,ok){var e=$("bookErr");e.style.color=ok?"#7fe3a8":"#ff9c9c";e.textContent=t;}
 function loadBooks(){
-  sbFetch("/rest/v1/book_chunks?select=book&limit=10000")
-  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
-  .then(function(rows){
+  /* شمارش کل با HEAD (بدون دانلود ۲۴هزار تکه) + فقط صفحه اول نام کتاب‌ها */
+  var countP=sbFetch("/rest/v1/book_chunks?select=id&limit=1",
+      {method:"HEAD",prefer:"count=exact"})
+    .then(function(r){
+      if(!r.ok)throw new Error(r.status);
+      var cr=r.headers.get("content-range")||"";
+      var total=parseInt((cr.split("/")[1]||"").trim(),10);
+      return isNaN(total)?null:total;
+    }).catch(function(){return null;});
+  var pageP=sbFetch("/rest/v1/book_chunks?select=book&order=book.asc&limit=1000")
+    .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+    .catch(function(){return null;});
+  Promise.all([countP,pageP]).then(function(parts){
+    var total=parts[0],rows=parts[1];
+    if(total===null&&rows===null)throw new Error("books");
+    $("bookCount").textContent=fa(total!==null?total:(rows?rows.length:0))+" تکه";
+    if(!rows||!rows.length){
+      $("bookList").innerHTML=total
+        ?"<p>📚 "+fa(total)+" تکه کتاب ذخیره شده است.</p>"
+        :"<p>هنوز کتابی آپلود نشده است.</p>";
+      return;
+    }
     var counts={};
     rows.forEach(function(r){counts[r.book]=(counts[r.book]||0)+1;});
     var names=Object.keys(counts).sort();
-    $("bookCount").textContent=fa(names.length);
-    $("bookList").innerHTML=names.length?names.map(function(n){
-      return '<div class="log"><div class="meta"><span class="badge">📚 کتاب</span></div>'+
-        '<div class="msg"><b>'+esc(n)+'</b> — '+fa(counts[n])+' تکه</div>'+
-        '<br><button data-del-book="'+esc(n)+'">🗑️ حذف این کتاب</button></div>';
-    }).join(""):"<p>هنوز کتابی آپلود نشده است.</p>";
+    var partial=total!==null&&total>rows.length;
+    $("bookList").innerHTML=
+      "<p>📚 مجموع "+fa(total!==null?total:rows.length)+" تکه کتاب ذخیره شده است."+
+      (partial?" برای سبک ماندن پنل فقط صفحه اول ("+fa(rows.length)+" تکه) گروه‌بندی شده؛ عدد کنار هر کتاب فقط از همین صفحه است.":"")+"</p>"+
+      names.map(function(n){
+        return '<div class="log"><div class="meta"><span class="badge">📚 کتاب</span></div>'+
+          '<div class="msg"><b>'+esc(n)+'</b> — '+fa(counts[n])+' تکه'+(partial?" در صفحه اول":"")+'</div>'+
+          '<br><button data-del-book="'+esc(n)+'">🗑️ حذف این کتاب</button></div>';
+      }).join("");
     Array.prototype.forEach.call(document.querySelectorAll("[data-del-book]"),function(btn){
       btn.onclick=function(){
         var name=btn.getAttribute("data-del-book");
