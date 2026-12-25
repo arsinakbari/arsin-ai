@@ -606,7 +606,7 @@ footer a{color:var(--brand)}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۶.۵</span>
+    <span class="badge">نسخه ۶.۶</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -2193,12 +2193,12 @@ function renderAttachTray(){
 function shrinkPhoto(file,cb){
   var url=URL.createObjectURL(file),im=new Image();
   im.onload=function(){
-    var max=768,scale=Math.min(1,max/Math.max(im.width,im.height));
+    var max=512,scale=Math.min(1,max/Math.max(im.width,im.height));
     var cv=document.createElement("canvas");
     cv.width=Math.max(1,Math.round(im.width*scale));cv.height=Math.max(1,Math.round(im.height*scale));
     cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
     URL.revokeObjectURL(url);
-    cb(cv.toDataURL("image/jpeg",0.8));
+    cb(cv.toDataURL("image/jpeg",0.6));
   };
   im.onerror=function(){URL.revokeObjectURL(url);cb(null);};
   im.src=url;
@@ -2225,12 +2225,62 @@ function addMsgWithPhotos(text,photos){
   return div;
 }
 function visionBatch(question,photos,cb){
-  var content=[{type:"text",text:(question||"این عکس‌ها را دقیق ببین و به فارسی توضیح بده.")+
-    "\nبه فارسی روان و صمیمی جواب بده. اگر سؤال درسی/ریاضی است، قدم‌به‌قدم حل کن و جواب نهایی را مشخص کن. اگر چند عکس است، به هر عکس جداگانه اشاره کن."}];
-  photos.forEach(function(ph){content.push({type:"image_url",image_url:{url:ph.dataUrl}});});
-  aiChat([
-    {role:"system",content:"تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. تو همین الان تصویر را دریافت کرده‌ای و آن را می‌بینی؛ هرگز نگو چشم نداری، نمی‌توانی ببینی یا به دوربین دسترسی نداری. بر اساس خود تصویر دقیق تحلیل کن و به فارسی جواب بده."+(window.__arsinUserName?(" اسم کاربر «"+window.__arsinUserName+"» است؛ او را با اسمش صدا کن."):"")},
-    {role:"user",content:content}],cb,true);
+  var qText=(question||"این عکس‌ها را دقیق ببین و به فارسی توضیح بده.")+
+    "\nبه فارسی روان و صمیمی جواب بده. اگر سؤال درسی/ریاضی است، قدم‌به‌قدم حل کن و جواب نهایی را مشخص کن. اگر چند عکس است، به هر عکس جداگانه اشاره کن."+
+    (window.__arsinUserName?("\nاسم کاربر «"+window.__arsinUserName+"» است؛ او را با اسمش صدا کن."):"");
+  var sysText="تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. تو همین الان تصویر را دریافت کرده‌ای و آن را می‌بینی؛ هرگز نگو چشم نداری، نمی‌توانی ببینی یا به دوربین دسترسی نداری. بر اساس خود تصویر دقیق تحلیل کن و به فارسی جواب بده."+(window.__arsinUserName?(" اسم کاربر «"+window.__arsinUserName+"» است؛ او را با اسمش صدا کن."):"");
+  var imgs=photos.map(function(ph){return ph.dataUrl;});
+  var content=[{type:"text",text:qText}];
+  imgs.forEach(function(u){content.push({type:"image_url",image_url:{url:u}});});
+  var msgs=[{role:"system",content:sysText},{role:"user",content:content}];
+  function good(ans){
+    ans=String(ans||"").trim();
+    if(ans.length<3)return false;
+    if(/(چشم ندارم|نمی‌توانم ببینم|نمیتونم ببینم|قابلیت دیدن ندارم|دسترسی به دوربین ندارم|تصویری دریافت نکردم|عکسی به دستم نرسید|نمی‌توانم تصویر|توانایی دیدن ندارم)/.test(ans))return false;
+    if(/[\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]/.test(ans))return false;
+    return true;
+  }
+  var finished=false,controllers=[],freeStarted=false,initialPending=2,freeTimer=null;
+  function finish(ans){
+    if(finished)return;finished=true;
+    if(freeTimer)clearTimeout(freeTimer);
+    controllers.forEach(function(c){try{c.abort();}catch(e){}});
+    cb(ans||null);
+  }
+  function call(url,headers,body,timeoutMs,extract){
+    return new Promise(function(resolve,reject){
+      var ctrl=(window.AbortController?new AbortController():null);
+      if(ctrl)controllers.push(ctrl);
+      var timer=setTimeout(function(){if(ctrl)ctrl.abort();reject(new Error("timeout"));},timeoutMs);
+      fetch(url,{method:"POST",headers:headers,body:JSON.stringify(body),signal:ctrl?ctrl.signal:undefined})
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+      .then(function(j){clearTimeout(timer);var ans=extract(j);if(good(ans))resolve(String(ans).trim());else reject(new Error("weak"));})
+      .catch(function(e){clearTimeout(timer);reject(e);});
+    });
+  }
+  function chatAns(j){return j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;}
+  function startFree(){
+    if(finished||freeStarted)return;freeStarted=true;
+    call("https://api.free.ai/v1/chat/completions",{"Content-Type":"application/json"},
+      {model:"auto",messages:msgs},25000,chatAns)
+    .then(finish).catch(function(){freeFailed=true;if(initialPending===0)finish(null);});
+  }
+  var freeFailed=false;
+  function initialFailed(){
+    initialPending--;
+    if(initialPending===0&&!finished){if(freeFailed)finish(null);else startFree();}
+  }
+  // مسابقه موازی: سرور خودمان + OVH مستقیم؛ اولین جواب خوب برنده است
+  call("https://utsvimdvoubtaomocoex.supabase.co/functions/v1/vision-proxy",
+    {"Content-Type":"application/json","apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY},
+    {question:qText,image:imgs[0],images:imgs},20000,function(j){return j&&j.answer;})
+  .then(finish).catch(initialFailed);
+  call("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
+    {"Content-Type":"application/json"},
+    {model:"Qwen2.5-VL-72B-Instruct",messages:msgs},15000,chatAns)
+  .then(finish).catch(initialFailed);
+  // free.ai کند است؛ فقط اگر بعد از ۱۲ ثانیه هیچ‌کدام جواب ندادند وارد مسابقه می‌شود
+  freeTimer=setTimeout(startFree,12000);
 }
 function sendPhotosChat(text,photos){
   addMsgWithPhotos(text,photos);
@@ -2473,15 +2523,22 @@ function captureCameraFrame(){
   try{
     if(!stream||!videoEl)return null;
     if(videoEl.paused){try{var pp=videoEl.play();if(pp&&pp.catch)pp.catch(function(){});}catch(e){}}
-    if(videoEl.readyState<2||!videoEl.videoWidth||!videoEl.videoHeight)return null;
     var track=stream.getVideoTracks&&stream.getVideoTracks()[0];
     if(track&&track.readyState!=="live")return null;
-    var scale=Math.min(1,768/Math.max(videoEl.videoWidth,videoEl.videoHeight));
+    var vw=videoEl.videoWidth||0,vh=videoEl.videoHeight||0;
+    if((!vw||!vh)&&track&&track.getSettings){
+      try{var st=track.getSettings();vw=st.width||vw;vh=st.height||vh;}catch(e){}
+    }
+    if(!vw||!vh){
+      if(!stream.active)return null;
+      vw=640;vh=480; // جریان فعال است؛ حتی بدون ابعاد ویدیو روی بوم ۶۴۰×۴۸۰ تلاش کن
+    }
+    var scale=Math.min(1,512/Math.max(vw,vh));
     var cv=document.createElement("canvas");
-    cv.width=Math.max(1,Math.round(videoEl.videoWidth*scale));
-    cv.height=Math.max(1,Math.round(videoEl.videoHeight*scale));
+    cv.width=Math.max(1,Math.round(vw*scale));
+    cv.height=Math.max(1,Math.round(vh*scale));
     cv.getContext("2d").drawImage(videoEl,0,0,cv.width,cv.height);
-    var url=cv.toDataURL("image/jpeg",0.8);
+    var url=cv.toDataURL("image/jpeg",0.6);
     return url&&url.length>2000?url:null;
   }catch(e){return null;}
 }
@@ -2525,7 +2582,7 @@ function answerInCall(text){
     captureCameraFrameAsync(function(frame){
       if(gen!==callGeneration||!callOpen)return;
       if(!frame){
-        if(visual)deliver("دوربین رو نتونستم بخونم، دوباره بپرس 👀");
+        if(visual)deliver("فریم دوربین نیومد، دوربین رو روشن نگه دار و دوباره بپرس 👀");
         else brainFallback();
         return;
       }
