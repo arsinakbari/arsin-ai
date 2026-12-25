@@ -606,7 +606,7 @@ footer a{color:var(--brand)}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۶.۹</span>
+    <span class="badge">نسخه ۷.۰</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -2184,17 +2184,60 @@ function fetchBookContext(text,cb){
   })
   .catch(function(){clearTimeout(timer);finish("");});
 }
+
+/* اخبار روز: خبرها از سرور خودمان (news-proxy) گرفته و به مغز داده می‌شود */
+function newsQuery(text){
+  var t=String(text||"").trim();
+  var price=/(قیمت|نرخ).*(دلار|طلا|سکه|بیت\s?کوین|ارز|یورو|بورس|خودرو|مسکن)|(دلار|طلا|سکه|بیت\s?کوین).*(چنده|چند شد|قیمت)/.test(t);
+  var news=/(اخبار|خبرها|آخرین خبر|خبر تازه|خبر جدید|چه خبره|خبر چیه|امروز چه اتفاقی|چه اتفاقی افتاده|اتفاق امروز|خبرهای امروز|اخبار امروز|تازه چه خبر)/.test(t)
+    ||/(^|\s)خبر(\s|؟|\?|$)/.test(t);
+  if(!price&&!news)return null;
+  if(!price&&/^(سلام|درود|هی)?\s*چه خبر[؟?!. ]*$/.test(t))return null;
+  if(price){
+    var m=t.match(/(دلار|طلا|سکه|بیت\s?کوین|ارز|یورو|بورس|خودرو|مسکن)/);
+    return "قیمت "+(m?m[1]:"دلار")+" امروز";
+  }
+  var q=t.replace(/(اخبار|خبرها|آخرین خبر|خبر تازه|خبر جدید|چه خبره|خبر چیه|خبرهای امروز|اخبار امروز|تازه چه خبر|امروز چه اتفاقی افتاده|چه اتفاقی افتاده|اتفاق امروز|خبر|بگو|بده|چیه|هست|امروز|لطفا|لطفاً)/g," ")
+    .replace(/[؟?!.،,]/g," ").replace(/\s+/g," ").trim();
+  return q.length>2?q:"ایران";
+}
+function fetchNewsContext(text,cb){
+  var done=false;function finish(ctx){if(!done){done=true;cb(ctx||"");}}
+  var q=newsQuery(text);
+  if(!q||!navigator.onLine){finish("");return;}
+  var ctrl=(window.AbortController?new AbortController():null);
+  var timer=setTimeout(function(){if(ctrl)ctrl.abort();finish("");},6000);
+  fetch("https://utsvimdvoubtaomocoex.supabase.co/functions/v1/news-proxy",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY},
+    body:JSON.stringify({query:q}),
+    signal:ctrl?ctrl.signal:undefined})
+  .then(function(r){return r.ok?r.json():null;})
+  .then(function(j){
+    clearTimeout(timer);
+    var items=j&&Array.isArray(j.items)?j.items:[];
+    if(!items.length){finish("");return;}
+    var lines=items.slice(0,8).map(function(it,i){
+      return (i+1)+". "+it.title+" — منبع: "+(it.source||"نامشخص")+
+        (it.pubDate?" — تاریخ: "+it.pubDate:"")+(it.link?" — لینک: "+it.link:"");
+    });
+    finish("این‌ها آخرین خبرهای واقعی درباره «"+q+"» هستند که همین الان از خبرگزاری‌ها گرفته شده‌اند. بر اساس همین تیترها به فارسی خلاصه و جواب بده، نام منبع و تاریخ خبر را بگو، و اگر قیمت یا عددی در تیترها نیست از خودت عدد نساز و بگو در خبرها نیامده. لینک‌ها را فقط اگر کاربر خواست بیاور.\n\n"+lines.join("\n"));
+  })
+  .catch(function(){clearTimeout(timer);finish("");});
+}
 function smartBrain(text,cb){
   if(teachKnowledge(text,cb))return;
+  if(newsQuery(text)){smartBrainOnline(text,cb);return;}
   if(isLocalIntent(text)){smartBrainOnline(text,cb);return;}
   loadKnowledge(function(rows){var ka=knowledgeAnswer(text,rows);if(ka){cb({text:ka});return;}smartBrainOnline(text,cb);});
 }
 function smartBrainOnline(text,cb){
-  if(isLocalIntent(text)||!navigator.onLine){cb(brain(text));return;}
-  fetchBookContext(text,function(bookCtx){
+  if((isLocalIntent(text)&&!newsQuery(text))||!navigator.onLine){cb(brain(text));return;}
+  fetchNewsContext(text,function(newsCtx){
+  fetchBookContext(newsCtx?"":text,function(bookCtx){
   chatHistory.push({role:"user",content:text});
   var msgs=[{role:"system",content:"تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. همیشه به فارسی روان و صمیمی جواب بده، مگر کاربر زبان دیگری بخواهد. اگر کاربر اشتباه تایپی داشت یا جمله‌اش ناقص بود، خودت منظورش را تحلیل کن و حدس بزن و بر همان اساس جواب بده؛ هرگز نگو نفهمیدم و کاربر را به گوگل نفرست. فقط اگر واقعاً چند معنی ممکن بود، کوتاه بپرس «یک بار دیگه بگو، منظورت اینه که…؟» و حدست را بگو. به هر سؤالی دقیق و مفید جواب بده؛ برای درس و مدرسه ساده و قدم‌به‌قدم توضیح بده. اگر چیزی را نمی‌دانی صادقانه بگو. جواب‌ها را کوتاه ولی کامل نگه دار. اشتراک‌های Arsin AI: معمولی رایگان (هر روز ۲ عکس و ۱ ویدیو)، پلاس ۵۰ هزار تومان (هر روز ۵۰ عکس و ۲۰ ویدیو)، پرو ۱۰۰ هزار تومان (هر روز ۱۰۰ عکس و ۵۰ ویدیو)، اولترا ۱۵۰ هزار تومان (هر روز ۱۵۰ عکس و ۱۰۰ ویدیو)؛ سهمیه همه پلن‌ها هر روز از نو پر می‌شود؛ چت و تماس در همه پلن‌ها رایگان است و سهمیه فقط برای ساخت عکس و ویدیو است. درباره اشتراک و قیمت خودت همین‌ها را بگو و کاربر را به بخش «پلن‌های Arsin AI» بالای صفحه و دکمه خرید راهنمایی کن؛ هرگز نگو به تیم زنگ بزن یا با پشتیبانی تماس بگیر، چون تیم و شماره‌ای وجود ندارد."+(window.__arsinUserName?(" اسم کاربر «"+window.__arsinUserName+"» است؛ او را با اسمش صدا کن و صمیمی باش."):"")+(window.__arsinCallMode?" الان در تماس هستی؛ حداکثر دو جمله کوتاه جواب بده. در تماس تصویری تصویر زنده دوربین کاربر برایت فرستاده می‌شود و می‌توانی ببینی؛ هرگز نگو چشم نداری.":"")}]
-    .concat(bookCtx?[{role:"system",content:bookCtx}]:[]).concat(chatHistory.slice(-4));
+    .concat(newsCtx?[{role:"system",content:newsCtx}]:[]).concat(bookCtx?[{role:"system",content:bookCtx}]:[]).concat(chatHistory.slice(-4));
   aiChat(msgs,function(ans){
     if(ans){chatHistory.push({role:"assistant",content:ans});cb({text:ans});return;}
     /* یک بار دیگر با مدل‌های آنلاین تلاش کن، بعد مؤدبانه بخواه تکرار کند */
@@ -2204,6 +2247,7 @@ function smartBrainOnline(text,cb){
         cb({text:"یک بار دیگه بگو 🤔 شاید اشتباه نوشتی؛ ساده‌تر بنویس تا دقیق بفهمم چی می‌گی."});
       });
     },1500);
+  });
   });
   });
 }
