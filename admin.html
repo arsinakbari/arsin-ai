@@ -142,17 +142,24 @@ function load(){
   var h={"apikey":SB_KEY,"Authorization":"Bearer "+token};
   function get(q){
     return fetch(SB_URL+"/rest/v1/logs?"+q,{headers:h})
-      .then(function(r){if(r.status===401)sessionExpired();if(!r.ok)throw new Error(r.status);return r.json();});
+      .then(function(r){
+        if(r.status===401)sessionExpired();
+        if(!r.ok)return r.text().then(function(t){
+          var m="";try{var j=JSON.parse(t);m=j.message||j.msg||j.error||"";}catch(e){m=t;}
+          throw new Error(r.status+(m?" — "+String(m).slice(0,200):""));
+        });
+        return r.json();
+      });
   }
   Promise.all([
-    get("kind=eq.message&select=*&order=created_at.desc&limit=1000"),
-    get("kind=eq.visit&select=*&order=created_at.desc&limit=500")
+    get("kind=eq.message&select=*&order=created_at.desc&limit=200"),
+    get("kind=eq.visit&select=*&order=created_at.desc&limit=200")
   ]).then(function(parts){
     logs=parts[0].concat(parts[1]).sort(function(x,y){
       return new Date(y.created_at)-new Date(x.created_at);
     });
     render();
-  }).catch(function(){$("list").innerHTML="<p>❌ خواندن لاگ‌ها نشد؛ دوباره وارد شو.</p>";});
+  }).catch(function(e){$("list").innerHTML="<p>❌ خواندن لاگ‌ها نشد (خطای "+esc(e&&e.message?e.message:e)+")</p>";});
 }
 function render(){
   var f=$("filter").value,q=$("q").value.trim();
