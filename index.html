@@ -606,7 +606,7 @@ footer a{color:var(--brand)}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۶.۱</span>
+    <span class="badge">نسخه ۶.۲</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -710,7 +710,7 @@ footer a{color:var(--brand)}
         <form class="composer" id="chatForm">
           <button class="send" id="attachBtn" type="button" title="پیوست عکس (بدون محدودیت تعداد)">📷</button>
           <input id="attachInput" class="file-input-hidden" type="file" accept="image/*" multiple>
-          <button class="send" id="voiceToggle" type="button" aria-pressed="true" title="صدای Arsin AI">🔊</button>
+          <button class="send" id="voiceToggle" type="button" aria-pressed="false" title="صدای Arsin AI">🔇</button>
           <input id="chatInput" type="text" placeholder="پیامت رو بنویس…" autocomplete="off" aria-label="پیام چت">
           <button class="send" id="micChat" type="button" title="حرف بزن">🎙️</button>
           <button class="send" type="submit">ارسال</button>
@@ -1999,7 +1999,7 @@ function addMsg(who,text,googleQ){
   messages.scrollTop=messages.scrollHeight;
   return div;
 }
-var voiceOn=true;
+var voiceOn=false;
 
 /* مغز پیشرفته آنلاین */
 var chatHistory=[];
@@ -2028,18 +2028,28 @@ function isLocalIntent(t){
 function aiChat(msgs,cb,visionOnly){
   var providers=[
     {url:"https://utsvimdvoubtaomocoex.supabase.co/functions/v1/chat-proxy",model:"auto",sb:true},
-    {url:"https://text.pollinations.ai/openai",model:"openai-fast"},
     {url:"https://api.free.ai/v1/chat/completions",model:"auto"},
     {url:"https://api.free.ai/v1/chat/completions",model:"auto-fast"},
+    {url:"https://text.pollinations.ai/openai",model:"openai-fast"},
     {url:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",model:"Qwen2.5-VL-72B-Instruct",vision:true},
     {url:"https://api.kilo.ai/api/gateway/chat/completions",model:"prime-intellect/intellect-4:free"},
     {url:"https://api.llm7.io/v1/chat/completions",model:"gpt-oss:20b"},
     {url:"https://api.free.ai/v1/chat/completions",model:"auto-coding"}
   ];
+  var __qText="";
+  for(var __qi=msgs.length-1;__qi>=0;__qi--){if(msgs[__qi]&&msgs[__qi].role==="user"){var __c=msgs[__qi].content;__qText=typeof __c==="string"?__c:(Array.isArray(__c)?__c.map(function(p){return p&&p.text?p.text:"";}).join(" "):"");break;}}
+  var __qPersian=/[\u0600-\u06FF]/.test(__qText);
   function goodAnswer(ans){
     ans=String(ans||"").trim();
     if(ans.length<3)return false;
     if(/^(sorry|i (don't|do not|cannot|can't)|as an ai)/i.test(ans))return false;
+    if(__qPersian){
+      if(/[\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]/.test(ans))return false;
+      var clean=ans.replace(/https?:\/\/\S+/g," ").replace(/```[\s\S]*?```/g," ").replace(/`[^`]*`/g," ");
+      var fa=(clean.match(/[\u0600-\u06FF]/g)||[]).length;
+      var alpha=(clean.match(/[A-Za-z\u0600-\u06FF\u00C0-\u024F]/g)||[]).length;
+      if(alpha>=10&&fa/alpha<0.5)return false;
+    }
     return true;
   }
   var finished=false;
@@ -2062,7 +2072,7 @@ function aiChat(msgs,cb,visionOnly){
   function batch(i){
     if(finished)return;
     if(i>=providers.length){finished=true;cb(null);return;}
-    var size=(i===0?3:4);
+    var size=(i===0?2:4);
     var group=providers.slice(i,i+size).map(function(pr){
       return one(pr,visionOnly?30000:(i===0?10000:15000));});
     var pending=group.length;
