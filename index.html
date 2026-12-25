@@ -606,7 +606,7 @@ footer a{color:var(--brand)}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۵.۹</span>
+    <span class="badge">نسخه ۶.۰</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -621,7 +621,7 @@ footer a{color:var(--brand)}
     <button class="qbtn" type="button" data-proxy="startVoice">📞 تماس صوتی</button>
     <button class="qbtn" type="button" data-proxy="startVideo">📹 تماس تصویری</button>
     <button class="qbtn" type="button" data-panel="imageMaker">🎨 ساخت عکس</button>
-    <button class="qbtn" type="button" data-panel="videoMaker">🎬 ساخت ویدیو</button>
+    <button class="qbtn" type="button" data-panel="videoMaker">🎬 ویدیوی زوم روی عکس</button>
     <button class="qbtn" type="button" data-panel="plans">⭐ پلن‌ها</button>
     <button class="qbtn" type="button" data-panel="toolsAside">🧰 ابزارها</button>
     <button class="qbtn" type="button" data-proxy="installApp">📱 نصب روی گوشی</button>
@@ -806,10 +806,10 @@ footer a{color:var(--brand)}
         <p class="hint">کلمه‌هایی مثل «باران»، «دریا»، «جنگل»، «شهر»، «فضا»، «ماه»، «برف»، «گل»، «خانه» و «عشق» صحنه و رنگ عکس را عوض می‌کنند.</p>
       </section>
       <section class="card panel" id="videoMaker">
-        <h2>🎬 ساخت ویدیو</h2>
-        <p class="sub">توضیح ویدیو را بنویس تا با هوش مصنوعی ویدیو ساخته شود؛ چند دقیقه طول می‌کشد.</p>
+        <h2>🎬 ویدیوی زوم روی عکس هوش مصنوعی</h2>
+        <p class="sub">توضیح را بنویس؛ اول یک عکس با هوش مصنوعی ساخته می‌شود و بعد روی همان عکس زوم می‌شود تا ویدیو شود. این ویدیوی واقعیِ متحرک نیست.</p>
         <textarea id="vidDesc" rows="2" placeholder="مثلاً: دختربچه‌ای زیر باران می‌دود" style="width:100%">دختربچه‌ای زیر باران می‌دود</textarea>
-        <div class="img-actions"><button class="btn primary" id="vidMake" type="button">🎬 بساز ویدیو</button><a class="btn" id="vidDownload" style="display:none" download="arsin-ai-video.mp4">⬇️ دانلود ویدیو</a></div>
+        <div class="img-actions"><button class="btn primary" id="vidMake" type="button">🎬 بساز ویدیوی زوم روی عکس</button><a class="btn" id="vidDownload" style="display:none" download="arsin-ai-video.mp4">⬇️ دانلود ویدیو</a></div>
         <video id="aiVideo" controls playsinline style="display:none;max-width:100%;border-radius:14px"></video>
         <p class="img-status" id="vidStatus"></p>
       </section>
@@ -1496,7 +1496,7 @@ function generateImage(newVariant){
       try{
         var sw=probe.naturalWidth,sh=probe.naturalHeight;
         var cropH=noCrop?sh:Math.round(sh*0.935); /* بریدن نوار واترمارک پایین عکس */
-        var scale=highQ?2:1.5;
+        var scale=(highQ&&window.innerWidth>=700)?2:1.5;
         canvas.width=Math.round(sw*scale);canvas.height=Math.round(cropH*scale);
         canvas.className=sizeKey==="square"?"square":(sizeKey==="landscape"||sizeKey==="wide")?"landscape":"vertical";
         var ctx=canvas.getContext("2d");
@@ -1504,7 +1504,8 @@ function generateImage(newVariant){
         try{ctx.filter="contrast(1.06) saturate(1.14) brightness(1.02)";}catch(e){}
         ctx.drawImage(probe,0,0,sw,cropH,0,0,canvas.width,canvas.height);
         try{ctx.filter="none";}catch(e){}
-        /* شارپن ملایم برای جزئیات بیشتر */
+        /* شارپن ملایم فقط روی صفحه‌های بزرگ؛ روی گوشی برای جلوگیری از فریز رد می‌شود */
+        if(window.innerWidth>=700&&canvas.width*canvas.height<=2500000){
         var id=ctx.getImageData(0,0,canvas.width,canvas.height),d=id.data,w=canvas.width,h=canvas.height;
         var srcD=new Uint8ClampedArray(d);
         for(var y=1;y<h-1;y++){
@@ -1518,6 +1519,7 @@ function generateImage(newVariant){
           }
         }
         ctx.putImageData(id,0,0);
+        }
         img.style.display="none";canvas.style.display="";
         $("imgStatus").textContent="✅ عکس باکیفیت آماده است — سبک «"+IMG_STYLES[style]+"»، اندازه "+toFa(canvas.width)+"×"+toFa(canvas.height)+"، مدل شماره "+toFa(imgVariant+1)+". دانلودش کن ⬇️";
       }catch(e){
@@ -1541,7 +1543,7 @@ function generateImage(newVariant){
     img.style.display="none";canvas.style.display="";generatePoster(false);
   }
   function waitRetry(){
-    var waits=[10,20,35,46];
+    var waits=[5,10,20];
     var left=waits[Math.min(round,waits.length-1)];
     round++;
     var iv=setInterval(function(){
@@ -1551,26 +1553,34 @@ function generateImage(newVariant){
     },1000);
   }
   function tryGemini(cb){
-    var session=null;
-    try{session=JSON.parse(localStorage.getItem("arsinAuthSession")||"null");}catch(e){}
-    if(!session||!session.access_token){cb(false);return;}
-    $("imgStatus").textContent="🎨 دارم با مدل حرفه‌ای عکس می‌سازم…";
-    var ctrl=("AbortController" in window)?new AbortController():null;
-    var killer=ctrl?setTimeout(function(){ctrl.abort();},90000):null;
-    fetch("https://utsvimdvoubtaomocoex.supabase.co/functions/v1/image-gen",{
-      method:"POST",
-      headers:{"Content-Type":"application/json","apikey":SB_KEY,"Authorization":"Bearer "+session.access_token},
-      body:JSON.stringify({prompt:prompt,width:dims[0],height:dims[1]}),
-      signal:ctrl?ctrl.signal:undefined
-    }).then(function(r){if(killer)clearTimeout(killer);if(!r.ok)throw new Error(r.status);return r.json();})
-    .then(function(j){
-      if(j&&j.image){finishOk(j.image,true);cb(true);}
-      else cb(false);
-    }).catch(function(){if(killer)clearTimeout(killer);cb(false);});
+    var refresh=window.__arsinRefreshSession?window.__arsinRefreshSession():Promise.resolve(null);
+    refresh.then(function(session){
+      if(!session||!session.access_token){cb(false);return;}
+      $("imgStatus").textContent="🎨 دارم با مدل حرفه‌ای عکس می‌سازم…";
+      var ctrl=("AbortController" in window)?new AbortController():null;
+      var killer=ctrl?setTimeout(function(){ctrl.abort();},35000):null;
+      fetch("https://utsvimdvoubtaomocoex.supabase.co/functions/v1/image-gen",{
+        method:"POST",
+        headers:{"Content-Type":"application/json","apikey":SB_KEY,"Authorization":"Bearer "+session.access_token},
+        body:JSON.stringify({prompt:prompt,width:dims[0],height:dims[1]}),
+        signal:ctrl?ctrl.signal:undefined
+      }).then(function(r){
+        if(killer)clearTimeout(killer);
+        return r.json().catch(function(){return{};}).then(function(j){
+          if(r.status===403||j.error==="quota-exceeded"){cb("quota");return;}
+          if(!r.ok||!j.image)throw new Error(j.error||r.status);
+          finishOk(j.image,true);cb(true);
+        });
+      }).catch(function(){if(killer)clearTimeout(killer);cb(false);});
+    }).catch(function(){cb(false);});
   }
   function tryLoad(){
-    if(round===0){round=1;tryGemini(function(ok){if(!ok)tryLoad();});return;}
-    if(round>=7){finishFail();return;}
+    if(round===0){round=1;tryGemini(function(ok){
+      if(ok==="quota"){stopProg(false);if(window.__arsinRefundUse)window.__arsinRefundUse("image");
+        $("imgMake").disabled=false;$("imgAgain").disabled=false;if($("imgEnhance"))$("imgEnhance").disabled=false;
+        $("imgStatus").textContent="⛔ سهمیه امروز عکست تموم شده؛ برای ساخت عکس بیشتر باید اشتراک داشته باشید ⭐ فردا سهمیه دوباره پر می‌شود.";return;}
+      if(!ok)tryLoad();});return;}
+    if(round>=5){finishFail();return;}
     if(round>0)$("imgStatus").textContent="🤖 دارم دوباره عکس می‌سازم… (تلاش "+toFa(round+1)+")";
     var urls=buildUrls(),pending=urls.length,done=false;
     function failOne(){
@@ -1668,25 +1678,29 @@ $("editMake").addEventListener("click",function(){
   if(window.__arsinCountUse)window.__arsinCountUse("image");
   btn.disabled=true;st.textContent="✨ دارم عکست رو ادیت می‌کنم… کمی صبر کن.";
   editPromptEn(desc,function(promptEn){
-    var token="";
-    try{
-      var saved=JSON.parse(localStorage.getItem("arsinAuthSession")||"null");
-      if(saved&&saved.access_token)token=saved.access_token;
-    }catch(e){}
-    fetch("https://utsvimdvoubtaomocoex.supabase.co/functions/v1/image-edit",{
-      method:"POST",
-      headers:{"Content-Type":"application/json",
-        "apikey":"sb_publishable_W2WlOhqkcY63ZmLnbB6AEw_5q3_-Tpb",
-        "Authorization":"Bearer "+token},
-      body:JSON.stringify({prompt:promptEn,image:editPhotoData})})
-    .then(function(r){return r.json().then(function(j){if(!r.ok||!j.image)throw new Error(j.error||r.status);return j;});})
+    var refresh=window.__arsinRefreshSession?window.__arsinRefreshSession():Promise.resolve(null);
+    refresh.then(function(saved){
+      var token=saved&&saved.access_token?saved.access_token:"";
+      return fetch("https://utsvimdvoubtaomocoex.supabase.co/functions/v1/image-edit",{
+        method:"POST",
+        headers:{"Content-Type":"application/json",
+          "apikey":"sb_publishable_W2WlOhqkcY63ZmLnbB6AEw_5q3_-Tpb",
+          "Authorization":"Bearer "+token},
+        body:JSON.stringify({prompt:promptEn,image:editPhotoData})});
+    })
+    .then(function(r){return r.json().catch(function(){return{};}).then(function(j){
+      if(r.status===403||j.error==="quota-exceeded")throw new Error("quota-exceeded");
+      if(!r.ok||!j.image)throw new Error(j.error||r.status);return j;});})
     .then(function(j){
       var im=$("editResult");im.src=j.image;im.style.display="";
       var dl=$("editDownload");dl.href=j.image;dl.style.display="";
       st.textContent="✅ ادیت شد! اگه خواستی دوباره با یک توضیح دیگر امتحان کن.";
     })
-    .catch(function(){
-      st.textContent="❌ ادیت نشد؛ سرویس ادیت الان در دسترس نیست. کمی بعد دوباره بزن.";
+    .catch(function(e){
+      if(window.__arsinRefundUse)window.__arsinRefundUse("image");
+      st.textContent=(e&&e.message==="quota-exceeded")
+        ?"⛔ سهمیه امروز عکست تموم شده؛ برای ادیت بیشتر باید اشتراک داشته باشید ⭐ فردا سهمیه دوباره پر می‌شود."
+        :"❌ ادیت نشد؛ سهمیه‌ات برگشت. سرویس ادیت الان در دسترس نیست، کمی بعد دوباره بزن.";
     })
     .then(function(){btn.disabled=false;});
   });
@@ -1990,18 +2004,34 @@ var voiceOn=true;
 /* مغز پیشرفته آنلاین */
 var chatHistory=[];
 var SB_KEY="sb_publishable_W2WlOhqkcY63ZmLnbB6AEw_5q3_-Tpb";
+window.__arsinRefreshSession=function(){
+  var saved=null;
+  try{saved=JSON.parse(localStorage.getItem("arsinAuthSession")||"null");}catch(e){}
+  if(!saved||!saved.access_token)return Promise.resolve(saved);
+  if(saved.expires_at&&saved.expires_at*1000>Date.now()+120000)return Promise.resolve(saved);
+  if(!saved.refresh_token)return Promise.resolve(saved);
+  return fetch("https://utsvimdvoubtaomocoex.supabase.co/auth/v1/token?grant_type=refresh_token",{
+    method:"POST",headers:{"Content-Type":"application/json","apikey":SB_KEY},
+    body:JSON.stringify({refresh_token:saved.refresh_token})})
+  .then(function(r){return r.json().catch(function(){return{};}).then(function(j){
+    if(!r.ok||!j.access_token)return saved;
+    var next={access_token:j.access_token,refresh_token:j.refresh_token||saved.refresh_token,
+      expires_at:j.expires_at||(Math.floor(Date.now()/1000)+(j.expires_in||3600)),user:j.user||saved.user};
+    try{localStorage.setItem("arsinAuthSession",JSON.stringify(next));}catch(e){}
+    return next;
+  });}).catch(function(){return saved;});
+};
 function isLocalIntent(t){
   return /^(سلام|درود|هی|hello|hi)\b|خوبی|چطوری|حالت چطور|حالت خوبه|حالت خوب|چه خبر|ممنون|مرسی|خداحافظ|جوک|ایده سریال|کپشن|(عکس|تصویر|پوستر|کاور).*(بساز|درست کن|بکش)|ساعت|وقت|تاریخ|کار اضافه|کارها|گوگل|کوئیز|سازنده|کی ساخت|اسمم|اشتراک|پلن|پلاس|اولترا|سهمیه|خرید پرو|احمق|خر|گاو|الاغ|بیشعور|لعنتی|گمشو|خفه شو|نفهم|کثافت|آشغال|دیوونه|مزخرف|خنگ|کسکش|کصکش|حرومزاده|حرامزاده|بی ناموس|بیناموس|پدرسگ|جنده|فاحشه|کیر|کص|ریدم|ناموس/.test(t)
     || /^[0-9۰-۹\s+\-*/×÷().=؟?]+$/.test(t);
 }
-function aiChat(msgs,cb){
+function aiChat(msgs,cb,visionOnly){
   var providers=[
     {url:"https://utsvimdvoubtaomocoex.supabase.co/functions/v1/chat-proxy",model:"auto",sb:true},
     {url:"https://text.pollinations.ai/openai",model:"openai-fast"},
     {url:"https://api.free.ai/v1/chat/completions",model:"auto"},
     {url:"https://api.free.ai/v1/chat/completions",model:"auto-fast"},
-    {url:"https://api.free.ai/v1/chat/completions",model:"auto"},
-    {url:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",model:"Qwen2.5-VL-72B-Instruct"},
+    {url:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",model:"Qwen2.5-VL-72B-Instruct",vision:true},
     {url:"https://api.kilo.ai/api/gateway/chat/completions",model:"prime-intellect/intellect-4:free"},
     {url:"https://api.llm7.io/v1/chat/completions",model:"gpt-oss:20b"},
     {url:"https://api.free.ai/v1/chat/completions",model:"auto-coding"}
@@ -2013,9 +2043,10 @@ function aiChat(msgs,cb){
     return true;
   }
   var finished=false;
-  function one(pr){
+  if(visionOnly)providers=providers.filter(function(pr){return pr.vision;});
+  function one(pr,timeoutMs){
     return new Promise(function(resolve,reject){
-      var timer=setTimeout(function(){reject(new Error("timeout"));},15000);
+      var timer=setTimeout(function(){reject(new Error("timeout"));},timeoutMs||15000);
       fetch(pr.url,{method:"POST",headers:pr.sb?{"Content-Type":"application/json","apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY}:{"Content-Type":"application/json"},
         body:JSON.stringify({model:pr.model,messages:msgs})})
       .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
@@ -2031,8 +2062,9 @@ function aiChat(msgs,cb){
   function batch(i){
     if(finished)return;
     if(i>=providers.length){finished=true;cb(null);return;}
-    var size=(i===0?2:4);
-    var group=providers.slice(i,i+size).map(one);
+    var size=(i===0?3:4);
+    var group=providers.slice(i,i+size).map(function(pr){
+      return one(pr,visionOnly?30000:(i===0?10000:15000));});
     var pending=group.length;
     group.forEach(function(pr){
       pr.then(function(ans){
@@ -2067,7 +2099,6 @@ function knowledgeAnswer(text,rows){
     var kq=normFa(row.question);if(!kq)return;
     var score=0;
     if(q===kq)score=1;
-    else if(q.indexOf(kq)>-1||kq.indexOf(q)>-1)score=0.9;
     else{
       var kw=kq.split(" ").filter(function(w){return w.length>1;});
       var hit=kw.filter(function(w){return qw.indexOf(w)>-1;}).length;
@@ -2075,29 +2106,30 @@ function knowledgeAnswer(text,rows){
     }
     if(score>bestScore){bestScore=score;best=row;}
   });
-  return bestScore>=0.6?best.answer:null;
+  return bestScore>=0.85?best.answer:null;
 }
 function teachKnowledge(text,cb){
   var m=text.match(/^(?:یاد بگیر|یادت باشه|یادش بگیر)\s*[:：]?\s*(.+?)\s*=\s*([\s\S]+)$/);
   if(!m)return false;
-  var session=null;
-  try{session=JSON.parse(localStorage.getItem("arsinAuthSession")||"null");}catch(e){}
-  var email=session&&session.user&&String(session.user.email||"").toLowerCase();
-  if(!session||!session.access_token){
-    cb({text:"برای یاد دادن اول وارد شو 😄 بعد بنویس: یاد بگیر: سؤال = جواب"});return true;
-  }
-  fetch("https://utsvimdvoubtaomocoex.supabase.co/rest/v1/knowledge",{
-    method:"POST",
-    headers:{"Content-Type":"application/json","apikey":SB_KEY,"Authorization":"Bearer "+session.access_token,"Prefer":"return=minimal"},
-    body:JSON.stringify({question:m[1].trim(),answer:m[2].trim()})
-  }).then(function(r){
-    if(r.ok){__knowledge=null;cb({text:"یاد گرفتم ✅ دفعه بعد که بپرسن، همین جواب رو می‌دم."});}
-    else cb({text:"نشد ذخیره کنم 😕 یک بار دیگه بزن."});
-  }).catch(function(){cb({text:"نشد ذخیره کنم 😕 اینترنت رو چک کن و دوباره بزن."});});
+  var refresh=window.__arsinRefreshSession?window.__arsinRefreshSession():Promise.resolve(null);
+  refresh.then(function(session){
+    if(!session||!session.access_token){
+      cb({text:"برای یاد دادن اول وارد شو 😄 بعد بنویس: یاد بگیر: سؤال = جواب"});return;
+    }
+    fetch("https://utsvimdvoubtaomocoex.supabase.co/rest/v1/knowledge",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","apikey":SB_KEY,"Authorization":"Bearer "+session.access_token,"Prefer":"return=minimal"},
+      body:JSON.stringify({question:m[1].trim(),answer:m[2].trim()})
+    }).then(function(r){
+      if(r.ok){__knowledge=null;cb({text:"یاد گرفتم ✅ دفعه بعد که بپرسن، همین جواب رو می‌دم."});}
+      else cb({text:"نشد ذخیره کنم 😕 یک بار دیگه بزن."});
+    }).catch(function(){cb({text:"نشد ذخیره کنم 😕 اینترنت رو چک کن و دوباره بزن."});});
+  });
   return true;
 }
 function smartBrain(text,cb){
   if(teachKnowledge(text,cb))return;
+  if(isLocalIntent(text)){smartBrainOnline(text,cb);return;}
   loadKnowledge(function(rows){var ka=knowledgeAnswer(text,rows);if(ka){cb({text:ka});return;}smartBrainOnline(text,cb);});
 }
 function smartBrainOnline(text,cb){
@@ -2186,7 +2218,7 @@ function visionBatch(question,photos,cb){
   photos.forEach(function(ph){content.push({type:"image_url",image_url:{url:ph.dataUrl}});});
   aiChat([
     {role:"system",content:"تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. عکس‌ها را دقیق تحلیل کن و به فارسی جواب بده."+(window.__arsinUserName?(" اسم کاربر «"+window.__arsinUserName+"» است؛ او را با اسمش صدا کن."):"")},
-    {role:"user",content:content}],cb);
+    {role:"user",content:content}],cb,true);
 }
 function sendPhotosChat(text,photos){
   addMsgWithPhotos(text,photos);
@@ -2285,7 +2317,7 @@ function speakOnline(clean,stage,onDone){
     if(muted||i>=chunks.length){stage.classList.remove("speaking");if(onDone)onDone();return;}
     var urls=providers(chunks[i++]),j=0,done=false;
     function attempt(){
-      if(done)return;
+      if(done||muted)return;
       if(j>=urls.length){done=true;next();return;}
       try{
         if(!ttsAudio)ttsAudio=new Audio();
@@ -2414,22 +2446,25 @@ function answerInCall(text){
     });
   });
 }
-var mediaRecorder=null,recordChunks=[],recording=false,recordStream=null;
+var mediaRecorder=null,recordChunks=[],recording=false,recordStream=null,callGeneration=0,cancelRecording=false;
 function stopRecordingUI(){
   recording=false;
   $("callStage").classList.remove("listening");
   $("micBtn").setAttribute("aria-pressed","false");
   $("micBtn").textContent="🎙️ حرف بزن";
 }
-function transcribeAudio(blob){
+function transcribeAudio(blob,gen){
+  if(gen!==callGeneration||!callOpen)return;
   setStatus("⏳ در حال فهمیدن صدایت…");
   var ext=(blob.type.indexOf("mp4")>-1||blob.type.indexOf("m4a")>-1)?"mp4":(blob.type.indexOf("ogg")>-1?"ogg":"webm");
   var models=["whisper-large-v3","whisper-large-v3-turbo"],mi=0;
   function fail(){
+    if(gen!==callGeneration||!callOpen)return;
     showError("صدایت فهمیده نشد؛ نزدیک میکروفون بلندتر حرف بزن و دوباره تلاش کن.");
     setStatus("دکمه «حرف بزن» را بزن.");
   }
   function attempt(){
+    if(gen!==callGeneration||!callOpen)return;
     if(mi>=models.length){fail();return;}
     var fd=new FormData();
     fd.append("file",blob,"voice."+ext);
@@ -2439,7 +2474,7 @@ function transcribeAudio(blob){
     .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
     .then(function(j){
       var t=j&&j.text?String(j.text).trim():"";
-      if(t&&callOpen)answerInCall(t);
+      if(t&&callOpen&&gen===callGeneration)answerInCall(t);
       else attempt();
     })
     .catch(function(){attempt();});
@@ -2459,11 +2494,13 @@ function startRecording(){
     });
     mediaRecorder=mime?new MediaRecorder(s,{mimeType:mime}):new MediaRecorder(s);
     mediaRecorder.ondataavailable=function(e){if(e.data&&e.data.size)recordChunks.push(e.data);};
+    var gen=callGeneration;
     mediaRecorder.onstop=function(){
       var blob=new Blob(recordChunks,{type:mediaRecorder.mimeType||mime||"audio/mp4"});
       if(recordStream){recordStream.getTracks().forEach(function(tr){tr.stop();});recordStream=null;}
       stopRecordingUI();
-      if(blob.size>800)transcribeAudio(blob);
+      if(cancelRecording||!callOpen||gen!==callGeneration){cancelRecording=false;return;}
+      if(blob.size>800)transcribeAudio(blob,gen);
       else{showError("صدایی ضبط نشد؛ دوباره تلاش کن.");setStatus("دکمه «حرف بزن» را بزن.");}
     };
     mediaRecorder.start();
@@ -2497,7 +2534,7 @@ function startListening(){
     recognition.onresult=function(ev){
       var said=ev.results[0][0].transcript;
       stopListening();
-      answerInCall(said);
+      if(callOpen)answerInCall(said);
     };
     recognition.onerror=function(ev){
       stopListening();
@@ -2520,6 +2557,7 @@ function startListening(){
   }
 }
 function openCall(video){
+  callGeneration++;cancelRecording=false;
   callOpen=true;wantVideo=video;
   muted=false;$("muteBtn").textContent="🔇 بی‌صدا";$("muteBtn").setAttribute("aria-pressed","false");
   unlockAudio();
@@ -2545,6 +2583,7 @@ function openCall(video){
   }
 }
 function closeCall(){
+  callGeneration++;cancelRecording=true;
   callOpen=false;
   if(recording&&mediaRecorder&&mediaRecorder.state==="recording"){try{mediaRecorder.stop();}catch(e){}}
   stopRecordingUI();
@@ -2604,26 +2643,31 @@ fetch("version.json?t="+Date.now()).then(function(r){return r.json();}).then(fun
   if(v.versionCode>APP_VERSION_CODE)document.getElementById("updateBanner").style.display="";
 }).catch(function(){});
 </script>
-<div style="text-align:center;padding:14px;color:#8aa">👀 بازدید سایت: <span id="visitCount">…</span></div><script>fetch("https://api.counterapi.dev/v2/arsin-ai/visits/up").then(r=>r.json()).then(d=>{document.getElementById("visitCount").textContent=(d.count||d.data?.count||d.value||"").toLocaleString("fa-IR")}).catch(()=>{})</script>
 <script>
 document.getElementById("vidMake").addEventListener("click",async function(){
  var desc=document.getElementById("vidDesc").value.trim(),st=document.getElementById("vidStatus"),v=document.getElementById("aiVideo"),dl=document.getElementById("vidDownload");
  if(!desc){st.textContent="توضیح ویدیو رو بنویس";return;}
- var vidBtn=document.getElementById("vidMake"),isRetry=vidBtn.dataset.retry==="1";vidBtn.dataset.retry="";
+ var vidBtn=document.getElementById("vidMake"),isRetry=vidBtn.dataset.retry==="1";vidBtn.dataset.retry="";var retryCount=parseInt(vidBtn.dataset.retryCount||"0",10);if(!isRetry){retryCount=0;vidBtn.dataset.retryCount="0";}
  if(!isRetry){
   if(!window.__arsinRequireLogin||!window.__arsinRequireLogin("video")){st.textContent="🔐 برای ساخت ویدیو اول وارد شو یا ثبت‌نام کن؛ سهمیه رایگان به ایمیلت قفل می‌شود.";return;}
   if(!window.__arsinQuotaCheck||!window.__arsinQuotaCheck("video")){st.textContent="⛔ سهمیه رایگانت تموم شده؛ برای ساخت ویدیو باید اشتراک داشته باشید ⭐";return;}
   if(window.__arsinCountUse)window.__arsinCountUse("video");
  }
- st.textContent="🎬 در حال ساخت ویدیو…";v.style.display="none";dl.style.display="none";
+ st.textContent="🎬 در حال ساخت ویدیوی زوم روی عکس هوش مصنوعی…";v.style.display="none";dl.style.display="none";
  try{
   var prompt=(typeof aiPrompt==="function"?aiPrompt(desc,"cinematic"):desc);
   var r=await fetch("https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+"?width=720&height=1280&model=flux&seed="+Math.floor(Math.random()*99999)+"&nologo=true");
-  var blob=await r.blob();if(blob.size<60000){st.textContent="⏳ صبر کن، خودش دوباره می‌سازه…";await new Promise(function(r){setTimeout(r,46000)});document.getElementById("vidMake").dataset.retry="1";return document.getElementById("vidMake").click();}var img=new Image();img.src=URL.createObjectURL(blob);await img.decode();
+  var blob=r.ok?await r.blob():null;
+  if(!r.ok||!blob||blob.size<20000||(blob.type&&blob.type.indexOf("image")!==0)){
+    if(retryCount<2){vidBtn.dataset.retry="1";vidBtn.dataset.retryCount=String(retryCount+1);
+      st.textContent="⏳ سرور عکس شلوغه؛ ۱۵ ثانیه دیگر خودش دوباره تلاش می‌کند…";
+      await new Promise(function(r){setTimeout(r,15000)});return vidBtn.click();}
+    throw new Error("سرویس عکس جواب نداد؛ سهمیه ویدیوت برگشت، کمی بعد دوباره بزن.");
+  }var img=new Image();img.src=URL.createObjectURL(blob);await img.decode();
   var c=document.createElement("canvas");c.width=720;c.height=1280;var x=c.getContext("2d");
   if(!c.captureStream||typeof MediaRecorder==="undefined"){v.poster=img.src;v.style.display="block";st.textContent="⚠️ گوشی‌ات ضبط ویدیو رو پشتیبانی نمی‌کنه؛ عکسش رو ساختم";if(window.__arsinRefundUse)window.__arsinRefundUse("video");return;}var stream=c.captureStream(30),rec=new MediaRecorder(stream,{mimeType:MediaRecorder.isTypeSupported("video/mp4")?"video/mp4":"video/webm"}),chunks=[];
   rec.ondataavailable=function(e){chunks.push(e.data)};
-  rec.onstop=function(){var b=new Blob(chunks,{type:rec.mimeType});var u=URL.createObjectURL(b);v.src=u;v.style.display="block";dl.href=u;dl.download="arsin-ai-video."+(rec.mimeType.includes("mp4")?"mp4":"webm");dl.style.display="inline-block";st.textContent="✅ ویدیو آماده شد"};
+  rec.onstop=function(){var b=new Blob(chunks,{type:rec.mimeType});var u=URL.createObjectURL(b);v.src=u;v.style.display="block";dl.href=u;dl.download="arsin-ai-video."+(rec.mimeType.includes("mp4")?"mp4":"webm");dl.style.display="inline-block";st.textContent="✅ ویدیوی زوم روی عکس آماده شد"};
   rec.start();var t0=performance.now();
   (function frame(t){var k=Math.min(1,(t-t0)/5000),s=1+0.18*k,w=720*s,h2=1280*s;x.drawImage(img,(720-w)/2,(1280-h2)/2,w,h2);if(k<1)requestAnimationFrame(frame);else rec.stop();})(t0);
  }catch(e){if(window.__arsinRefundUse)window.__arsinRefundUse("video");st.textContent="⚠️ "+(e&&e.message?e.message:"نشد");}

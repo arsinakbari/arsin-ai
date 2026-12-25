@@ -37,6 +37,9 @@ h2{font-size:17px;margin:22px 0 10px}
  <h2>🧾 رسیدهای پرداخت اشتراک (<span id="payCount">۰</span>)</h2>
  <div id="payList"><p>در حال خواندن…</p></div>
  <p class="hint2">فقط دکمه «قبول کن و اشتراک را فعال کن» را بزن؛ اشتراک کاربر همان لحظه فعال می‌شود و لازم نیست جای دیگری بروی ✅</p>
+ <h2>🧠 چیزهایی که مردم یاد داده‌اند (<span id="knowCount">۰</span>)</h2>
+ <div id="knowList"><p>در حال خواندن…</p></div>
+ <p class="hint2">اگر جواب اشتباه یا خراب یاد داده شده، با دکمه حذف پاکش کن تا دیگر برای هیچ‌کس نیاید.</p>
  <h2>👀 بازدیدها و پیام‌ها</h2>
  <div class="stats"><div class="stat"><b id="stVisit">۰</b>بازدید</div>
  <div class="stat"><b id="stMsg">۰</b>پیام</div><div class="stat"><b id="stUser">۰</b>کاربر (نشست)</div></div>
@@ -67,9 +70,9 @@ $("loginBtn").onclick=function(){
 };
 function show(){
   $("loginBox").classList.add("hidden");$("panel").classList.remove("hidden");
-  load();loadCard();loadPayments();
+  load();loadCard();loadPayments();loadKnowledge();
   if(!window.__autoRefresh)window.__autoRefresh=setInterval(function(){
-    if(token){load();loadPayments();}
+    if(token){load();loadPayments();loadKnowledge();}
   },15000);
 }
 function load(){
@@ -191,8 +194,31 @@ function rejectPay(id){
     {method:"PATCH",prefer:"return=minimal",body:JSON.stringify({status:"rejected"})})
   .then(function(){loadPayments();}).catch(function(){});
 }
+function loadKnowledge(){
+  sbFetch("/rest/v1/knowledge?select=id,question,answer,created_at&order=id.desc&limit=500")
+  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+  .then(function(rows){
+    $("knowCount").textContent=fa(rows.length);
+    $("knowList").innerHTML=rows.length?rows.map(function(k){
+      var d=k.created_at?new Date(k.created_at).toLocaleString("fa-IR"):"";
+      return '<div class="log"><div class="meta"><span class="badge">🧠 یادگرفته‌شده</span> '+esc(d)+'</div>'+
+        '<div class="msg"><b>سؤال:</b> '+esc(k.question)+'<br><b>جواب:</b> '+esc(k.answer)+'</div>'+
+        '<br><button data-del-know="'+k.id+'">🗑️ حذف این جواب</button></div>';
+    }).join(""):"<p>هنوز چیزی یاد داده نشده است.</p>";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-del-know]"),function(btn){
+      btn.onclick=function(){
+        if(!confirm("این جواب یادگرفته‌شده حذف شود؟"))return;
+        btn.disabled=true;btn.textContent="در حال حذف…";
+        sbFetch("/rest/v1/knowledge?id=eq."+encodeURIComponent(btn.getAttribute("data-del-know")),
+          {method:"DELETE",prefer:"return=minimal"})
+        .then(function(r){if(!r.ok)throw new Error(r.status);loadKnowledge();})
+        .catch(function(){btn.disabled=false;btn.textContent="❌ حذف نشد؛ دوباره وارد شو";});
+      };
+    });
+  }).catch(function(){$("knowList").innerHTML="<p>❌ خواندن یادگرفته‌ها نشد؛ دوباره وارد شو.</p>";});
+}
 $("filter").onchange=render;$("q").oninput=render;
-$("refresh").onclick=function(){load();loadCard();loadPayments();};
+$("refresh").onclick=function(){load();loadCard();loadPayments();loadKnowledge();};
 $("logout").onclick=function(){token="";sessionStorage.removeItem("arsinAdminToken");location.reload();};
 if(token)show();
 </script></body></html>
