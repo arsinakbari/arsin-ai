@@ -606,7 +606,7 @@ footer a{color:var(--brand)}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۶.۰</span>
+    <span class="badge">نسخه ۶.۱</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -2135,7 +2135,7 @@ function smartBrain(text,cb){
 function smartBrainOnline(text,cb){
   if(isLocalIntent(text)||!navigator.onLine){cb(brain(text));return;}
   chatHistory.push({role:"user",content:text});
-  var msgs=[{role:"system",content:"تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. همیشه به فارسی روان و صمیمی جواب بده، مگر کاربر زبان دیگری بخواهد. اگر کاربر اشتباه تایپی داشت یا جمله‌اش ناقص بود، خودت منظورش را تحلیل کن و حدس بزن و بر همان اساس جواب بده؛ هرگز نگو نفهمیدم و کاربر را به گوگل نفرست. فقط اگر واقعاً چند معنی ممکن بود، کوتاه بپرس «یک بار دیگه بگو، منظورت اینه که…؟» و حدست را بگو. به هر سؤالی دقیق و مفید جواب بده؛ برای درس و مدرسه ساده و قدم‌به‌قدم توضیح بده. اگر چیزی را نمی‌دانی صادقانه بگو. جواب‌ها را کوتاه ولی کامل نگه دار. اشتراک‌های Arsin AI: معمولی رایگان (هر روز ۲ عکس و ۱ ویدیو)، پلاس ۵۰ هزار تومان (هر روز ۵۰ عکس و ۲۰ ویدیو)، پرو ۱۰۰ هزار تومان (هر روز ۱۰۰ عکس و ۵۰ ویدیو)، اولترا ۱۵۰ هزار تومان (هر روز ۱۵۰ عکس و ۱۰۰ ویدیو)؛ سهمیه همه پلن‌ها هر روز از نو پر می‌شود؛ چت و تماس در همه پلن‌ها رایگان است و سهمیه فقط برای ساخت عکس و ویدیو است. درباره اشتراک و قیمت خودت همین‌ها را بگو و کاربر را به بخش «پلن‌های Arsin AI» بالای صفحه و دکمه خرید راهنمایی کن؛ هرگز نگو به تیم زنگ بزن یا با پشتیبانی تماس بگیر، چون تیم و شماره‌ای وجود ندارد."+(window.__arsinUserName?(" اسم کاربر «"+window.__arsinUserName+"» است؛ او را با اسمش صدا کن و صمیمی باش."):"")}]
+  var msgs=[{role:"system",content:"تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. همیشه به فارسی روان و صمیمی جواب بده، مگر کاربر زبان دیگری بخواهد. اگر کاربر اشتباه تایپی داشت یا جمله‌اش ناقص بود، خودت منظورش را تحلیل کن و حدس بزن و بر همان اساس جواب بده؛ هرگز نگو نفهمیدم و کاربر را به گوگل نفرست. فقط اگر واقعاً چند معنی ممکن بود، کوتاه بپرس «یک بار دیگه بگو، منظورت اینه که…؟» و حدست را بگو. به هر سؤالی دقیق و مفید جواب بده؛ برای درس و مدرسه ساده و قدم‌به‌قدم توضیح بده. اگر چیزی را نمی‌دانی صادقانه بگو. جواب‌ها را کوتاه ولی کامل نگه دار. اشتراک‌های Arsin AI: معمولی رایگان (هر روز ۲ عکس و ۱ ویدیو)، پلاس ۵۰ هزار تومان (هر روز ۵۰ عکس و ۲۰ ویدیو)، پرو ۱۰۰ هزار تومان (هر روز ۱۰۰ عکس و ۵۰ ویدیو)، اولترا ۱۵۰ هزار تومان (هر روز ۱۵۰ عکس و ۱۰۰ ویدیو)؛ سهمیه همه پلن‌ها هر روز از نو پر می‌شود؛ چت و تماس در همه پلن‌ها رایگان است و سهمیه فقط برای ساخت عکس و ویدیو است. درباره اشتراک و قیمت خودت همین‌ها را بگو و کاربر را به بخش «پلن‌های Arsin AI» بالای صفحه و دکمه خرید راهنمایی کن؛ هرگز نگو به تیم زنگ بزن یا با پشتیبانی تماس بگیر، چون تیم و شماره‌ای وجود ندارد."+(window.__arsinUserName?(" اسم کاربر «"+window.__arsinUserName+"» است؛ او را با اسمش صدا کن و صمیمی باش."):"")+(window.__arsinCallMode?" الان در تماس صوتی هستی؛ حداکثر دو جمله کوتاه جواب بده.":"")}]
     .concat(chatHistory.slice(-4));
   aiChat(msgs,function(ans){
     if(ans){chatHistory.push({role:"assistant",content:ans});cb({text:ans});return;}
@@ -2292,6 +2292,9 @@ addMsg("bot","سلام! 👋 من Arsin AI هستم، ساخته آرسین اک
 /* ---------------- صدا ---------------- */
 var muted=false;
 var ttsAudio=null;
+var speakDoneCb=null,speakingNow=false;
+function finishSpeak(){var cb=speakDoneCb;speakDoneCb=null;speakingNow=false;var st=$("callStage");if(st)st.classList.remove("speaking");if(cb)cb();}
+function stopSpeaking(){if("speechSynthesis" in window)window.speechSynthesis.cancel();if(ttsAudio){try{ttsAudio.pause();ttsAudio.removeAttribute("src");}catch(e){}}finishSpeak();}
 function unlockAudio(){try{if(!ttsAudio)ttsAudio=new Audio();ttsAudio.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';var pr=ttsAudio.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}}
 function speechChunks(clean){
   var parts=clean.split(/(?<=[.!؟?؛\n])\s+/),chunks=[],cur="";
@@ -2306,41 +2309,42 @@ function speechChunks(clean){
 function speakOnline(clean,stage,onDone){
   var chunks=speechChunks(clean),i=0;
   stage.classList.add("speaking");
-  function providers(text){
-    return [
-      "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=fa&q="+encodeURIComponent(text),
-      "https://text.pollinations.ai/"+encodeURIComponent("به فارسی بخوان: "+text)+"?model=openai-audio&voice=nova",
-      "https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=fa&q="+encodeURIComponent(text)
-    ];
+  function fail(){
+    var cs=$("callStatus"),ov=$("callOverlay");
+    if(cs&&ov&&ov.classList.contains("open"))cs.textContent="صدا روی این گوشی در دسترس نیست";
+    finishSpeak();
   }
   function next(){
-    if(muted||i>=chunks.length){stage.classList.remove("speaking");if(onDone)onDone();return;}
-    var urls=providers(chunks[i++]),j=0,done=false;
-    function attempt(){
-      if(done||muted)return;
-      if(j>=urls.length){done=true;next();return;}
-      try{
-        if(!ttsAudio)ttsAudio=new Audio();
-        ttsAudio.pause();
-        ttsAudio.src=urls[j++];
-        var started=false;
-        var timer=setTimeout(function(){if(!started)attempt();},9000);
-        ttsAudio.onplaying=function(){started=true;clearTimeout(timer);};
-        ttsAudio.onended=function(){clearTimeout(timer);if(!done){done=true;next();}};
-        ttsAudio.onerror=function(){clearTimeout(timer);attempt();};
-        var pr=ttsAudio.play();
-        if(pr&&pr.catch)pr.catch(function(){clearTimeout(timer);attempt();});
-      }catch(e){attempt();}
-    }
-    attempt();
+    if(muted||i>=chunks.length){finishSpeak();return;}
+    var text=chunks[i++].slice(0,300);
+    var ctrl=(window.AbortController?new AbortController():null);
+    var timer=setTimeout(function(){if(ctrl)ctrl.abort();},12000);
+    fetch("https://utsvimdvoubtaomocoex.supabase.co/functions/v1/tts",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY},
+      body:JSON.stringify({text:text}),
+      signal:ctrl?ctrl.signal:undefined
+    }).then(function(r){clearTimeout(timer);if(!r.ok)throw new Error(r.status);return r.blob();})
+    .then(function(blob){
+      if(muted){finishSpeak();return;}
+      if(!blob||blob.size<500)throw new Error("empty");
+      if(!ttsAudio)ttsAudio=new Audio();
+      var url=URL.createObjectURL(blob);
+      ttsAudio.onended=function(){URL.revokeObjectURL(url);next();};
+      ttsAudio.onerror=function(){URL.revokeObjectURL(url);fail();};
+      ttsAudio.src=url;
+      var pr=ttsAudio.play();
+      if(pr&&pr.catch)pr.catch(function(){fail();});
+    }).catch(function(){clearTimeout(timer);if(!muted)fail();});
   }
   next();
 }
 function speak(text,onDone){
   var stage=$("callStage");
   if(muted){if(onDone)onDone();return;}
+  speakDoneCb=onDone||null;speakingNow=true;onDone=finishSpeak;
   var clean=String(text).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu,"").trim();
-  if(!clean){if(onDone)onDone();return;}
+  if(!clean){finishSpeak();return;}
   function go(){
     var faVoice=null;
     if("speechSynthesis" in window){
@@ -2357,7 +2361,7 @@ function speak(text,onDone){
         var u=new SpeechSynthesisUtterance(c);
         u.lang="fa-IR";u.rate=0.98;u.voice=faVoice;
         u.onstart=function(){spoke=true;stage.classList.add("speaking");};
-        if(idx===chunks.length-1)u.onend=u.onerror=function(){stage.classList.remove("speaking");if(onDone)onDone();};
+        if(idx===chunks.length-1)u.onend=u.onerror=function(){finishSpeak();};
         window.speechSynthesis.speak(u);
       });
       setTimeout(function(){
@@ -2378,7 +2382,7 @@ if("speechSynthesis" in window){window.speechSynthesis.getVoices();}
 /* ---------------- تماس ---------------- */
 var overlay=$("callOverlay"),statusEl=$("callStatus"),errorEl=$("callError"),
     transcriptEl=$("callTranscript"),videoEl=$("callVideo");
-var stream=null,recognition=null,listening=false,callOpen=false,wantVideo=false;
+var stream=null,recognition=null,listening=false,callOpen=false,wantVideo=false,listenRetries=0,listenTimer=null;
 
 function setStatus(s){statusEl.textContent=s;}
 function showError(s){errorEl.textContent=s;errorEl.classList.add("show");}
@@ -2435,7 +2439,10 @@ function stopListening(){
 }
 function answerInCall(text){
   setStatus("Arsin AI در حال فکر کردن است…");
+  window.__arsinCallMode=true;
   smartBrain(text,function(r){
+    window.__arsinCallMode=false;
+    var parts=String(r.text).split(/(?<=[.!؟?])\s+/);if(parts.length>2)r.text=parts.slice(0,2).join(" ");if(r.text.length>300)r.text=r.text.slice(0,300);
     if(window.__arsinLog)__arsinLog("message","🤖 تماس Arsin AI: "+r.text);
     if(!callOpen)return;
     setStatus("🔊 Arsin AI در حال حرف زدن است…");
@@ -2470,14 +2477,15 @@ function transcribeAudio(blob,gen){
     fd.append("file",blob,"voice."+ext);
     fd.append("model",models[mi++]);
     fd.append("language","fa");
-    fetch("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/audio/transcriptions",{method:"POST",body:fd})
-    .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+    var wctrl=(window.AbortController?new AbortController():null);var wtimer=setTimeout(function(){if(wctrl)wctrl.abort();},15000);
+    fetch("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/audio/transcriptions",{method:"POST",body:fd,signal:wctrl?wctrl.signal:undefined})
+    .then(function(r){clearTimeout(wtimer);if(!r.ok)throw new Error(r.status);return r.json();})
     .then(function(j){
       var t=j&&j.text?String(j.text).trim():"";
       if(t&&callOpen&&gen===callGeneration)answerInCall(t);
       else attempt();
     })
-    .catch(function(){attempt();});
+    .catch(function(){clearTimeout(wtimer);attempt();});
   }
   attempt();
 }
@@ -2515,14 +2523,25 @@ function startRecording(){
     setStatus("دکمه «حرف بزن» را بزن.");
   });
 }
+function scheduleRelisten(){
+  if(!callOpen||muted||speakingNow||recording)return;
+  if(listenRetries>=10){setStatus("دکمه «حرف بزن» را بزن.");return;}
+  listenRetries++;
+  clearTimeout(listenTimer);
+  listenTimer=setTimeout(function(){
+    if(callOpen&&!muted&&!speakingNow&&!listening&&!recording)startListening();
+  },600);
+}
 function startListening(){
+  if(muted)return;
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){startRecording();return;}
   clearError();
   try{
     recognition=new SR();
     recognition.lang="fa-IR";
-    recognition.interimResults=false;
+    recognition.interimResults=true;
+    try{recognition.continuous=true;}catch(e){}
     recognition.maxAlternatives=1;
     recognition.onstart=function(){
       listening=true;
@@ -2532,23 +2551,24 @@ function startListening(){
       setStatus("🎙️ گوش می‌دهم… فارسی حرف بزن.");
     };
     recognition.onresult=function(ev){
-      var said=ev.results[0][0].transcript;
+      var said="";
+      for(var ri=ev.resultIndex||0;ri<ev.results.length;ri++){if(ev.results[ri].isFinal)said+=ev.results[ri][0].transcript;}
+      said=said.trim();
+      if(!said)return;
+      listenRetries=0;
       stopListening();
       if(callOpen)answerInCall(said);
     };
     recognition.onerror=function(ev){
-      stopListening();
       var code=ev&&ev.error?ev.error:"";
+      stopListening();
       if(code==="not-allowed"||code==="service-not-allowed"||code==="network"){startRecording();return;}
-      else if(code==="no-speech")
-        showError("صدایی نشنیدم. دوباره دکمه «حرف بزن» را بزن و نزدیک میکروفون حرف بزن.");
-      else if(code==="audio-capture")
-        showError("میکروفونی پیدا نشد.");
-      else if(code!=="aborted")
-        showError("تشخیص گفتار متوقف شد. دکمه «حرف بزن» را دوباره بزن.");
+      if(code==="no-speech"||code==="aborted"){scheduleRelisten();return;}
+      if(code==="audio-capture")showError("میکروفونی پیدا نشد.");
+      else showError("تشخیص گفتار متوقف شد. دکمه «حرف بزن» را دوباره بزن.");
       setStatus("دکمه «حرف بزن» را بزن.");
     };
-    recognition.onend=function(){if(listening)stopListening();};
+    recognition.onend=function(){if(listening){stopListening();scheduleRelisten();}};
     recognition.start();
   }catch(e){
     stopListening();
@@ -2558,7 +2578,7 @@ function startListening(){
 }
 function openCall(video){
   callGeneration++;cancelRecording=false;
-  callOpen=true;wantVideo=video;
+  callOpen=true;wantVideo=video;listenRetries=0;
   muted=false;$("muteBtn").textContent="🔇 بی‌صدا";$("muteBtn").setAttribute("aria-pressed","false");
   unlockAudio();
   try{var AC=window.AudioContext||window.webkitAudioContext;if(AC){var ac=new AC();ac.resume();}}catch(e){}
@@ -2584,7 +2604,7 @@ function openCall(video){
 }
 function closeCall(){
   callGeneration++;cancelRecording=true;
-  callOpen=false;
+  callOpen=false;clearTimeout(listenTimer);speakDoneCb=null;speakingNow=false;
   if(recording&&mediaRecorder&&mediaRecorder.state==="recording"){try{mediaRecorder.stop();}catch(e){}}
   stopRecordingUI();
   stopListening();
@@ -2611,7 +2631,8 @@ $("muteBtn").addEventListener("click",function(){
   muted=!muted;
   $("muteBtn").setAttribute("aria-pressed",muted?"true":"false");
   $("muteBtn").textContent=muted?"🔊 صدا روشن":"🔇 بی‌صدا";
-  if(muted){if("speechSynthesis" in window)window.speechSynthesis.cancel();if(ttsAudio){ttsAudio.pause();}$("callStage").classList.remove("speaking");}
+  if(muted){stopSpeaking();setStatus("🔇 بی‌صدا شد؛ برای ادامه صدا را روشن کن.");}
+  else if(callOpen&&!speakingNow&&!listening&&!recording){listenRetries=0;setStatus("🎙️ گوش می‌دهم؛ حرف بزن.");startListening();}
 });
 $("callForm").addEventListener("submit",function(e){
   e.preventDefault();
