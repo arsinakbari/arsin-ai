@@ -134,6 +134,12 @@ $("otpVerifyBtn").onclick=function(){
     $("err").textContent="❌ کد درست نیست یا تمام شده؛ "+e.message+" — کد جدید بگیر.";
   });
 };
+function sessionExpired(){
+  token="";sessionStorage.removeItem("arsinAdminToken");
+  if(window.__autoRefresh){clearInterval(window.__autoRefresh);window.__autoRefresh=null;}
+  $("panel").classList.add("hidden");$("loginBox").classList.remove("hidden");
+  $("err").style.color="";$("err").textContent="نشست تموم شده، دوباره وارد شو";
+}
 function show(){
   $("loginBox").classList.add("hidden");$("panel").classList.remove("hidden");
   load();loadCard();loadPayments();loadKnowledge();loadBooks();
@@ -145,7 +151,7 @@ function load(){
   var h={"apikey":SB_KEY,"Authorization":"Bearer "+token};
   function get(q){
     return fetch(SB_URL+"/rest/v1/logs?"+q,{headers:h})
-      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});
+      .then(function(r){if(r.status===401)sessionExpired();if(!r.ok)throw new Error(r.status);return r.json();});
   }
   Promise.all([
     get("kind=eq.message&select=*&order=created_at.desc&limit=1000"),
@@ -184,7 +190,8 @@ function sbFetch(path,opts){
   if(opts.body)h["Content-Type"]="application/json";
   if(opts.prefer)h["Prefer"]=opts.prefer;
   if(opts.headers)for(var k in opts.headers)h[k]=opts.headers[k];
-  return fetch(SB_URL+path,{method:opts.method||"GET",headers:h,body:opts.body});
+  return fetch(SB_URL+path,{method:opts.method||"GET",headers:h,body:opts.body})
+    .then(function(r){if(r.status===401)sessionExpired();return r;});
 }
 function loadCard(){
   sbFetch("/rest/v1/payment_config?id=eq.1&select=*")
@@ -432,5 +439,16 @@ $("uploadBook").onclick=function(){
 $("filter").onchange=render;$("q").oninput=render;
 $("refresh").onclick=function(){load();loadCard();loadPayments();loadKnowledge();loadBooks();};
 $("logout").onclick=function(){token="";sessionStorage.removeItem("arsinAdminToken");location.reload();};
-if(token)show();
+if(token){
+  fetch(SB_URL+"/auth/v1/user",{headers:{"apikey":SB_KEY,"Authorization":"Bearer "+token}})
+  .then(function(r){
+    if(!r.ok)throw new Error(r.status);
+    return r.json();
+  })
+  .then(function(u){
+    if(!u||String(u.email||"").toLowerCase()!==ADMIN_EMAIL)throw new Error("not-admin");
+    show();
+  })
+  .catch(function(){sessionExpired();});
+}
 </script></body></html>
