@@ -606,7 +606,7 @@ footer a{color:var(--brand)}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۶.۷</span>
+    <span class="badge">نسخه ۶.۸</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -2031,10 +2031,11 @@ function aiChat(msgs,cb,visionOnly){
     {url:"https://utsvimdvoubtaomocoex.supabase.co/functions/v1/chat-proxy",model:"auto",sb:true},
     {url:"https://api.free.ai/v1/chat/completions",model:"auto",vision:true},
     {url:"https://api.free.ai/v1/chat/completions",model:"auto-fast"},
-    {url:"https://text.pollinations.ai/openai",model:"openai-fast"},
-    {url:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",model:"Qwen2.5-VL-72B-Instruct",vision:true},
     {url:"https://api.kilo.ai/api/gateway/chat/completions",model:"prime-intellect/intellect-4:free"},
-    {url:"https://api.llm7.io/v1/chat/completions",model:"gpt-oss:20b"},
+    {url:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",model:"Qwen3.8-27B"},
+    {url:"https://api.kilo.ai/api/gateway/chat/completions",model:"kilo-auto/free"},
+    {url:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",model:"gemma-4-26b-a4b"},
+    {url:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",model:"Qwen2.5-VL-72B-Instruct",vision:true},
     {url:"https://api.free.ai/v1/chat/completions",model:"auto-coding"}
   ];
   var __qText="";

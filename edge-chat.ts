@@ -12,9 +12,17 @@ function json(body: unknown, status = 200) {
     headers: { ...cors, "Content-Type": "application/json" },
   });
 }
-const FREE = { url: "https://api.free.ai/v1/chat/completions", model: "auto" };
-const FREE_FAST = { url: "https://api.free.ai/v1/chat/completions", model: "auto-fast" };
-const POLLI = { url: "https://text.pollinations.ai/openai", model: "openai-fast" };
+// Many free servers, raced in batches of 4 (tested 2026-12-26)
+const PROVIDERS = [
+  { url: "https://api.free.ai/v1/chat/completions", model: "auto" },
+  { url: "https://api.kilo.ai/api/gateway/chat/completions", model: "prime-intellect/intellect-4:free" },
+  { url: "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", model: "Qwen3.8-27B" },
+  { url: "https://api.free.ai/v1/chat/completions", model: "auto-fast" },
+  { url: "https://api.kilo.ai/api/gateway/chat/completions", model: "kilo-auto/free" },
+  { url: "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", model: "gemma-4-26b-a4b" },
+  { url: "https://api.free.ai/v1/chat/completions", model: "auto-coding" },
+  { url: "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", model: "Qwen2.5-VL-72B-Instruct" },
+];
 
 function goodAnswer(j: any): boolean {
   const ans = j?.choices?.[0]?.message?.content;
@@ -85,16 +93,12 @@ Deno.serve(async (req) => {
 
   for (let attempt = 0; attempt < 2; attempt++) {
     if (attempt > 0) await sleep(800);
-    // 1) Race free.ai auto (clean Persian Qwen) against Pollinations openai-fast.
-    try {
-      const j = await raceProviders([FREE, POLLI], messages, 10000);
-      return json(j);
-    } catch { /* fall through */ }
-    // 2) Then free.ai auto-fast.
-    try {
-      const j = await tryProvider(FREE_FAST, messages, 10000);
-      return json(j);
-    } catch { /* retry whole race once */ }
+    for (let i = 0; i < PROVIDERS.length; i += 4) {
+      try {
+        const j = await raceProviders(PROVIDERS.slice(i, i + 4), messages, 10000);
+        return json(j);
+      } catch { /* next batch */ }
+    }
   }
   return json({ error: "all-providers-failed" }, 502);
 });
