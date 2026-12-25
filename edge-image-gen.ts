@@ -40,6 +40,26 @@ async function claimImageQuota(email: string) {
   if (claimed !== true) return { ok: false, status: 403, error: "quota-exceeded", message: "سهمیه امروز عکست تموم شده؛ باید اشتراک داشته باشید" };
   return { ok: true, owner: false, day };
 }
+function bytesToDataUrl(buf: Uint8Array, mime = "image/jpeg") {
+  let bin = "";
+  for (let i = 0; i < buf.length; i += 32768) {
+    bin += String.fromCharCode(...buf.subarray(i, i + 32768));
+  }
+  return "data:" + mime + ";base64," + btoa(bin);
+}
+function isJpeg(buf: Uint8Array) {
+  return buf.length > 20000 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+}
+async function fetchSana(prompt: string, width: number, height: number) {
+  const url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt) +
+    "?model=sana&width=" + width + "&height=" + height +
+    "&seed=" + Math.floor(Math.random() * 1e9) + "&nologo=true";
+  const r = await fetch(url, { signal: AbortSignal.timeout(60000) });
+  if (!r.ok) throw new Error("sana-" + r.status);
+  const buf = new Uint8Array(await r.arrayBuffer());
+  if (!isJpeg(buf)) throw new Error("sana-invalid-image");
+  return buf;
+}
 async function releaseImageQuota(email: string, day: string, owner?: boolean) {
   if (owner) return;
   const base = Deno.env.get("SUPABASE_URL") || "https://utsvimdvoubtaomocoex.supabase.co";
@@ -69,7 +89,6 @@ Deno.serve(async (req) => {
   const userJson = await userRes.json().catch(() => null);
   if (!userJson || !userJson.id) return json({ error: "login-required" }, 401);
   const key = Deno.env.get("POLLINATIONS_KEY") || "";
-  if (!key) return json({ error: "not-configured" }, 503);
   let body: { prompt?: string; width?: number; height?: number };
   try { body = await req.json(); } catch { return json({ error: "bad-json" }, 400); }
   const prompt = String(body.prompt || "").slice(0, 1200).trim();
@@ -103,19 +122,35 @@ Deno.serve(async (req) => {
       }
     } catch { /* fall through to free model */ }
   }
-  const url = "https://gen.pollinations.ai/image/" + encodeURIComponent(prompt) +
-    "?model=z-image&width=" + width + "&height=" + height +
-    "&nologo=true&seed=" + Math.floor(Math.random() * 1e9);
-  const r = await fetch(url, { headers: { Authorization: "Bearer " + key } });
-  if (!r.ok) {
-    const t = await r.text();
+  let lastStatus = 0;
+  let lastDetail = "";
+  if (key) {
+    try {
+      const url = "https://gen.pollinations.ai/image/" + encodeURIComponent(prompt) +
+        "?model=z-image&width=" + width + "&height=" + height +
+        "&nologo=true&seed=" + Math.floor(Math.random() * 1e9);
+      const r = await fetch(url, {
+        headers: { Authorization: "Bearer " + key },
+        signal: AbortSignal.timeout(30000),
+      });
+      if (r.ok) {
+        const buf = new Uint8Array(await r.arrayBuffer());
+        if (isJpeg(buf)) return json({ image: bytesToDataUrl(buf), model: "z-image-turbo" });
+        lastDetail = "z-image-invalid-image";
+      } else {
+        lastStatus = r.status;
+        lastDetail = (await r.text()).slice(0, 200);
+      }
+    } catch (e) {
+      lastDetail = String(e).slice(0, 200);
+    }
+  }
+  /* مسیر رایگان سمت سرور؛ شبکه کاربر لازم نیست به Pollinations برسد */
+  try {
+    const buf = await fetchSana(prompt, width, height);
+    return json({ image: bytesToDataUrl(buf), model: "sana-server" });
+  } catch (e) {
     await releaseImageQuota(userJson.email || "", quota.day, quota.owner);
-    return json({ error: "gen-failed", status: r.status, detail: t.slice(0, 200) }, 502);
+    return json({ error: "gen-failed", status: lastStatus, detail: (lastDetail + " | " + String(e)).slice(0, 200) }, 502);
   }
-  const buf = new Uint8Array(await r.arrayBuffer());
-  let bin = "";
-  for (let i = 0; i < buf.length; i += 32768) {
-    bin += String.fromCharCode(...buf.subarray(i, i + 32768));
-  }
-  return json({ image: "data:image/jpeg;base64," + btoa(bin), model: "z-image-turbo" });
 });

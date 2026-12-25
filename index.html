@@ -606,7 +606,7 @@ footer a{color:var(--brand)}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۶.۸</span>
+    <span class="badge">نسخه ۶.۹</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -1547,7 +1547,7 @@ function generateImage(newVariant){
     var left=waits[Math.min(round,waits.length-1)];
     round++;
     var iv=setInterval(function(){
-      $("imgStatus").textContent="⏳ سرور عکس شلوغه؛ "+toFa(left)+" ثانیه دیگر خودم دوباره تلاش می‌کنم (تلاش "+toFa(round+1)+")…";
+      $("imgStatus").textContent="⏳ دارم دوباره تلاش می‌کنم؛ "+toFa(left)+" ثانیه دیگر (تلاش "+toFa(round+1)+")…";
       left--;
       if(left<0){clearInterval(iv);tryLoad();}
     },1000);
@@ -1556,9 +1556,9 @@ function generateImage(newVariant){
     var refresh=window.__arsinRefreshSession?window.__arsinRefreshSession():Promise.resolve(null);
     refresh.then(function(session){
       if(!session||!session.access_token){cb(false);return;}
-      $("imgStatus").textContent="🎨 دارم با مدل حرفه‌ای عکس می‌سازم…";
+      $("imgStatus").textContent="🎨 دارم عکس می‌سازم… اگه طول کشید سرور داره مسیر دیگه‌ای رو امتحان می‌کنه.";
       var ctrl=("AbortController" in window)?new AbortController():null;
-      var killer=ctrl?setTimeout(function(){ctrl.abort();},35000):null;
+      var killer=ctrl?setTimeout(function(){ctrl.abort();},120000):null;
       fetch("https://utsvimdvoubtaomocoex.supabase.co/functions/v1/image-gen",{
         method:"POST",
         headers:{"Content-Type":"application/json","apikey":SB_KEY,"Authorization":"Bearer "+session.access_token},
@@ -1569,7 +1569,7 @@ function generateImage(newVariant){
         return r.json().catch(function(){return{};}).then(function(j){
           if(r.status===403||j.error==="quota-exceeded"){cb("quota");return;}
           if(!r.ok||!j.image)throw new Error(j.error||r.status);
-          finishOk(j.image,true);cb(true);
+          finishOk(j.image,j.model!=="sana-server");cb(true);
         });
       }).catch(function(){if(killer)clearTimeout(killer);cb(false);});
     }).catch(function(){cb(false);});
