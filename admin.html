@@ -46,9 +46,14 @@ h2{font-size:17px;margin:22px 0 10px}
   <h2>👀 بازدیدها و پیام‌ها</h2>
  <div class="stats"><div class="stat"><b id="stVisit">۰</b>بازدید</div>
  <div class="stat"><b id="stMsg">۰</b>پیام</div><div class="stat"><b id="stUser">۰</b>کاربر (نشست)</div></div>
+ <div class="stats"><div class="stat"><b id="stTodayVisit">۰</b>بازدید امروز</div>
+ <div class="stat"><b id="stTodayMsg">۰</b>پیام امروز</div><div class="stat"><b id="stCallBuy">۰</b>تماس / خرید (آخرین‌ها)</div></div>
  <div class="row"><select id="filter"><option value="">همه</option><option value="visit">فقط بازدید</option><option value="message">فقط پیام</option><option value="buy">💳 درخواست خرید اشتراک</option></select>
  <input id="q" placeholder="جستجو در پیام یا گوشی…"><button id="refresh">🔄 تازه‌سازی</button><button id="logout">خروج</button></div>
  <div id="list"></div>
+ <h2>🧠 چیزهایی که مردم یاد داده‌اند (<span id="knowCount">۰</span>)</h2>
+ <div id="knowList"><p>در حال خواندن…</p></div>
+ <p class="hint2">اگر کسی جواب اشتباه یا بد یاد داده، با دکمه حذف پاکش کن تا دیگر به کسی گفته نشود.</p>
 </div></div>
 <script>
 var SB_URL="https://utsvimdvoubtaomocoex.supabase.co";
@@ -133,9 +138,9 @@ function sessionExpired(){
 }
 function show(){
   $("loginBox").classList.add("hidden");$("panel").classList.remove("hidden");
-  load();loadCard();loadPayments();
+  load();loadCard();loadPayments();loadStats();loadKnowledgeAdmin();
   if(!window.__autoRefresh)window.__autoRefresh=setInterval(function(){
-    if(token){load();loadPayments();}
+    if(token){load();loadPayments();loadStats();}
   },15000);
 }
 function load(){
@@ -163,9 +168,10 @@ function load(){
 }
 function render(){
   var f=$("filter").value,q=$("q").value.trim();
-  $("stVisit").textContent=fa(logs.filter(function(l){return l.kind==="visit"}).length);
-  $("stMsg").textContent=fa(logs.filter(function(l){return l.kind==="message"}).length);
   $("stUser").textContent=fa(new Set(logs.map(function(l){return l.session_id})).size);
+  var calls=logs.filter(function(l){return (l.message||"").indexOf("🎙️")===0;}).length;
+  var buys=logs.filter(function(l){return (l.message||"").indexOf("💳")===0;}).length;
+  $("stCallBuy").textContent=fa(calls)+" / "+fa(buys);
   var rows=logs.filter(function(l){return(!f||(f==="buy"?(l.message||"").indexOf("💳")===0:l.kind===f))&&(!q||(l.message+" "+(l.user_name||"")+" "+(l.user_email||"")+" "+l.device+" "+l.user_agent).indexOf(q)>-1);});
   $("list").innerHTML=rows.length?rows.map(function(l){
     var d=new Date(l.created_at).toLocaleString("fa-IR");
@@ -266,8 +272,60 @@ function rejectPay(id){
     {method:"PATCH",prefer:"return=minimal",body:JSON.stringify({status:"rejected"})})
   .then(function(){loadPayments();}).catch(function(){});
 }
+
+function countLogs(query){
+  return sbFetch("/rest/v1/logs?select=id&"+query,
+    {headers:{"Prefer":"count=exact","Range":"0-0"}})
+  .then(function(r){
+    var cr=r.headers.get("content-range")||"";
+    var total=parseInt(cr.split("/")[1],10);
+    return isNaN(total)?null:total;
+  }).catch(function(){return null;});
+}
+function loadStats(){
+  var tehranNow=new Date(Date.now()+3.5*3600*1000);
+  var midnightTehranUtc=Date.UTC(tehranNow.getUTCFullYear(),tehranNow.getUTCMonth(),tehranNow.getUTCDate())-3.5*3600*1000;
+  var since=encodeURIComponent(new Date(midnightTehranUtc).toISOString());
+  Promise.all([
+    countLogs("kind=eq.visit"),countLogs("kind=eq.message"),
+    countLogs("kind=eq.visit&created_at=gte."+since),
+    countLogs("kind=eq.message&created_at=gte."+since)
+  ]).then(function(v){
+    if(v[0]!=null)$("stVisit").textContent=fa(v[0]);
+    if(v[1]!=null)$("stMsg").textContent=fa(v[1]);
+    if(v[2]!=null)$("stTodayVisit").textContent=fa(v[2]);
+    if(v[3]!=null)$("stTodayMsg").textContent=fa(v[3]);
+  });
+}
+function loadKnowledgeAdmin(){
+  sbFetch("/rest/v1/knowledge?select=id,question,answer,created_at&order=created_at.desc&limit=200")
+  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+  .then(function(rows){
+    $("knowCount").textContent=fa(rows.length);
+    $("knowList").innerHTML=rows.length?rows.map(function(k){
+      var d=k.created_at?new Date(k.created_at).toLocaleString("fa-IR"):"";
+      return '<div class="log"><div class="meta"><span class="badge">🧠 یادگرفته</span> '+esc(d)+'</div>'+
+        '<div class="msg">❓ '+esc(k.question)+'<br>💬 '+esc(k.answer)+'</div>'+
+        '<br><button data-delknow="'+k.id+'">🗑️ حذف این آموخته</button></div>';
+    }).join(""):"<p>هنوز کسی چیزی یاد نداده است.</p>";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-delknow]"),function(btn){
+      btn.onclick=function(){
+        if(!confirm("این آموخته حذف شود؟"))return;
+        btn.disabled=true;btn.textContent="در حال حذف…";
+        sbFetch("/rest/v1/knowledge?id=eq."+encodeURIComponent(btn.getAttribute("data-delknow")),
+          {method:"DELETE",prefer:"return=minimal"})
+        .then(function(r){
+          if(!r.ok)throw new Error(r.status);
+          loadKnowledgeAdmin();
+        }).catch(function(e){
+          btn.disabled=false;btn.textContent="❌ حذف نشد ("+e.message+")؛ دوباره بزن";
+        });
+      };
+    });
+  }).catch(function(){$("knowList").innerHTML="<p>❌ خواندن آموخته‌ها نشد؛ دوباره وارد شو.</p>";});
+}
 $("filter").onchange=render;$("q").oninput=render;
-$("refresh").onclick=function(){load();loadCard();loadPayments();};
+$("refresh").onclick=function(){load();loadCard();loadPayments();loadStats();loadKnowledgeAdmin();};
 $("logout").onclick=function(){token="";sessionStorage.removeItem("arsinAdminToken");location.reload();};
 if(token){
   fetch(SB_URL+"/auth/v1/user",{headers:{"apikey":SB_KEY,"Authorization":"Bearer "+token}})

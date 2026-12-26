@@ -592,7 +592,7 @@ footer a{color:var(--brand)}
   .msg.user{max-width:88%}
 }
 
-/* v7.10 LTR/mobile layout: grid bars, nothing clipped at the edge */
+/* v7.11 LTR/mobile layout: grid bars, nothing clipped at the edge */
 html,body{overflow-x:clip;max-width:100%}
 .wrap,.creator,.top-actions,.quickbar,.chips,#chat,.composer{min-width:0;max-width:100%}
 img,video,canvas,pre,table{max-width:100%}
@@ -641,7 +641,7 @@ img,video,canvas,pre,table{max-width:100%}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge" id="versionBadge">نسخه ۷.۱۰</span>
+    <span class="badge" id="versionBadge">نسخه ۷.۱۱</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -740,6 +740,10 @@ img,video,canvas,pre,table{max-width:100%}
           <button class="chip" type="button">🧬 کوئیز زیست شروع کن</button>
           <button class="chip" type="button">🕐 ساعت ایران چنده؟</button>
           <button class="chip" type="button">🧮 ۴۵ × ۱۲ چنده؟</button>
+          <button class="chip" type="button">📚 فصل دوم مطالعات اجتماعی هشتم رو توضیح بده</button>
+          <button class="chip" type="button">🔢 عدد اول چیه؟ مثال بزن</button>
+          <button class="chip" type="button">🧪 فتوسنتز چیه؟</button>
+          <button class="chip" type="button">📐 قضیه فیثاغورس رو توضیح بده</button>
         </div>
         <div class="messages" id="messages" aria-live="polite"></div>
         <div class="attach-tray" id="attachTray" aria-label="عکس‌های پیوست‌شده"></div>
@@ -2349,6 +2353,34 @@ function fetchNewsContext(text,cb){
   }
   attempt(1); /* یک بار تلاش دوباره اگر اتصال قطع شد یا خبر خالی آمد */
 }
+
+/* پاسخ‌های آماده آفلاین/دمو برای سؤال‌های پرتکرار امتحانی؛ وقتی اینترنت نیست یا سرورها جواب نمی‌دهند */
+var OFFLINE_QA=[
+ {k:["عدد اول"],a:"عدد اول عددی بزرگ‌تر از ۱ است که فقط دو مقسوم‌علیه دارد: ۱ و خودش. مثال: ۲، ۳، ۵، ۷، ۱۱، ۱۳. عدد ۱ اول نیست و ۲ تنها عدد اولِ زوج است."},
+ {k:["فتوسنتز","فوتوسنتز"],a:"فتوسنتز یعنی گیاه با نور خورشید، آب و دی‌اکسید کربن، غذا (قند) می‌سازد و اکسیژن آزاد می‌کند. این کار در برگ و داخل کلروپلاست انجام می‌شود."},
+ {k:["فیثاغورس"],a:"قضیه فیثاغورس: در مثلث قائم‌الزاویه، مربع وتر برابر مجموع مربع‌های دو ضلع دیگر است: a²+b²=c². مثال: ضلع‌های ۳ و ۴، وتر می‌شود ۵ چون ۹+۱۶=۲۵."},
+ {k:["چرخه آب"],a:"چرخه آب: آب دریا و زمین با گرمای خورشید بخار می‌شود (تبخیر)، در آسمان سرد و به ابر تبدیل می‌شود (میعان)، به صورت باران یا برف می‌بارد (بارش) و دوباره در رود و دریا جمع می‌شود."},
+ {k:["سلول"],a:"سلول کوچک‌ترین واحد سازنده موجود زنده است. بخش‌های اصلی سلول جانوری: غشا، سیتوپلاسم و هسته. سلول گیاهی علاوه بر این‌ها دیواره سلولی و کلروپلاست هم دارد."},
+ {k:["قانون اول نیوتن","قانون نیوتن"],a:"قانون اول نیوتن (لختی): جسم ساکن ساکن می‌ماند و جسم متحرک با سرعت ثابت به حرکت ادامه می‌دهد، مگر نیرویی به آن وارد شود."},
+ {k:["گرانش","جاذبه زمین"],a:"گرانش نیرویی است که زمین همه اجسام را به سمت خودش می‌کشد؛ برای همین چیزها به زمین می‌افتند و ما روی زمین می‌مانیم."},
+ {k:["پایتخت ایران"],a:"پایتخت ایران تهران است."},
+ {k:["دوران زمین","چرخش زمین"],a:"زمین در ۲۴ ساعت یک بار دور خودش می‌چرخد و شب و روز درست می‌شود؛ در ۳۶۵ روز هم یک بار دور خورشید می‌چرخد و فصل‌ها درست می‌شوند."},
+ {k:["معادله درجه اول","معادله"],a:"برای حل معادله درجه اول، مجهول را یک طرف و عددها را طرف دیگر می‌بریم. مثال: x+۵=۱۲ پس x=۱۲−۵=۷."},
+ {k:["درصد"],a:"درصد یعنی از هر ۱۰۰ تا چند تا. مثال: ۲۰٪ از ۵۰ می‌شود ۱۰، چون ۵۰×۲۰÷۱۰۰=۱۰."},
+ {k:["کسر"],a:"کسر از صورت (بالا) و مخرج (پایین) ساخته می‌شود؛ مخرج می‌گوید کل به چند قسمت مساوی تقسیم شده و صورت می‌گوید چند قسمت را برداشته‌ایم. مثال: ۳/۴ یعنی ۳ قسمت از ۴ قسمت."},
+ {k:["جدول تناوبی"],a:"جدول تناوبی جدول مرتب عنصرهاست که مندلیف آن را ساخت؛ عنصرها بر اساس عدد اتمی (تعداد پروتون) کنار هم چیده شده‌اند. مثال: هیدروژن عدد اتمی ۱ و اکسیژن ۸ دارد."},
+ {k:["اسم و فعل","فعل چیه","اسم چیه"],a:"اسم کلمه‌ای است که نام شخص، چیز یا جایی را می‌گوید؛ مثل کتاب و تهران. فعل انجام شدن کاری یا حالتی را نشان می‌دهد؛ مثل رفت، می‌خواند، است."}
+];
+function offlineAnswer(text){
+  var t=normFa(text);
+  for(var i=0;i<OFFLINE_QA.length;i++){
+    for(var j=0;j<OFFLINE_QA[i].k.length;j++){
+      if(t.indexOf(normFa(OFFLINE_QA[i].k[j]))>-1)
+        return "📴 حالت آفلاین/دمو:\n"+OFFLINE_QA[i].a;
+    }
+  }
+  return "";
+}
 function smartBrain(text,cb){
   if(teachKnowledge(text,cb))return;
   if(newsQuery(text)){smartBrainOnline(text,cb);return;}
@@ -2357,10 +2389,12 @@ function smartBrain(text,cb){
      نباید جلوتر از کتاب بیاید و جواب اشتباهِ کسی را به همه بدهد */
   var pq=parseBookQuery(text);
   if(pq.subject||pq.grade||/امتحان|کتاب درسی/.test(text)){smartBrainOnline(text,cb);return;}
+  if(!navigator.onLine){var oa0=offlineAnswer(text);if(oa0){cb({text:oa0});return;}}
   loadKnowledge(function(rows){var ka=knowledgeAnswer(text,rows);if(ka){cb({text:ka});return;}smartBrainOnline(text,cb);});
 }
 function smartBrainOnline(text,cb){
-  if((isLocalIntent(text)&&!newsQuery(text))||!navigator.onLine){cb(brain(text));return;}
+  if(!navigator.onLine){var oa=offlineAnswer(text);cb(oa?{text:oa}:brain(text));return;}
+  if(isLocalIntent(text)&&!newsQuery(text)){cb(brain(text));return;}
   fetchNewsContext(text,function(newsCtx){
   fetchBookContext(newsCtx?"":text,function(bookCtx){
   chatHistory.push({role:"user",content:text});
@@ -2374,7 +2408,8 @@ function smartBrainOnline(text,cb){
       aiChat(msgs,function(ans2){
         if(ans2&&newsCtx)ans2=stripNoAccess(ans2);
         if(ans2){chatHistory.push({role:"assistant",content:ans2});cb({text:ans2});return;}
-        cb({text:"یک بار دیگه بگو 🤔 شاید اشتباه نوشتی؛ ساده‌تر بنویس تا دقیق بفهمم چی می‌گی."});
+        var oa2=offlineAnswer(text);
+        cb({text:oa2||"یک بار دیگه بگو 🤔 شاید اشتباه نوشتی؛ ساده‌تر بنویس تا دقیق بفهمم چی می‌گی."});
       });
     },2000+Math.random()*2000);
   });
@@ -3976,16 +4011,16 @@ var LANGS=[["fa","فارسی"],["en","English"],["ar","العربية"],["tr","T
 var SPEECH={fa:"fa-IR",en:"en-US",ar:"ar-SA",tr:"tr-TR",ru:"ru-RU",zh:"zh-CN",es:"es-ES",fr:"fr-FR",de:"de-DE",hi:"hi-IN"};
 var NAMES={fa:"Persian (فارسی)",en:"English",ar:"Arabic (العربية)",tr:"Turkish (Türkçe)",ru:"Russian (Русский)",zh:"Chinese (中文)",es:"Spanish (Español)",fr:"French (Français)",de:"German (Deutsch)",hi:"Hindi (हिन्दी)"};
 var T={
-fa:{creator:"سازنده:",version:"نسخه ۷.۱۰",settings:"⚙️ تنظیمات",settingsTitle:"⚙️ تنظیمات",settingsSub:"زبان برنامه و جواب هوش مصنوعی",close:"✕ بستن",convs:"☰ گفتگوها",newChat:"➕ گفتگوی جدید",login:"👤 ورود",logout:"خروج",voice:"📞 تماس صوتی",video:"📹 تماس تصویری",image:"🎨 ساخت عکس",videoZoom:"🎬 ویدیوی زوم روی عکس",plans:"⭐ پلن‌ها",tools:"🧰 ابزارها",install:"📱 نصب روی گوشی",apk:"⬇️ دانلود APK",hero:"سلام! من Arsin AI هستم 👋 پیامت رو بنویس، عکس بساز یا تماس بگیر.",chatTitle:"چت فارسی",chatSub:"فارسی بنویس؛ مثلاً «یه ایده سریال احساسی بده» یا «۱۲ × ۸ چنده؟»",placeholder:"پیامت رو بنویس…",send:"ارسال",plansTitle:"⭐ پلن‌های Arsin AI"},
-en:{creator:"Creator:",version:"Version 7.10",settings:"⚙️ Settings",settingsTitle:"⚙️ Settings",settingsSub:"App and AI reply language",close:"✕ Close",convs:"☰ Chats",newChat:"➕ New chat",login:"👤 Log in",logout:"Log out",voice:"📞 Voice call",video:"📹 Video call",image:"🎨 Create image",videoZoom:"🎬 Zoom video on image",plans:"⭐ Plans",tools:"🧰 Tools",install:"📱 Install on phone",apk:"⬇️ Download APK",hero:"Hi! I'm Arsin AI 👋 Write a message, create an image, or call.",chatTitle:"Chat",chatSub:"Write in English; e.g. “Give me a story idea” or “What is 12 × 8?”",placeholder:"Write your message…",send:"Send",plansTitle:"⭐ Arsin AI Plans"},
-ar:{creator:"المبدع:",version:"الإصدار 7.10",settings:"⚙️ الإعدادات",settingsTitle:"⚙️ الإعدادات",settingsSub:"لغة التطبيق ورد الذكاء الاصطناعي",close:"✕ إغلاق",convs:"☰ المحادثات",newChat:"➕ محادثة جديدة",login:"👤 تسجيل الدخول",logout:"تسجيل الخروج",voice:"📞 مكالمة صوتية",video:"📹 مكالمة فيديو",image:"🎨 إنشاء صورة",videoZoom:"🎬 فيديو تقريب على صورة",plans:"⭐ الخطط",tools:"🧰 الأدوات",install:"📱 التثبيت على الهاتف",apk:"⬇️ تنزيل APK",hero:"مرحبًا! أنا Arsin AI 👋 اكتب رسالة أو أنشئ صورة أو اتصل.",chatTitle:"المحادثة",chatSub:"اكتب بالعربية؛ مثلًا «أعطني فكرة قصة»",placeholder:"اكتب رسالتك…",send:"إرسال",plansTitle:"⭐ خطط Arsin AI"},
-tr:{creator:"Yaratıcı:",version:"Sürüm 7.10",settings:"⚙️ Ayarlar",settingsTitle:"⚙️ Ayarlar",settingsSub:"Uygulama ve AI yanıt dili",close:"✕ Kapat",convs:"☰ Sohbetler",newChat:"➕ Yeni sohbet",login:"👤 Giriş yap",logout:"Çıkış",voice:"📞 Sesli arama",video:"📹 Görüntülü arama",image:"🎨 Görsel oluştur",videoZoom:"🎬 Görselde yakınlaştırma videosu",plans:"⭐ Planlar",tools:"🧰 Araçlar",install:"📱 Telefona kur",apk:"⬇️ APK indir",hero:"Merhaba! Ben Arsin AI 👋 Mesaj yaz, görsel oluştur veya ara.",chatTitle:"Sohbet",chatSub:"Türkçe yaz; örn. “Bir hikâye fikri ver”",placeholder:"Mesajını yaz…",send:"Gönder",plansTitle:"⭐ Arsin AI Planları"},
-ru:{creator:"Создатель:",version:"Версия 7.10",settings:"⚙️ Настройки",settingsTitle:"⚙️ Настройки",settingsSub:"Язык приложения и ответов ИИ",close:"✕ Закрыть",convs:"☰ Чаты",newChat:"➕ Новый чат",login:"👤 Войти",logout:"Выйти",voice:"📞 Голосовой звонок",video:"📹 Видеозвонок",image:"🎨 Создать изображение",videoZoom:"🎬 Видео-зум на изображении",plans:"⭐ Тарифы",tools:"🧰 Инструменты",install:"📱 Установить на телефон",apk:"⬇️ Скачать APK",hero:"Привет! Я Arsin AI 👋 Напишите сообщение, создайте изображение или позвоните.",chatTitle:"Чат",chatSub:"Пишите по-русски; например «Дай идею рассказа»",placeholder:"Напишите сообщение…",send:"Отправить",plansTitle:"⭐ Тарифы Arsin AI"},
-zh:{creator:"创作者：",version:"版本 7.10",settings:"⚙️ 设置",settingsTitle:"⚙️ 设置",settingsSub:"应用和 AI 回复语言",close:"✕ 关闭",convs:"☰ 对话",newChat:"➕ 新对话",login:"👤 登录",logout:"退出",voice:"📞 语音通话",video:"📹 视频通话",image:"🎨 生成图片",videoZoom:"🎬 图片缩放视频",plans:"⭐ 套餐",tools:"🧰 工具",install:"📱 安装到手机",apk:"⬇️ 下载 APK",hero:"你好！我是 Arsin AI 👋 写消息、生成图片或通话。",chatTitle:"聊天",chatSub:"用中文写；例如“给我一个故事创意”",placeholder:"写下你的消息…",send:"发送",plansTitle:"⭐ Arsin AI 套餐"},
-es:{creator:"Creador:",version:"Versión 7.10",settings:"⚙️ Ajustes",settingsTitle:"⚙️ Ajustes",settingsSub:"Idioma de la app y de la IA",close:"✕ Cerrar",convs:"☰ Chats",newChat:"➕ Nuevo chat",login:"👤 Iniciar sesión",logout:"Cerrar sesión",voice:"📞 Llamada de voz",video:"📹 Videollamada",image:"🎨 Crear imagen",videoZoom:"🎬 Video zoom en imagen",plans:"⭐ Planes",tools:"🧰 Herramientas",install:"📱 Instalar en el teléfono",apk:"⬇️ Descargar APK",hero:"¡Hola! Soy Arsin AI 👋 Escribe un mensaje, crea una imagen o llama.",chatTitle:"Chat",chatSub:"Escribe en español; p. ej. «Dame una idea de historia»",placeholder:"Escribe tu mensaje…",send:"Enviar",plansTitle:"⭐ Planes de Arsin AI"},
-fr:{creator:"Créateur :",version:"Version 7.10",settings:"⚙️ Paramètres",settingsTitle:"⚙️ Paramètres",settingsSub:"Langue de l'app et de l'IA",close:"✕ Fermer",convs:"☰ Discussions",newChat:"➕ Nouvelle discussion",login:"👤 Se connecter",logout:"Se déconnecter",voice:"📞 Appel vocal",video:"📹 Appel vidéo",image:"🎨 Créer une image",videoZoom:"🎬 Vidéo zoom sur image",plans:"⭐ Formules",tools:"🧰 Outils",install:"📱 Installer sur le téléphone",apk:"⬇️ Télécharger l'APK",hero:"Bonjour ! Je suis Arsin AI 👋 Écrivez un message, créez une image ou appelez.",chatTitle:"Discussion",chatSub:"Écrivez en français ; ex. « Donne-moi une idée d'histoire »",placeholder:"Écrivez votre message…",send:"Envoyer",plansTitle:"⭐ Formules Arsin AI"},
-de:{creator:"Ersteller:",version:"Version 7.10",settings:"⚙️ Einstellungen",settingsTitle:"⚙️ Einstellungen",settingsSub:"Sprache der App und der KI-Antworten",close:"✕ Schließen",convs:"☰ Chats",newChat:"➕ Neuer Chat",login:"👤 Anmelden",logout:"Abmelden",voice:"📞 Sprachanruf",video:"📹 Videoanruf",image:"🎨 Bild erstellen",videoZoom:"🎬 Zoom-Video auf Bild",plans:"⭐ Tarife",tools:"🧰 Werkzeuge",install:"📱 Auf dem Handy installieren",apk:"⬇️ APK herunterladen",hero:"Hallo! Ich bin Arsin AI 👋 Schreib eine Nachricht, erstelle ein Bild oder rufe an.",chatTitle:"Chat",chatSub:"Schreib auf Deutsch; z. B. „Gib mir eine Geschichtenidee“",placeholder:"Schreib deine Nachricht…",send:"Senden",plansTitle:"⭐ Arsin AI Tarife"},
-hi:{creator:"निर्माता:",version:"संस्करण 7.10",settings:"⚙️ सेटिंग्स",settingsTitle:"⚙️ सेटिंग्स",settingsSub:"ऐप और AI जवाब की भाषा",close:"✕ बंद करें",convs:"☰ चैट",newChat:"➕ नई चैट",login:"👤 लॉग इन",logout:"लॉग आउट",voice:"📞 वॉयस कॉल",video:"📹 वीडियो कॉल",image:"🎨 छवि बनाएं",videoZoom:"🎬 छवि पर ज़ूम वीडियो",plans:"⭐ प्लान",tools:"🧰 टूल्स",install:"📱 फ़ोन पर इंस्टॉल करें",apk:"⬇️ APK डाउनलोड",hero:"नमस्ते! मैं Arsin AI हूँ 👋 संदेश लिखें, छवि बनाएं या कॉल करें।",chatTitle:"चैट",chatSub:"हिन्दी में लिखें; जैसे «एक कहानी का विचार दो»",placeholder:"अपना संदेश लिखें…",send:"भेजें",plansTitle:"⭐ Arsin AI प्लान"}
+fa:{creator:"سازنده:",version:"نسخه ۷.۱۱",settings:"⚙️ تنظیمات",settingsTitle:"⚙️ تنظیمات",settingsSub:"زبان برنامه و جواب هوش مصنوعی",close:"✕ بستن",convs:"☰ گفتگوها",newChat:"➕ گفتگوی جدید",login:"👤 ورود",logout:"خروج",voice:"📞 تماس صوتی",video:"📹 تماس تصویری",image:"🎨 ساخت عکس",videoZoom:"🎬 ویدیوی زوم روی عکس",plans:"⭐ پلن‌ها",tools:"🧰 ابزارها",install:"📱 نصب روی گوشی",apk:"⬇️ دانلود APK",hero:"سلام! من Arsin AI هستم 👋 پیامت رو بنویس، عکس بساز یا تماس بگیر.",chatTitle:"چت فارسی",chatSub:"فارسی بنویس؛ مثلاً «یه ایده سریال احساسی بده» یا «۱۲ × ۸ چنده؟»",placeholder:"پیامت رو بنویس…",send:"ارسال",plansTitle:"⭐ پلن‌های Arsin AI"},
+en:{creator:"Creator:",version:"Version 7.11",settings:"⚙️ Settings",settingsTitle:"⚙️ Settings",settingsSub:"App and AI reply language",close:"✕ Close",convs:"☰ Chats",newChat:"➕ New chat",login:"👤 Log in",logout:"Log out",voice:"📞 Voice call",video:"📹 Video call",image:"🎨 Create image",videoZoom:"🎬 Zoom video on image",plans:"⭐ Plans",tools:"🧰 Tools",install:"📱 Install on phone",apk:"⬇️ Download APK",hero:"Hi! I'm Arsin AI 👋 Write a message, create an image, or call.",chatTitle:"Chat",chatSub:"Write in English; e.g. “Give me a story idea” or “What is 12 × 8?”",placeholder:"Write your message…",send:"Send",plansTitle:"⭐ Arsin AI Plans"},
+ar:{creator:"المبدع:",version:"الإصدار 7.11",settings:"⚙️ الإعدادات",settingsTitle:"⚙️ الإعدادات",settingsSub:"لغة التطبيق ورد الذكاء الاصطناعي",close:"✕ إغلاق",convs:"☰ المحادثات",newChat:"➕ محادثة جديدة",login:"👤 تسجيل الدخول",logout:"تسجيل الخروج",voice:"📞 مكالمة صوتية",video:"📹 مكالمة فيديو",image:"🎨 إنشاء صورة",videoZoom:"🎬 فيديو تقريب على صورة",plans:"⭐ الخطط",tools:"🧰 الأدوات",install:"📱 التثبيت على الهاتف",apk:"⬇️ تنزيل APK",hero:"مرحبًا! أنا Arsin AI 👋 اكتب رسالة أو أنشئ صورة أو اتصل.",chatTitle:"المحادثة",chatSub:"اكتب بالعربية؛ مثلًا «أعطني فكرة قصة»",placeholder:"اكتب رسالتك…",send:"إرسال",plansTitle:"⭐ خطط Arsin AI"},
+tr:{creator:"Yaratıcı:",version:"Sürüm 7.11",settings:"⚙️ Ayarlar",settingsTitle:"⚙️ Ayarlar",settingsSub:"Uygulama ve AI yanıt dili",close:"✕ Kapat",convs:"☰ Sohbetler",newChat:"➕ Yeni sohbet",login:"👤 Giriş yap",logout:"Çıkış",voice:"📞 Sesli arama",video:"📹 Görüntülü arama",image:"🎨 Görsel oluştur",videoZoom:"🎬 Görselde yakınlaştırma videosu",plans:"⭐ Planlar",tools:"🧰 Araçlar",install:"📱 Telefona kur",apk:"⬇️ APK indir",hero:"Merhaba! Ben Arsin AI 👋 Mesaj yaz, görsel oluştur veya ara.",chatTitle:"Sohbet",chatSub:"Türkçe yaz; örn. “Bir hikâye fikri ver”",placeholder:"Mesajını yaz…",send:"Gönder",plansTitle:"⭐ Arsin AI Planları"},
+ru:{creator:"Создатель:",version:"Версия 7.11",settings:"⚙️ Настройки",settingsTitle:"⚙️ Настройки",settingsSub:"Язык приложения и ответов ИИ",close:"✕ Закрыть",convs:"☰ Чаты",newChat:"➕ Новый чат",login:"👤 Войти",logout:"Выйти",voice:"📞 Голосовой звонок",video:"📹 Видеозвонок",image:"🎨 Создать изображение",videoZoom:"🎬 Видео-зум на изображении",plans:"⭐ Тарифы",tools:"🧰 Инструменты",install:"📱 Установить на телефон",apk:"⬇️ Скачать APK",hero:"Привет! Я Arsin AI 👋 Напишите сообщение, создайте изображение или позвоните.",chatTitle:"Чат",chatSub:"Пишите по-русски; например «Дай идею рассказа»",placeholder:"Напишите сообщение…",send:"Отправить",plansTitle:"⭐ Тарифы Arsin AI"},
+zh:{creator:"创作者：",version:"版本 7.11",settings:"⚙️ 设置",settingsTitle:"⚙️ 设置",settingsSub:"应用和 AI 回复语言",close:"✕ 关闭",convs:"☰ 对话",newChat:"➕ 新对话",login:"👤 登录",logout:"退出",voice:"📞 语音通话",video:"📹 视频通话",image:"🎨 生成图片",videoZoom:"🎬 图片缩放视频",plans:"⭐ 套餐",tools:"🧰 工具",install:"📱 安装到手机",apk:"⬇️ 下载 APK",hero:"你好！我是 Arsin AI 👋 写消息、生成图片或通话。",chatTitle:"聊天",chatSub:"用中文写；例如“给我一个故事创意”",placeholder:"写下你的消息…",send:"发送",plansTitle:"⭐ Arsin AI 套餐"},
+es:{creator:"Creador:",version:"Versión 7.11",settings:"⚙️ Ajustes",settingsTitle:"⚙️ Ajustes",settingsSub:"Idioma de la app y de la IA",close:"✕ Cerrar",convs:"☰ Chats",newChat:"➕ Nuevo chat",login:"👤 Iniciar sesión",logout:"Cerrar sesión",voice:"📞 Llamada de voz",video:"📹 Videollamada",image:"🎨 Crear imagen",videoZoom:"🎬 Video zoom en imagen",plans:"⭐ Planes",tools:"🧰 Herramientas",install:"📱 Instalar en el teléfono",apk:"⬇️ Descargar APK",hero:"¡Hola! Soy Arsin AI 👋 Escribe un mensaje, crea una imagen o llama.",chatTitle:"Chat",chatSub:"Escribe en español; p. ej. «Dame una idea de historia»",placeholder:"Escribe tu mensaje…",send:"Enviar",plansTitle:"⭐ Planes de Arsin AI"},
+fr:{creator:"Créateur :",version:"Version 7.11",settings:"⚙️ Paramètres",settingsTitle:"⚙️ Paramètres",settingsSub:"Langue de l'app et de l'IA",close:"✕ Fermer",convs:"☰ Discussions",newChat:"➕ Nouvelle discussion",login:"👤 Se connecter",logout:"Se déconnecter",voice:"📞 Appel vocal",video:"📹 Appel vidéo",image:"🎨 Créer une image",videoZoom:"🎬 Vidéo zoom sur image",plans:"⭐ Formules",tools:"🧰 Outils",install:"📱 Installer sur le téléphone",apk:"⬇️ Télécharger l'APK",hero:"Bonjour ! Je suis Arsin AI 👋 Écrivez un message, créez une image ou appelez.",chatTitle:"Discussion",chatSub:"Écrivez en français ; ex. « Donne-moi une idée d'histoire »",placeholder:"Écrivez votre message…",send:"Envoyer",plansTitle:"⭐ Formules Arsin AI"},
+de:{creator:"Ersteller:",version:"Version 7.11",settings:"⚙️ Einstellungen",settingsTitle:"⚙️ Einstellungen",settingsSub:"Sprache der App und der KI-Antworten",close:"✕ Schließen",convs:"☰ Chats",newChat:"➕ Neuer Chat",login:"👤 Anmelden",logout:"Abmelden",voice:"📞 Sprachanruf",video:"📹 Videoanruf",image:"🎨 Bild erstellen",videoZoom:"🎬 Zoom-Video auf Bild",plans:"⭐ Tarife",tools:"🧰 Werkzeuge",install:"📱 Auf dem Handy installieren",apk:"⬇️ APK herunterladen",hero:"Hallo! Ich bin Arsin AI 👋 Schreib eine Nachricht, erstelle ein Bild oder rufe an.",chatTitle:"Chat",chatSub:"Schreib auf Deutsch; z. B. „Gib mir eine Geschichtenidee“",placeholder:"Schreib deine Nachricht…",send:"Senden",plansTitle:"⭐ Arsin AI Tarife"},
+hi:{creator:"निर्माता:",version:"संस्करण 7.11",settings:"⚙️ सेटिंग्स",settingsTitle:"⚙️ सेटिंग्स",settingsSub:"ऐप और AI जवाब की भाषा",close:"✕ बंद करें",convs:"☰ चैट",newChat:"➕ नई चैट",login:"👤 लॉग इन",logout:"लॉग आउट",voice:"📞 वॉयस कॉल",video:"📹 वीडियो कॉल",image:"🎨 छवि बनाएं",videoZoom:"🎬 छवि पर ज़ूम वीडियो",plans:"⭐ प्लान",tools:"🧰 टूल्स",install:"📱 फ़ोन पर इंस्टॉल करें",apk:"⬇️ APK डाउनलोड",hero:"नमस्ते! मैं Arsin AI हूँ 👋 संदेश लिखें, छवि बनाएं या कॉल करें।",chatTitle:"चैट",chatSub:"हिन्दी में लिखें; जैसे «एक कहानी का विचार दो»",placeholder:"अपना संदेश लिखें…",send:"भेजें",plansTitle:"⭐ Arsin AI प्लान"}
 };
 function setText(sel,txt){var e=document.querySelector(sel);if(e&&txt)e.textContent=txt;}
 function apply(lang){
