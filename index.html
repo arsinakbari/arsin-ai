@@ -606,7 +606,7 @@ footer a{color:var(--brand)}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۷.۵</span>
+    <span class="badge">نسخه ۷.۶</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -2158,13 +2158,31 @@ var BOOK_GRADES={"اول":"۱","دوم":"۲","سوم":"۳","چهارم":"۴","پ
 var BOOK_CHAPTER_WORDS={"اول":"۱","دوم":"۲","سوم":"۳","چهارم":"۴","پنجم":"۵","ششم":"۶","هفتم":"۷","هشتم":"۸","نهم":"۹","دهم":"۱۰","یازدهم":"۱۱","دوازدهم":"۱۲"};
 function parseBookQuery(text){
   var t=normFa(text),subject=null,grade=null,gradeWord=null,chapter=null,chapterWord=null;
-  for(var i=0;i<BOOK_SUBJECTS.length;i++){if(t.indexOf(normFa(BOOK_SUBJECTS[i]))>=0){subject=BOOK_SUBJECTS[i];break;}}
-  var gm=t.match(/(?:پایه|کلاس)?\s*(اول|دوم|سوم|چهارم|پنجم|ششم|هفتم|هشتم|نهم|دهم|یازدهم|دوازدهم)(?=\s|$)/);
-  // grade word usually after subject/book; avoid فصل دوم being read as grade
+  for(var i=0;i<BOOK_SUBJECTS.length;i++){var at=t.indexOf(normFa(BOOK_SUBJECTS[i]));if(at>=0){subject=BOOK_SUBJECTS[i];break;}}
+  // فصل دوم is a chapter, never a grade: remove it before looking for the grade
   var tNoChapter=t.replace(/فصل\s*(اول|دوم|سوم|چهارم|پنجم|ششم|هفتم|هشتم|نهم|دهم|یازدهم|دوازدهم|[0-9۰-۹]+)/g," ");
-  gm=tNoChapter.match(/(اول|دوم|سوم|چهارم|پنجم|ششم|هفتم|هشتم|نهم|دهم|یازدهم|دوازدهم)/);
+  var ORD="(اول|دوم|سوم|چهارم|پنجم|ششم|هفتم|هشتم|نهم|دهم|یازدهم|دوازدهم)";
+  // an ordinal is a grade only with school context: پایه/کلاس/کتاب/درس, or right next to the subject
+  // («مطالعات اجتماعی هشتم») — so «نفر دوم» or «بار اول» never become a grade
+  var gm=tNoChapter.match(new RegExp("(?:پایه|کلاس|کتاب|درس)\\s*"+ORD+"(?=\\s|$)"));
+  if(!gm&&subject){
+    var subj=normFa(subject).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+    gm=tNoChapter.match(new RegExp(subj+"\\s+(?:پایه\\s+)?"+ORD+"(?=\\s|$)"))
+      ||tNoChapter.match(new RegExp("(?:^|\\s)"+ORD+"\\s+"+subj+"(?=\\s|$)"));
+  }
   if(gm){gradeWord=gm[1];grade=BOOK_GRADES[gm[1]];}
-  else{var gn=tNoChapter.match(/(?:پایه|کلاس)\s*([0-9۰-۹]{1,2})/);if(gn){grade=gn[1].replace(/[0-9]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹"[+d];});}}
+  else{
+    // numeric grade: «پایه ۸» / «کلاس 8», or right after the subject («ریاضی ۸»)
+    var gn=tNoChapter.match(/(?:پایه|کلاس)\s*([0-9۰-۹]{1,2})(?=\s|$)/);
+    if(!gn&&subject){
+      var subj2=normFa(subject).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+      gn=tNoChapter.match(new RegExp(subj2+"\\s+(?:پایه\\s+)?([0-9۰-۹]{1,2})(?=\\s|$)"));
+    }
+    if(gn){
+      var n=parseInt(gn[1].replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);}),10);
+      if(n>=1&&n<=12)grade=String(n).replace(/[0-9]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹"[+d];});
+    }
+  }
   var cm=t.match(/فصل\s*(اول|دوم|سوم|چهارم|پنجم|ششم|هفتم|هشتم|نهم|دهم|یازدهم|دوازدهم|[0-9۰-۹]+)/);
   if(cm){chapterWord=cm[1];chapter=BOOK_CHAPTER_WORDS[cm[1]]||cm[1].replace(/[0-9]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹"[+d];});}
   return {subject:subject,grade:grade,gradeWord:gradeWord,chapter:chapter,chapterWord:chapterWord};
@@ -2243,29 +2261,55 @@ function newsQuery(text){
     .replace(/[؟?!.،,]/g," ").replace(/\s+/g," ").trim();
   return q.length>2?q:"ایران";
 }
+/* وقتی تیترها داده شده‌اند، جمله‌های «دسترسی لحظه‌ای ندارم» مدل حذف می‌شود */
+function stripNoAccess(ans){
+  var t=String(ans||"");
+  if(!/دسترسی/.test(t))return t.trim();
+  // clause form: «خبر این است، اما دسترسی لحظه‌ای ندارم» / «دسترسی به اخبار ندارم، ولی …»
+  t=t.replace(/[،,؛;]?\s*(?:اما|ولی)?\s*[^،,؛;.!؟?\n]*دسترسی[^،,؛;.!؟?\n]*(?:ندارم|نیست|نمی‌توانم|نمیتونم)[^،,؛;.!؟?\n]*/g," ");
+  // sentence form: drop any remaining sentence that denies access
+  t=t.split(/(?<=[.!؟?])\s+|\n+/).filter(function(s){
+    return !(/دسترسی/.test(s)&&/(ندارم|نیست|نمی‌توانم|نمیتونم)/.test(s));
+  }).join("\n");
+  t=t.replace(/\s+([.!؟?])/g,"$1").replace(/([.!؟?])[.!؟?]+/g,"$1")
+    .replace(/^[،,؛;.!؟?\s]+/,"").replace(/[ \t]{2,}/g," ").replace(/\n{3,}/g,"\n\n").trim();
+  return /^[.!؟?،,؛;]+$/.test(t)?"":t;
+}
 function fetchNewsContext(text,cb){
   var done=false;function finish(ctx){if(!done){done=true;cb(ctx||"");}}
   var q=newsQuery(text);
   if(!q||!navigator.onLine){finish("");return;}
-  var ctrl=(window.AbortController?new AbortController():null);
-  var timer=setTimeout(function(){if(ctrl)ctrl.abort();finish("");},14000);
-  fetch("https://utsvimdvoubtaomocoex.supabase.co/functions/v1/news-proxy",{
-    method:"POST",
-    headers:{"Content-Type":"application/json","apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY},
-    body:JSON.stringify({query:q}),
-    signal:ctrl?ctrl.signal:undefined})
-  .then(function(r){return r.ok?r.json():null;})
-  .then(function(j){
-    clearTimeout(timer);
-    var items=j&&Array.isArray(j.items)?j.items:[];
-    if(!items.length){finish("");return;}
-    var lines=items.slice(0,8).map(function(it,i){
-      return (i+1)+". "+it.title+" — منبع: "+(it.source||"نامشخص")+
-        (it.pubDate?" — تاریخ: "+it.pubDate:"")+(it.link?" — لینک: "+it.link:"");
-    });
-    finish("این‌ها آخرین خبرهای واقعی درباره «"+q+"» هستند که همین الان از خبرگزاری‌ها گرفته شده‌اند. بر اساس همین تیترها به فارسی خلاصه و جواب بده، نام منبع و تاریخ خبر را بگو، و اگر قیمت یا عددی در تیترها نیست از خودت عدد نساز و بگو در خبرها نیامده. لینک‌ها را فقط اگر کاربر خواست بیاور.\n\n"+lines.join("\n"));
-  })
-  .catch(function(){clearTimeout(timer);finish("");});
+  var started=Date.now();
+  function attempt(left){
+    var ctrl=(window.AbortController?new AbortController():null);
+    var budget=Math.max(3000,Math.min(12000,20000-(Date.now()-started)));
+    var timer=setTimeout(function(){if(ctrl)ctrl.abort();retry();},budget);
+    var settled=false;
+    function retry(){
+      if(settled||done)return;settled=true;clearTimeout(timer);
+      if(left>0&&Date.now()-started<15000)setTimeout(function(){attempt(left-1);},600);
+      else finish("");
+    }
+    fetch("https://utsvimdvoubtaomocoex.supabase.co/functions/v1/news-proxy",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY},
+      body:JSON.stringify({query:q}),
+      signal:ctrl?ctrl.signal:undefined})
+    .then(function(r){return r.ok?r.json():null;})
+    .then(function(j){
+      if(settled||done)return;
+      var items=j&&Array.isArray(j.items)?j.items:[];
+      if(!items.length){retry();return;}
+      settled=true;clearTimeout(timer);
+      var lines=items.slice(0,8).map(function(it,i){
+        return (i+1)+". "+it.title+" — منبع: "+(it.source||"نامشخص")+
+          (it.pubDate?" — تاریخ: "+it.pubDate:"")+(it.link?" — لینک: "+it.link:"");
+      });
+      finish("این‌ها آخرین خبرهای واقعی درباره «"+q+"» هستند که همین الان از خبرگزاری‌ها گرفته شده‌اند. بر اساس همین تیترها به فارسی خلاصه و جواب بده، نام منبع و تاریخ خبر را بگو، و اگر قیمت یا عددی در تیترها نیست از خودت عدد نساز و بگو در خبرها نیامده. هرگز نگو «دسترسی لحظه‌ای ندارم» یا «به اخبار دسترسی ندارم»؛ خبرها همین‌جا به تو داده شده‌اند. لینک‌ها را فقط اگر کاربر خواست بیاور.\n\n"+lines.join("\n"));
+    })
+    .catch(function(){retry();});
+  }
+  attempt(1); /* یک بار تلاش دوباره اگر اتصال قطع شد یا خبر خالی آمد */
 }
 function smartBrain(text,cb){
   if(teachKnowledge(text,cb))return;
@@ -2281,10 +2325,12 @@ function smartBrainOnline(text,cb){
   var msgs=[{role:"system",content:"تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. همیشه به فارسی روان و صمیمی جواب بده، مگر کاربر زبان دیگری بخواهد. اگر کاربر اشتباه تایپی داشت یا جمله‌اش ناقص بود، خودت منظورش را تحلیل کن و حدس بزن و بر همان اساس جواب بده؛ هرگز نگو نفهمیدم و کاربر را به گوگل نفرست. فقط اگر واقعاً چند معنی ممکن بود، کوتاه بپرس «یک بار دیگه بگو، منظورت اینه که…؟» و حدست را بگو. به هر سؤالی دقیق و مفید جواب بده؛ برای درس و مدرسه ساده و قدم‌به‌قدم توضیح بده. اگر چیزی را نمی‌دانی صادقانه بگو. جواب‌ها را کوتاه ولی کامل نگه دار. اشتراک‌های Arsin AI: معمولی رایگان (هر روز ۲ عکس و ۱ ویدیو)، پلاس ۵۰ هزار تومان (هر روز ۵۰ عکس و ۲۰ ویدیو)، پرو ۱۰۰ هزار تومان (هر روز ۱۰۰ عکس و ۵۰ ویدیو)، اولترا ۱۵۰ هزار تومان (هر روز ۱۵۰ عکس و ۱۰۰ ویدیو)؛ سهمیه همه پلن‌ها هر روز از نو پر می‌شود؛ چت و تماس در همه پلن‌ها رایگان است و سهمیه فقط برای ساخت عکس و ویدیو است. درباره اشتراک و قیمت خودت همین‌ها را بگو و کاربر را به بخش «پلن‌های Arsin AI» بالای صفحه و دکمه خرید راهنمایی کن؛ هرگز نگو به تیم زنگ بزن یا با پشتیبانی تماس بگیر، چون تیم و شماره‌ای وجود ندارد."+(window.__arsinUserName?(" اسم کاربر «"+window.__arsinUserName+"» است؛ او را با اسمش صدا کن و صمیمی باش."):"")+(window.__arsinCallMode?" الان در تماس هستی؛ حداکثر دو جمله کوتاه جواب بده. در تماس تصویری تصویر زنده دوربین کاربر برایت فرستاده می‌شود و می‌توانی ببینی؛ هرگز نگو چشم نداری.":"")}]
     .concat(newsCtx?[{role:"system",content:newsCtx}]:[]).concat(bookCtx?[{role:"system",content:bookCtx}]:[]).concat(chatHistory.slice(-4));
   aiChat(msgs,function(ans){
+    if(ans&&newsCtx)ans=stripNoAccess(ans);
     if(ans){chatHistory.push({role:"assistant",content:ans});cb({text:ans});return;}
     /* یک بار دیگر با مدل‌های آنلاین تلاش کن، بعد مؤدبانه بخواه تکرار کند */
     setTimeout(function(){
       aiChat(msgs,function(ans2){
+        if(ans2&&newsCtx)ans2=stripNoAccess(ans2);
         if(ans2){chatHistory.push({role:"assistant",content:ans2});cb({text:ans2});return;}
         cb({text:"یک بار دیگه بگو 🤔 شاید اشتباه نوشتی؛ ساده‌تر بنویس تا دقیق بفهمم چی می‌گی."});
       });
