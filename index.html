@@ -606,7 +606,7 @@ footer a{color:var(--brand)}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۷.۴</span>
+    <span class="badge">نسخه ۷.۵</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -2174,7 +2174,7 @@ function scoreBookRows(rows,kws,parsed){
     var c=normFa(row.chunk),b=normFa(row.book),score=0;
     kws.forEach(function(w){var n=c.split(w).length-1;if(n>0)score+=10+Math.min(n,5);});
     if(parsed.subject&&b.indexOf(normFa(parsed.subject).split(" ")[0])>=0)score+=100;
-    if(parsed.grade&&(b.indexOf(parsed.grade)>=0||(parsed.gradeWord&&b.indexOf(parsed.gradeWord)>=0)))score+=100;
+    if(parsed.grade&&(b.endsWith("پایه "+parsed.grade)||(parsed.gradeWord&&b.endsWith("پایه "+parsed.gradeWord))))score+=100;
     if(parsed.chapter){
       if(c.indexOf("فصل "+parsed.chapter)>=0||c.indexOf("فصل"+parsed.chapter)>=0)score+=80;
       if(parsed.chapterWord&&c.indexOf("فصل "+parsed.chapterWord)>=0)score+=80;
@@ -2197,8 +2197,8 @@ function fetchBookContext(text,cb){
   if(parsed.subject)filters.push("book=ilike."+encodeURIComponent("*"+parsed.subject.split(" ")[0]+"*"));
   var gradeOr=null;
   if(parsed.grade){
-    var gv=["*پایه "+parsed.grade+"*","*"+parsed.grade+"*"];
-    if(parsed.gradeWord)gv.push("*"+parsed.gradeWord+"*");
+    var gv=["*پایه "+parsed.grade];
+    if(parsed.gradeWord)gv.push("*پایه "+parsed.gradeWord);
     gradeOr="or(book.ilike."+gv.join(",book.ilike.")+")";
   }
   var kwOr=kws.length?"or("+kws.map(function(w){return "chunk.ilike.*"+w.replace(/[%_]/g,"")+"*";}).join(",")+")":null;
