@@ -606,7 +606,7 @@ footer a{color:var(--brand)}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۷.۶</span>
+    <span class="badge">نسخه ۷.۷</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -2076,7 +2076,7 @@ function aiChat(msgs,cb,visionOnly){
   function batch(i){
     if(finished)return;
     if(i>=providers.length){finished=true;cb(null);return;}
-    var size=visionOnly?1:(i===0?2:4);
+    var size=visionOnly?1:(i===0?1:2); /* اول فقط سرور خودمان؛ فشار کمتر روی سرورهای رایگان */
     var group=providers.slice(i,i+size).map(function(pr){
       return one(pr,visionOnly?20000:(i===0?10000:15000));});
     var pending=group.length;
@@ -2295,7 +2295,7 @@ function fetchNewsContext(text,cb){
       headers:{"Content-Type":"application/json","apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY},
       body:JSON.stringify({query:q}),
       signal:ctrl?ctrl.signal:undefined})
-    .then(function(r){return r.ok?r.json():null;})
+    .then(function(r){if(r.status===429||r.status===503){settled=true;clearTimeout(timer);finish("");return null;}return r.ok?r.json():null;})
     .then(function(j){
       if(settled||done)return;
       var items=j&&Array.isArray(j.items)?j.items:[];
@@ -2315,6 +2315,10 @@ function smartBrain(text,cb){
   if(teachKnowledge(text,cb))return;
   if(newsQuery(text)){smartBrainOnline(text,cb);return;}
   if(isLocalIntent(text)){smartBrainOnline(text,cb);return;}
+  /* سؤال کتاب/امتحان همیشه از کتاب جواب می‌گیرد؛ جوابِ یادگرفته‌شده از مردم
+     نباید جلوتر از کتاب بیاید و جواب اشتباهِ کسی را به همه بدهد */
+  var pq=parseBookQuery(text);
+  if(pq.subject||pq.grade||/امتحان|کتاب درسی/.test(text)){smartBrainOnline(text,cb);return;}
   loadKnowledge(function(rows){var ka=knowledgeAnswer(text,rows);if(ka){cb({text:ka});return;}smartBrainOnline(text,cb);});
 }
 function smartBrainOnline(text,cb){
@@ -2334,7 +2338,7 @@ function smartBrainOnline(text,cb){
         if(ans2){chatHistory.push({role:"assistant",content:ans2});cb({text:ans2});return;}
         cb({text:"یک بار دیگه بگو 🤔 شاید اشتباه نوشتی؛ ساده‌تر بنویس تا دقیق بفهمم چی می‌گی."});
       });
-    },1500);
+    },2000+Math.random()*2000);
   });
   });
   });
@@ -2449,15 +2453,20 @@ function visionBatch(question,photos,cb){
     initialPending--;
     if(initialPending===0&&!finished){if(freeFailed)finish(null);else startFree();}
   }
-  // مسابقه موازی: سرور خودمان + OVH مستقیم؛ اولین جواب خوب برنده است
+  // سرور خودمان اول؛ OVH مستقیم فقط اگر ۶ ثانیه گذشت یا سرور خطا داد (فشار نصف)
+  var ovhStarted=false;
+  function startOvh(){
+    if(finished||ovhStarted)return;ovhStarted=true;
+    call("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
+      {"Content-Type":"application/json"},
+      {model:"Qwen2.5-VL-72B-Instruct",messages:msgs},15000,chatAns)
+    .then(finish).catch(initialFailed);
+  }
   call("https://utsvimdvoubtaomocoex.supabase.co/functions/v1/vision-proxy",
     {"Content-Type":"application/json","apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY},
     {question:qText,image:imgs[0],images:imgs},20000,function(j){return j&&j.answer;})
-  .then(finish).catch(initialFailed);
-  call("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
-    {"Content-Type":"application/json"},
-    {model:"Qwen2.5-VL-72B-Instruct",messages:msgs},15000,chatAns)
-  .then(finish).catch(initialFailed);
+  .then(finish).catch(function(){initialFailed();startOvh();});
+  setTimeout(startOvh,6000);
   // free.ai کند است؛ فقط اگر بعد از ۱۲ ثانیه هیچ‌کدام جواب ندادند وارد مسابقه می‌شود
   freeTimer=setTimeout(startFree,12000);
 }

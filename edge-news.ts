@@ -9,10 +9,10 @@ const cors = {
 };
 const UA =
   "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36";
-function json(body: unknown, status = 200) {
+function json(body: unknown, status = 200, extra: Record<string, string> = {}) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...cors, "Content-Type": "application/json" },
+    headers: { ...cors, "Content-Type": "application/json", ...extra },
   });
 }
 function decode(s: string): string {
@@ -69,10 +69,53 @@ async function fetchRss(url: string, source: string, timeoutMs = 8000): Promise<
     clearTimeout(timer);
   }
 }
-Deno.serve(async (req) => {
+
+// --- hardening: per-IP rate limit + concurrency queue (in-memory, per isolate) ---
+const _rl = new Map<string, number[]>();
+let _inFlight = 0;
+const _waiters: Array<() => void> = [];
+function _ip(req: Request): string {
+  const xf = req.headers.get("x-forwarded-for") || "";
+  return (xf.split(",")[0] || "").trim() ||
+    req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || "unknown";
+}
+function _rateRetry(req: Request): number { // 0 = ok, else seconds to wait
+  const now = Date.now(), key = _ip(req);
+  let arr = (_rl.get(key) || []).filter((t) => now - t < 60000);
+  if (arr.length >= 30) { _rl.set(key, arr); return Math.max(1, Math.ceil((arr[0] + 60000 - now) / 1000)); }
+  arr.push(now); _rl.set(key, arr);
+  if (_rl.size > 5000) for (const [k, v] of _rl) if (!v.length || now - v[v.length - 1] > 60000) _rl.delete(k);
+  return 0;
+}
+function _acquire(): Promise<boolean> {
+  if (_inFlight < 16) { _inFlight++; return Promise.resolve(true); }
+  if (_waiters.length >= 32) return Promise.resolve(false);
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      const i = _waiters.indexOf(wake); if (i >= 0) _waiters.splice(i, 1);
+      resolve(false);
+    }, 8000);
+    const wake = () => { clearTimeout(timer); _inFlight++; resolve(true); };
+    _waiters.push(wake);
+  });
+}
+function _release() {
+  _inFlight = Math.max(0, _inFlight - 1);
+  const w = _waiters.shift(); if (w) w();
+}
+async function _sha(s: string): Promise<string> {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(h)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+const _ncache = new Map<string, { at: number; body: unknown }>();
+const _npending = new Map<string, Promise<unknown>>();
+Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "method" }, 405);
   if (!req.headers.get("apikey")) return json({ error: "apikey-required" }, 401);
+  const retry = _rateRetry(req);
+  if (retry) return json({ error: "rate-limited", retry_after: retry }, 429, { "Retry-After": String(retry) });
   let body: { query?: string };
   try {
     body = await req.json();
@@ -80,6 +123,12 @@ Deno.serve(async (req) => {
     body = {};
   }
   const query = String(body.query || "").slice(0, 200).trim() || "ایران";
+  const hit = _ncache.get(query);
+  if (hit && Date.now() - hit.at < 300000) return json(hit.body);
+  const pend = _npending.get(query);
+  if (pend) return json(await pend);
+  if (!(await _acquire())) return json({ error: "busy", retry_after: 5 }, 503, { "Retry-After": "5" });
+  const work = (async () => {
   const q = encodeURIComponent(query);
   // Bing فارسی + Google News موازی؛ نتایج ادغام و تکراری‌ها حذف می‌شوند
   const [bing, google] = await Promise.all([
@@ -101,5 +150,15 @@ Deno.serve(async (req) => {
   }
   deduped.sort((a, b) =>
     (Date.parse(b.pubDate) || 0) - (Date.parse(a.pubDate) || 0));
-  return json({ query, items: deduped.slice(0, 8) });
+  return { query, items: deduped.slice(0, 8) };
+  })();
+  _npending.set(query, work);
+  try {
+    const out = await work;
+    if ((out as any).items?.length) {
+      _ncache.set(query, { at: Date.now(), body: out });
+      if (_ncache.size > 100) _ncache.delete(_ncache.keys().next().value as string);
+    }
+    return json(out);
+  } finally { _npending.delete(query); _release(); }
 });
