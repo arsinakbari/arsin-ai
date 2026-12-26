@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
+<script>try{var __l=localStorage.getItem("arsin_lang")||"fa";document.documentElement.lang=__l;document.documentElement.dir=(__l==="fa"||__l==="ar")?"rtl":"ltr";window.__arsinLang=__l;}catch(e){}</script>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -590,6 +591,7 @@ footer a{color:var(--brand)}
   #chat{height:calc(100dvh - 218px);min-height:420px}
   .msg.user{max-width:88%}
 }
+.lang-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.lang-btn{min-height:48px;border-radius:14px;border:1px solid var(--line);background:#fff;font-weight:bold;cursor:pointer}.lang-btn.on{background:#0d0d0d;color:#fff}
 </style>
 <link rel="canonical" href="https://arsinakbari.github.io/arsin-ai/">
 <meta name="keywords" content="Arsin AI, آرسین اکبری, هوش مصنوعی فارسی, چت فارسی, ساخت عکس با هوش مصنوعی, تماس صوتی, تماس تصویری">
@@ -606,13 +608,14 @@ footer a{color:var(--brand)}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge">نسخه ۷.۷</span>
+    <span class="badge" id="versionBadge">نسخه ۷.۸</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
       <span class="plan-chip" id="planChip" title="پلن و سهمیه باقی‌مانده">⭐ پلن رایگان</span>
       <button class="user-chip" id="userChip" type="button" title="پروفایل من"></button>
       <button class="top-btn primary" id="authBtn" type="button">👤 ورود</button>
+      <button class="top-btn" id="settingsBtn" type="button" title="تنظیمات">⚙️ تنظیمات</button>
       <button class="top-btn" id="logoutBtn" type="button" style="display:none">خروج</button>
     </span>
   </div>
@@ -2047,12 +2050,14 @@ function aiChat(msgs,cb,visionOnly){
     if(ans.length<3)return false;
     if(/^(sorry|i (don't|do not|cannot|can't)|as an ai)/i.test(ans))return false;
     if(visionOnly&&/(چشم ندارم|نمی‌توانم ببینم|نمیتونم ببینم|قابلیت دیدن ندارم|دسترسی به دوربین ندارم|تصویری دریافت نکردم|عکسی به دستم نرسید|نمی‌توانم تصویر|توانایی دیدن ندارم)/.test(ans))return false;
-    if(__qPersian){
-      if(/[\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]/.test(ans))return false;
+    var __lang=window.__arsinLang||"fa";
+    var __ranges={fa:/[\u0600-\u06FF]/g,ar:/[\u0600-\u06FF]/g,en:/[A-Za-z]/g,tr:/[A-Za-z\u00C0-\u024F]/g,es:/[A-Za-z\u00C0-\u024F]/g,fr:/[A-Za-z\u00C0-\u024F]/g,de:/[A-Za-z\u00C0-\u024F]/g,ru:/[\u0400-\u04FF]/g,zh:/[\u3400-\u9FFF]/g,hi:/[\u0900-\u097F]/g};
+    if(__lang==="fa"&&__qPersian&&/[\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]/.test(ans))return false;
+    if(__ranges[__lang]&&(__lang!=="fa"||__qPersian)){
       var clean=ans.replace(/https?:\/\/\S+/g," ").replace(/```[\s\S]*?```/g," ").replace(/`[^`]*`/g," ");
-      var fa=(clean.match(/[\u0600-\u06FF]/g)||[]).length;
-      var alpha=(clean.match(/[A-Za-z\u0600-\u06FF\u00C0-\u024F]/g)||[]).length;
-      if(alpha>=10&&fa/alpha<0.5)return false;
+      var good=(clean.match(__ranges[__lang])||[]).length;
+      var alpha=(clean.match(/[A-Za-z\u00C0-\u024F\u0400-\u04FF\u0600-\u06FF\u0900-\u097F\u3400-\u9FFF]/g)||[]).length;
+      if(alpha>=10&&good/alpha<0.4)return false;
     }
     return true;
   }
@@ -2326,7 +2331,7 @@ function smartBrainOnline(text,cb){
   fetchNewsContext(text,function(newsCtx){
   fetchBookContext(newsCtx?"":text,function(bookCtx){
   chatHistory.push({role:"user",content:text});
-  var msgs=[{role:"system",content:"تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. همیشه به فارسی روان و صمیمی جواب بده، مگر کاربر زبان دیگری بخواهد. اگر کاربر اشتباه تایپی داشت یا جمله‌اش ناقص بود، خودت منظورش را تحلیل کن و حدس بزن و بر همان اساس جواب بده؛ هرگز نگو نفهمیدم و کاربر را به گوگل نفرست. فقط اگر واقعاً چند معنی ممکن بود، کوتاه بپرس «یک بار دیگه بگو، منظورت اینه که…؟» و حدست را بگو. به هر سؤالی دقیق و مفید جواب بده؛ برای درس و مدرسه ساده و قدم‌به‌قدم توضیح بده. اگر چیزی را نمی‌دانی صادقانه بگو. جواب‌ها را کوتاه ولی کامل نگه دار. اشتراک‌های Arsin AI: معمولی رایگان (هر روز ۲ عکس و ۱ ویدیو)، پلاس ۵۰ هزار تومان (هر روز ۵۰ عکس و ۲۰ ویدیو)، پرو ۱۰۰ هزار تومان (هر روز ۱۰۰ عکس و ۵۰ ویدیو)، اولترا ۱۵۰ هزار تومان (هر روز ۱۵۰ عکس و ۱۰۰ ویدیو)؛ سهمیه همه پلن‌ها هر روز از نو پر می‌شود؛ چت و تماس در همه پلن‌ها رایگان است و سهمیه فقط برای ساخت عکس و ویدیو است. درباره اشتراک و قیمت خودت همین‌ها را بگو و کاربر را به بخش «پلن‌های Arsin AI» بالای صفحه و دکمه خرید راهنمایی کن؛ هرگز نگو به تیم زنگ بزن یا با پشتیبانی تماس بگیر، چون تیم و شماره‌ای وجود ندارد."+(window.__arsinUserName?(" اسم کاربر «"+window.__arsinUserName+"» است؛ او را با اسمش صدا کن و صمیمی باش."):"")+(window.__arsinCallMode?" الان در تماس هستی؛ حداکثر دو جمله کوتاه جواب بده. در تماس تصویری تصویر زنده دوربین کاربر برایت فرستاده می‌شود و می‌توانی ببینی؛ هرگز نگو چشم نداری.":"")}]
+  var msgs=[{role:"system",content:"تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. همیشه به فارسی روان و صمیمی جواب بده، مگر کاربر زبان دیگری بخواهد. اگر کاربر اشتباه تایپی داشت یا جمله‌اش ناقص بود، خودت منظورش را تحلیل کن و حدس بزن و بر همان اساس جواب بده؛ هرگز نگو نفهمیدم و کاربر را به گوگل نفرست. فقط اگر واقعاً چند معنی ممکن بود، کوتاه بپرس «یک بار دیگه بگو، منظورت اینه که…؟» و حدست را بگو. به هر سؤالی دقیق و مفید جواب بده؛ برای درس و مدرسه ساده و قدم‌به‌قدم توضیح بده. اگر چیزی را نمی‌دانی صادقانه بگو. جواب‌ها را کوتاه ولی کامل نگه دار. اشتراک‌های Arsin AI: معمولی رایگان (هر روز ۲ عکس و ۱ ویدیو)، پلاس ۵۰ هزار تومان (هر روز ۵۰ عکس و ۲۰ ویدیو)، پرو ۱۰۰ هزار تومان (هر روز ۱۰۰ عکس و ۵۰ ویدیو)، اولترا ۱۵۰ هزار تومان (هر روز ۱۵۰ عکس و ۱۰۰ ویدیو)؛ سهمیه همه پلن‌ها هر روز از نو پر می‌شود؛ چت و تماس در همه پلن‌ها رایگان است و سهمیه فقط برای ساخت عکس و ویدیو است. درباره اشتراک و قیمت خودت همین‌ها را بگو و کاربر را به بخش «پلن‌های Arsin AI» بالای صفحه و دکمه خرید راهنمایی کن؛ هرگز نگو به تیم زنگ بزن یا با پشتیبانی تماس بگیر، چون تیم و شماره‌ای وجود ندارد."+(window.__arsinLangInstruction||"")+(window.__arsinUserName?(" اسم کاربر «"+window.__arsinUserName+"» است؛ او را با اسمش صدا کن و صمیمی باش."):"")+(window.__arsinCallMode?" الان در تماس هستی؛ حداکثر دو جمله کوتاه جواب بده. در تماس تصویری تصویر زنده دوربین کاربر برایت فرستاده می‌شود و می‌توانی ببینی؛ هرگز نگو چشم نداری.":"")}]
     .concat(newsCtx?[{role:"system",content:newsCtx}]:[]).concat(bookCtx?[{role:"system",content:bookCtx}]:[]).concat(chatHistory.slice(-4));
   aiChat(msgs,function(ans){
     if(ans&&newsCtx)ans=stripNoAccess(ans);
@@ -2411,7 +2416,7 @@ function visionBatch(question,photos,cb){
   var qText=(question||"این عکس‌ها را دقیق ببین و به فارسی توضیح بده.")+
     "\nبه فارسی روان و صمیمی جواب بده. اگر سؤال درسی/ریاضی است، قدم‌به‌قدم حل کن و جواب نهایی را مشخص کن. اگر چند عکس است، به هر عکس جداگانه اشاره کن."+
     (window.__arsinUserName?("\nاسم کاربر «"+window.__arsinUserName+"» است؛ او را با اسمش صدا کن."):"");
-  var sysText="تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. تو همین الان تصویر را دریافت کرده‌ای و آن را می‌بینی؛ هرگز نگو چشم نداری، نمی‌توانی ببینی یا به دوربین دسترسی نداری. بر اساس خود تصویر دقیق تحلیل کن و به فارسی جواب بده."+(window.__arsinUserName?(" اسم کاربر «"+window.__arsinUserName+"» است؛ او را با اسمش صدا کن."):"");
+  var sysText="تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. تو همین الان تصویر را دریافت کرده‌ای و آن را می‌بینی؛ هرگز نگو چشم نداری، نمی‌توانی ببینی یا به دوربین دسترسی نداری. بر اساس خود تصویر دقیق تحلیل کن و به فارسی جواب بده."+(window.__arsinLangInstruction||"")+(window.__arsinUserName?(" اسم کاربر «"+window.__arsinUserName+"» است؛ او را با اسمش صدا کن."):"");
   var imgs=photos.map(function(ph){return ph.dataUrl;});
   var content=[{type:"text",text:qText}];
   imgs.forEach(function(u){content.push({type:"image_url",image_url:{url:u}});});
@@ -2531,7 +2536,7 @@ $("voiceToggle").addEventListener("click",function(){
 $("micChat").addEventListener("click",function(){
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){addMsg("bot","🎙️ این مرورگر تشخیص صدا ندارد؛ با Chrome بازم کن یا تایپ کن.");return;}
-  var rec=new SR();rec.lang="fa-IR";rec.interimResults=false;
+  var rec=new SR();rec.lang=window.__arsinSpeechLang||"fa-IR";rec.interimResults=false;
   var btn=this;btn.textContent="🔴";
   rec.onresult=function(e){btn.textContent="🎙️";sendChat(e.results[0][0].transcript);};
   rec.onerror=function(){btn.textContent="🎙️";addMsg("bot","🎙️ صدایت را نشنیدم؛ اجازه میکروفون را بده و دوباره امتحان کن.");};
@@ -2629,7 +2634,7 @@ function speak(text,onDone){
       var chunks=speechChunks(clean),spoke=false;
       chunks.forEach(function(c,idx){
         var u=new SpeechSynthesisUtterance(c);
-        u.lang="fa-IR";u.rate=0.98;u.voice=faVoice;
+        u.lang=window.__arsinSpeechLang||"fa-IR";u.rate=0.98;u.voice=faVoice;
         u.onstart=function(){spoke=true;stage.classList.add("speaking");};
         if(idx===chunks.length-1)u.onend=u.onerror=function(){finishSpeak();};
         window.speechSynthesis.speak(u);
@@ -2873,7 +2878,7 @@ function startListening(){
   clearError();
   try{
     recognition=new SR();
-    recognition.lang="fa-IR";
+    recognition.lang=window.__arsinSpeechLang||"fa-IR";
     recognition.interimResults=true;
     try{recognition.continuous=true;}catch(e){}
     recognition.maxAlternatives=1;
@@ -3907,6 +3912,66 @@ document.getElementById("vidMake").addEventListener("click",async function(){
     togglePanel("plans",document.querySelector('[data-panel="plans"]'));
   });
   window.__arsinOpenPanel=togglePanel;
+})();
+</script>
+
+<div class="auth-modal" id="settingsModal" role="dialog" aria-modal="true" aria-label="Settings">
+  <div class="auth-card">
+    <h2 id="settingsTitle">⚙️ تنظیمات</h2>
+    <p class="sub" id="settingsSub">زبان برنامه و جواب هوش مصنوعی</p>
+    <div class="lang-grid" id="langGrid"></div>
+    <button class="top-btn" id="settingsClose" type="button" style="width:100%;margin-top:14px">✕ بستن</button>
+  </div>
+</div>
+
+<script>
+(function(){
+var LANGS=[["fa","فارسی"],["en","English"],["ar","العربية"],["tr","Türkçe"],["ru","Русский"],["zh","中文"],["es","Español"],["fr","Français"],["de","Deutsch"],["hi","हिन्दी"]];
+var SPEECH={fa:"fa-IR",en:"en-US",ar:"ar-SA",tr:"tr-TR",ru:"ru-RU",zh:"zh-CN",es:"es-ES",fr:"fr-FR",de:"de-DE",hi:"hi-IN"};
+var NAMES={fa:"Persian (فارسی)",en:"English",ar:"Arabic (العربية)",tr:"Turkish (Türkçe)",ru:"Russian (Русский)",zh:"Chinese (中文)",es:"Spanish (Español)",fr:"French (Français)",de:"German (Deutsch)",hi:"Hindi (हिन्दी)"};
+var T={
+fa:{creator:"سازنده:",version:"نسخه ۷.۸",settings:"⚙️ تنظیمات",settingsTitle:"⚙️ تنظیمات",settingsSub:"زبان برنامه و جواب هوش مصنوعی",close:"✕ بستن",convs:"☰ گفتگوها",newChat:"➕ گفتگوی جدید",login:"👤 ورود",logout:"خروج",voice:"📞 تماس صوتی",video:"📹 تماس تصویری",image:"🎨 ساخت عکس",videoZoom:"🎬 ویدیوی زوم روی عکس",plans:"⭐ پلن‌ها",tools:"🧰 ابزارها",install:"📱 نصب روی گوشی",apk:"⬇️ دانلود APK",hero:"سلام! من Arsin AI هستم 👋 پیامت رو بنویس، عکس بساز یا تماس بگیر.",chatTitle:"چت فارسی",chatSub:"فارسی بنویس؛ مثلاً «یه ایده سریال احساسی بده» یا «۱۲ × ۸ چنده؟»",placeholder:"پیامت رو بنویس…",send:"ارسال",plansTitle:"⭐ پلن‌های Arsin AI"},
+en:{creator:"Creator:",version:"Version 7.8",settings:"⚙️ Settings",settingsTitle:"⚙️ Settings",settingsSub:"App and AI reply language",close:"✕ Close",convs:"☰ Chats",newChat:"➕ New chat",login:"👤 Log in",logout:"Log out",voice:"📞 Voice call",video:"📹 Video call",image:"🎨 Create image",videoZoom:"🎬 Zoom video on image",plans:"⭐ Plans",tools:"🧰 Tools",install:"📱 Install on phone",apk:"⬇️ Download APK",hero:"Hi! I'm Arsin AI 👋 Write a message, create an image, or call.",chatTitle:"Chat",chatSub:"Write in English; e.g. “Give me a story idea” or “What is 12 × 8?”",placeholder:"Write your message…",send:"Send",plansTitle:"⭐ Arsin AI Plans"},
+ar:{creator:"المبدع:",version:"الإصدار 7.8",settings:"⚙️ الإعدادات",settingsTitle:"⚙️ الإعدادات",settingsSub:"لغة التطبيق ورد الذكاء الاصطناعي",close:"✕ إغلاق",convs:"☰ المحادثات",newChat:"➕ محادثة جديدة",login:"👤 تسجيل الدخول",logout:"تسجيل الخروج",voice:"📞 مكالمة صوتية",video:"📹 مكالمة فيديو",image:"🎨 إنشاء صورة",videoZoom:"🎬 فيديو تقريب على صورة",plans:"⭐ الخطط",tools:"🧰 الأدوات",install:"📱 التثبيت على الهاتف",apk:"⬇️ تنزيل APK",hero:"مرحبًا! أنا Arsin AI 👋 اكتب رسالة أو أنشئ صورة أو اتصل.",chatTitle:"المحادثة",chatSub:"اكتب بالعربية؛ مثلًا «أعطني فكرة قصة»",placeholder:"اكتب رسالتك…",send:"إرسال",plansTitle:"⭐ خطط Arsin AI"},
+tr:{creator:"Yaratıcı:",version:"Sürüm 7.8",settings:"⚙️ Ayarlar",settingsTitle:"⚙️ Ayarlar",settingsSub:"Uygulama ve AI yanıt dili",close:"✕ Kapat",convs:"☰ Sohbetler",newChat:"➕ Yeni sohbet",login:"👤 Giriş yap",logout:"Çıkış",voice:"📞 Sesli arama",video:"📹 Görüntülü arama",image:"🎨 Görsel oluştur",videoZoom:"🎬 Görselde yakınlaştırma videosu",plans:"⭐ Planlar",tools:"🧰 Araçlar",install:"📱 Telefona kur",apk:"⬇️ APK indir",hero:"Merhaba! Ben Arsin AI 👋 Mesaj yaz, görsel oluştur veya ara.",chatTitle:"Sohbet",chatSub:"Türkçe yaz; örn. “Bir hikâye fikri ver”",placeholder:"Mesajını yaz…",send:"Gönder",plansTitle:"⭐ Arsin AI Planları"},
+ru:{creator:"Создатель:",version:"Версия 7.8",settings:"⚙️ Настройки",settingsTitle:"⚙️ Настройки",settingsSub:"Язык приложения и ответов ИИ",close:"✕ Закрыть",convs:"☰ Чаты",newChat:"➕ Новый чат",login:"👤 Войти",logout:"Выйти",voice:"📞 Голосовой звонок",video:"📹 Видеозвонок",image:"🎨 Создать изображение",videoZoom:"🎬 Видео-зум на изображении",plans:"⭐ Тарифы",tools:"🧰 Инструменты",install:"📱 Установить на телефон",apk:"⬇️ Скачать APK",hero:"Привет! Я Arsin AI 👋 Напишите сообщение, создайте изображение или позвоните.",chatTitle:"Чат",chatSub:"Пишите по-русски; например «Дай идею рассказа»",placeholder:"Напишите сообщение…",send:"Отправить",plansTitle:"⭐ Тарифы Arsin AI"},
+zh:{creator:"创作者：",version:"版本 7.8",settings:"⚙️ 设置",settingsTitle:"⚙️ 设置",settingsSub:"应用和 AI 回复语言",close:"✕ 关闭",convs:"☰ 对话",newChat:"➕ 新对话",login:"👤 登录",logout:"退出",voice:"📞 语音通话",video:"📹 视频通话",image:"🎨 生成图片",videoZoom:"🎬 图片缩放视频",plans:"⭐ 套餐",tools:"🧰 工具",install:"📱 安装到手机",apk:"⬇️ 下载 APK",hero:"你好！我是 Arsin AI 👋 写消息、生成图片或通话。",chatTitle:"聊天",chatSub:"用中文写；例如“给我一个故事创意”",placeholder:"写下你的消息…",send:"发送",plansTitle:"⭐ Arsin AI 套餐"},
+es:{creator:"Creador:",version:"Versión 7.8",settings:"⚙️ Ajustes",settingsTitle:"⚙️ Ajustes",settingsSub:"Idioma de la app y de la IA",close:"✕ Cerrar",convs:"☰ Chats",newChat:"➕ Nuevo chat",login:"👤 Iniciar sesión",logout:"Cerrar sesión",voice:"📞 Llamada de voz",video:"📹 Videollamada",image:"🎨 Crear imagen",videoZoom:"🎬 Video zoom en imagen",plans:"⭐ Planes",tools:"🧰 Herramientas",install:"📱 Instalar en el teléfono",apk:"⬇️ Descargar APK",hero:"¡Hola! Soy Arsin AI 👋 Escribe un mensaje, crea una imagen o llama.",chatTitle:"Chat",chatSub:"Escribe en español; p. ej. «Dame una idea de historia»",placeholder:"Escribe tu mensaje…",send:"Enviar",plansTitle:"⭐ Planes de Arsin AI"},
+fr:{creator:"Créateur :",version:"Version 7.8",settings:"⚙️ Paramètres",settingsTitle:"⚙️ Paramètres",settingsSub:"Langue de l'app et de l'IA",close:"✕ Fermer",convs:"☰ Discussions",newChat:"➕ Nouvelle discussion",login:"👤 Se connecter",logout:"Se déconnecter",voice:"📞 Appel vocal",video:"📹 Appel vidéo",image:"🎨 Créer une image",videoZoom:"🎬 Vidéo zoom sur image",plans:"⭐ Formules",tools:"🧰 Outils",install:"📱 Installer sur le téléphone",apk:"⬇️ Télécharger l'APK",hero:"Bonjour ! Je suis Arsin AI 👋 Écrivez un message, créez une image ou appelez.",chatTitle:"Discussion",chatSub:"Écrivez en français ; ex. « Donne-moi une idée d'histoire »",placeholder:"Écrivez votre message…",send:"Envoyer",plansTitle:"⭐ Formules Arsin AI"},
+de:{creator:"Ersteller:",version:"Version 7.8",settings:"⚙️ Einstellungen",settingsTitle:"⚙️ Einstellungen",settingsSub:"Sprache der App und der KI-Antworten",close:"✕ Schließen",convs:"☰ Chats",newChat:"➕ Neuer Chat",login:"👤 Anmelden",logout:"Abmelden",voice:"📞 Sprachanruf",video:"📹 Videoanruf",image:"🎨 Bild erstellen",videoZoom:"🎬 Zoom-Video auf Bild",plans:"⭐ Tarife",tools:"🧰 Werkzeuge",install:"📱 Auf dem Handy installieren",apk:"⬇️ APK herunterladen",hero:"Hallo! Ich bin Arsin AI 👋 Schreib eine Nachricht, erstelle ein Bild oder rufe an.",chatTitle:"Chat",chatSub:"Schreib auf Deutsch; z. B. „Gib mir eine Geschichtenidee“",placeholder:"Schreib deine Nachricht…",send:"Senden",plansTitle:"⭐ Arsin AI Tarife"},
+hi:{creator:"निर्माता:",version:"संस्करण 7.8",settings:"⚙️ सेटिंग्स",settingsTitle:"⚙️ सेटिंग्स",settingsSub:"ऐप और AI जवाब की भाषा",close:"✕ बंद करें",convs:"☰ चैट",newChat:"➕ नई चैट",login:"👤 लॉग इन",logout:"लॉग आउट",voice:"📞 वॉयस कॉल",video:"📹 वीडियो कॉल",image:"🎨 छवि बनाएं",videoZoom:"🎬 छवि पर ज़ूम वीडियो",plans:"⭐ प्लान",tools:"🧰 टूल्स",install:"📱 फ़ोन पर इंस्टॉल करें",apk:"⬇️ APK डाउनलोड",hero:"नमस्ते! मैं Arsin AI हूँ 👋 संदेश लिखें, छवि बनाएं या कॉल करें।",chatTitle:"चैट",chatSub:"हिन्दी में लिखें; जैसे «एक कहानी का विचार दो»",placeholder:"अपना संदेश लिखें…",send:"भेजें",plansTitle:"⭐ Arsin AI प्लान"}
+};
+function setText(sel,txt){var e=document.querySelector(sel);if(e&&txt)e.textContent=txt;}
+function apply(lang){
+ if(!T[lang])lang="fa";
+ window.__arsinLang=lang;window.__arsinSpeechLang=SPEECH[lang];
+ window.__arsinLangInstruction=" IMPORTANT: Always reply in "+NAMES[lang]+" only, unless the user explicitly asks for another language. ";
+ try{localStorage.setItem("arsin_lang",lang);}catch(e){}
+ document.documentElement.lang=lang;document.documentElement.dir=(lang==="fa"||lang==="ar")?"rtl":"ltr";
+ var t=T[lang];
+ var cr=document.querySelector(".creator > span:first-child");
+ if(cr)cr.innerHTML=t.creator+' <strong>آرسین اکبری</strong>';
+ setText("#versionBadge",t.version);setText("#settingsBtn",t.settings);setText("#settingsTitle",t.settingsTitle);
+ setText("#settingsSub",t.settingsSub);setText("#settingsClose",t.close);setText("#convBtn",t.convs);
+ setText("#newChatBtn",t.newChat);setText("#newConvBtn",t.newChat);setText("#authBtn",t.login);setText("#logoutBtn",t.logout);
+ var q=document.querySelectorAll(".quickbar .qbtn");var keys=["voice","video","image","videoZoom","plans","tools","install","apk"];
+ q.forEach(function(b,i){if(keys[i])b.textContent=t[keys[i]];});
+ setText(".hero-text p",t.hero);setText("#chat h2",t.chatTitle);setText("#chat .sub",t.chatSub);
+ setText("#plans h2",t.plansTitle);
+ var inp=document.getElementById("chatInput");if(inp)inp.placeholder=t.placeholder;
+ var send=document.querySelector('#chatForm button[type="submit"]');if(send)send.textContent=t.send;
+ document.querySelectorAll(".lang-btn").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang")===lang);});
+}
+var grid=document.getElementById("langGrid");
+LANGS.forEach(function(l){var b=document.createElement("button");b.type="button";b.className="lang-btn";b.setAttribute("data-lang",l[0]);b.textContent=l[1];b.onclick=function(){apply(l[0]);};grid.appendChild(b);});
+var modal=document.getElementById("settingsModal"),back=document.getElementById("modalBackdrop");
+function open(){modal.classList.add("show");if(back)back.classList.add("show");}
+function close(){modal.classList.remove("show");if(back&&!document.querySelector(".auth-modal.show:not(#settingsModal)"))back.classList.remove("show");}
+document.getElementById("settingsBtn").addEventListener("click",open);
+document.getElementById("settingsClose").addEventListener("click",close);
+modal.addEventListener("click",function(e){if(e.target===modal)close();});
+apply(window.__arsinLang||"fa");
+window.__arsinApplyLang=apply;
 })();
 </script>
 </body>
