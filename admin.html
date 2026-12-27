@@ -21,6 +21,10 @@ h2{font-size:17px;margin:22px 0 10px}
 .pay-img{max-width:320px;width:100%;border-radius:12px;cursor:zoom-in;margin-top:8px;display:block}
 .pay-img.big{max-width:100%;cursor:zoom-out}
 .hint2{color:#9fc3cf;font-size:12.5px;line-height:2}
+.pline{margin:6px 0;line-height:1.9;word-break:break-word}
+.pline a{color:#7fe3a8}
+.pbtn{margin-top:8px}
+.hist{color:#cfe8ee;font-size:13px;line-height:1.9}
 </style></head><body><div class="card">
 <h1>🔐 پنل مدیریت Arsin AI</h1><div class="sub">فقط آرسین اکبری — بازدیدها، گوشی‌ها و پیام‌های کاربران</div>
 <div id="loginBox">
@@ -43,6 +47,10 @@ h2{font-size:17px;margin:22px 0 10px}
  <h2>🧾 رسیدهای پرداخت اشتراک (<span id="payCount">۰</span>)</h2>
  <div id="payList"><p>در حال خواندن…</p></div>
  <p class="hint2">فقط دکمه «قبول کن و اشتراک را فعال کن» را بزن؛ اشتراک کاربر همان لحظه فعال می‌شود و لازم نیست جای دیگری بروی ✅</p>
+ <h2>👥 افراد (<span id="peopleCount">۰</span>)</h2>
+ <div class="row"><input id="peopleQ" placeholder="🔎 جستجو با ایمیل یا اسم…"></div>
+ <div id="peopleList"><p>در حال خواندن…</p></div>
+ <p class="hint2">ایمیل، مکان، وضعیت بن، آخرین بازدید و پلن هر نفر اینجاست. آدرس فقط وقتی دیده می‌شود که خودش اجازه مکان داده باشد؛ تاریخچه پلن از رسیدهای پرداخت می‌آید و فهرست از آخرین ۱۰۰۰ لاگ ساخته می‌شود.</p>
   <h2>👀 بازدیدها و پیام‌ها</h2>
  <div class="stats"><div class="stat"><b id="stVisit">۰</b>بازدید</div>
  <div class="stat"><b id="stMsg">۰</b>پیام</div><div class="stat"><b id="stUser">۰</b>کاربر (نشست)</div></div>
@@ -141,9 +149,9 @@ function sessionExpired(){
 }
 function show(){
   $("loginBox").classList.add("hidden");$("panel").classList.remove("hidden");
-  load();loadCard();loadPayments();loadStats();loadKnowledgeAdmin();loadVpnAllow();
+  load();loadCard();loadPayments();loadStats();loadKnowledgeAdmin();loadVpnAllow();loadPeople();
   if(!window.__autoRefresh)window.__autoRefresh=setInterval(function(){
-    if(token){load();loadPayments();loadStats();loadVpnAllow();}
+    if(token){load();loadPayments();loadStats();loadVpnAllow();loadPeople();}
   },15000);
 }
 function load(){
@@ -268,7 +276,7 @@ function approvePay(id,email,plan,btn){
   })
   .then(function(r){
     if(r&&!r.ok)return r.text().then(function(t){throw new Error(r.status+" "+t.slice(0,180));});
-    loadPayments();
+    loadPayments();loadPeople();
   })
   .catch(function(e){
     if(btn){btn.disabled=false;btn.textContent="❌ نشد ("+e.message+")؛ دوباره بزن";}
@@ -331,11 +339,185 @@ function loadKnowledgeAdmin(){
     });
   }).catch(function(){$("knowList").innerHTML="<p>❌ خواندن آموخته‌ها نشد؛ دوباره وارد شو.</p>";});
 }
+/* v7.16 people section: one card per person — email/name, location,
+   ban status + unban/reban, last visit, current plan, plan history.
+   Aggregated client-side from logs/user_plans/payment_requests/
+   vpn_allowlist (admin RLS). Guests grouped by session. */
+/*PEOPLE-AGG-START*/
+function aggregatePeople(logsArr,plansArr,paysArr,allowArr){
+  var owners={"a65407118@gmail.com":1,"a65407118@hotmail.com":1};
+  var byKey={},order=[];
+  function get(key,email){
+    if(!byKey[key]){
+      byKey[key]={key:key,email:email||"",name:"",guest:!email,device:"",
+        lastAt:0,firstAt:0,msgCount:0,visitCount:0,loc:null,
+        vpnIp:"",vpnAt:0,allowed:false,banned:false,
+        plan:"",planUpdated:0,history:[]};
+      order.push(byKey[key]);
+    }
+    return byKey[key];
+  }
+  function ts(v){var t=v?new Date(v).getTime():0;return isNaN(t)?0:t;}
+  (logsArr||[]).forEach(function(l){
+    var email=String(l.user_email||"").trim().toLowerCase();
+    var key=email?("e:"+email):("g:"+(l.session_id||l.device||"unknown"));
+    var p=get(key,email),t=ts(l.created_at),m=l.message||"";
+    if(t>=p.lastAt){p.lastAt=t;if(l.device)p.device=l.device;
+      if(l.user_name)p.name=l.user_name;}
+    if(!p.firstAt||t<p.firstAt)p.firstAt=t;
+    if(l.kind==="message")p.msgCount++;else p.visitCount++;
+    var mm=m.match(/📍 مکان: (-?\d+\.\d+),(-?\d+\.\d+) ±(\d+)m/);
+    if(mm&&(!p.loc||t>=p.loc.at))
+      p.loc={lat:mm[1],lng:mm[2],acc:mm[3],at:t};
+    if(m.indexOf("🚫")===0&&t>=p.vpnAt){
+      var im=m.match(/IP ([^\s•]+)/);
+      p.vpnIp=im?im[1]:"";p.vpnAt=t;
+    }
+  });
+  (plansArr||[]).forEach(function(r){
+    var email=String(r.email||"").trim().toLowerCase();if(!email)return;
+    var p=get("e:"+email,email);
+    p.plan=r.plan||"";p.planUpdated=ts(r.updated_at);
+  });
+  (paysArr||[]).forEach(function(r){
+    var email=String(r.user_email||"").trim().toLowerCase();if(!email)return;
+    var p=get("e:"+email,email);
+    if(!p.name&&r.user_name)p.name=r.user_name;
+    p.history.push({plan:r.plan||"",amount:r.amount||0,
+      status:r.status||"",at:ts(r.created_at)});
+  });
+  order.forEach(function(p){
+    p.history.sort(function(a,b){return b.at-a.at;});
+    p.allowed=(allowArr||[]).some(function(a){
+      return (a.ip&&p.vpnIp&&a.ip===p.vpnIp)||
+        (a.email&&p.email&&String(a.email).toLowerCase()===p.email);
+    });
+    p.banned=!!p.vpnAt&&!p.allowed;
+    if(owners[p.email])p.plan="owner";
+    else if(!p.plan)p.plan="free";
+    p.sortAt=Math.max(p.lastAt,p.planUpdated,
+      p.history.length?p.history[0].at:0);
+  });
+  order.sort(function(a,b){return b.sortAt-a.sortAt;});
+  return order;
+}
+/*PEOPLE-AGG-END*/
+var peopleLogs=[],peoplePlans=[],peoplePays=[],peopleLoaded=false;
+var PLAN_FA_ALL={free:"معمولی (رایگان)",plus:"پلاس",pro:"پرو",ultra:"اولترا",owner:"👑 سازنده (نامحدود)"};
+function relFa(t){
+  if(!t)return "";
+  var s=Math.floor((Date.now()-t)/1000);
+  if(s<60)return "همین الان";
+  if(s<3600)return fa(Math.floor(s/60))+" دقیقه پیش";
+  if(s<86400)return fa(Math.floor(s/3600))+" ساعت پیش";
+  return fa(Math.floor(s/86400))+" روز پیش";
+}
+function loadPeople(){
+  function getJson(path){
+    return sbFetch(path).then(function(r){
+      if(!r.ok)throw new Error(r.status);return r.json();});
+  }
+  Promise.all([
+    getJson("/rest/v1/logs?select=kind,message,user_name,user_email,session_id,device,created_at&order=created_at.desc&limit=1000"),
+    getJson("/rest/v1/user_plans?select=email,plan,updated_at&limit=1000"),
+    getJson("/rest/v1/payment_requests?select=created_at,plan,amount,user_name,user_email,status&order=created_at.desc&limit=500")
+  ]).then(function(parts){
+    peopleLogs=parts[0]||[];peoplePlans=parts[1]||[];peoplePays=parts[2]||[];
+    peopleLoaded=true;renderPeople();
+  }).catch(function(e){
+    $("peopleList").innerHTML="<p>❌ خواندن افراد نشد (خطای "+esc(e&&e.message?e.message:e)+")؛ دوباره وارد شو.</p>";
+  });
+}
+function renderPeople(){
+  var el=$("peopleList");if(!el||!peopleLoaded)return;
+  var q=($("peopleQ").value||"").trim().toLowerCase();
+  var people=aggregatePeople(peopleLogs,peoplePlans,peoplePays,vpnAllow);
+  var rows=people.filter(function(p){
+    return !q||p.email.indexOf(q)>-1||(p.name||"").toLowerCase().indexOf(q)>-1;
+  });
+  $("peopleCount").textContent=fa(rows.length);
+  window.__peopleRows=rows.slice(0,100);
+  el.innerHTML=rows.length?window.__peopleRows.map(function(p,i){
+    var planName=PLAN_FA_ALL[p.plan]||esc(p.plan);
+    var loc=p.loc
+      ?'📍 <a href="https://www.google.com/maps?q='+p.loc.lat+','+p.loc.lng+'" target="_blank" rel="noopener">دیدن روی نقشه</a> • <span dir="ltr">'+esc(p.loc.lat)+', '+esc(p.loc.lng)+'</span> • دقت حدود '+esc(p.loc.acc)+' متر'+(p.loc.at?' • '+esc(new Date(p.loc.at).toLocaleString("fa-IR")):"")
+      :"📍 مکان اجازه نداده";
+    var ban=p.banned
+      ?'🚫 <b>بن فیلترشکن</b>'+(p.vpnIp?' • IP <span dir="ltr">'+esc(p.vpnIp)+'</span>':"")
+      :(p.vpnAt&&p.allowed
+        ?'✅ آزاد شده (با فیلترشکن بن شده بود)'+(p.vpnIp?' • IP <span dir="ltr">'+esc(p.vpnIp)+'</span>':"")
+        :"✅ بن نیست");
+    var btn="";
+    if(p.banned&&(p.vpnIp||p.email))
+      btn='<button class="pbtn" data-p-unban="'+i+'">✅ آزاد کن</button>';
+    else if(p.vpnAt&&p.allowed&&(p.vpnIp||p.email))
+      btn='<button class="pbtn" data-p-reban="'+i+'">🚫 دوباره بن کن</button>';
+    var hist=p.history.length
+      ?p.history.map(function(h){
+          var st=h.status==="approved"?"✅ قبول شد":(h.status==="rejected"?"❌ رد شد":"⏳ در انتظار");
+          return '• '+(PLAN_FA_ALL[h.plan]||esc(h.plan))+' — '+fa(h.amount)+' تومان — '+st+
+            (h.at?' — '+esc(new Date(h.at).toLocaleString("fa-IR")):"");
+        }).join("<br>")
+      :"• رسید/خریدی ثبت نشده";
+    return '<div class="log"><div class="meta"><span class="badge">⭐ '+planName+'</span> '+
+      (p.guest?'<span class="badge">مهمان</span> ':"")+
+      '👤 <b>'+esc(p.name||(p.guest?"مهمان":"بدون نام"))+'</b></div>'+
+      '<div class="pline">📧 '+(p.email?'<span dir="ltr">'+esc(p.email)+'</span>':"ایمیل ندارد (مهمان)")+'</div>'+
+      '<div class="pline">'+loc+'</div>'+
+      '<div class="pline">'+ban+'</div>'+
+      '<div class="pline">🕐 آخرین بازدید: '+(p.lastAt?esc(new Date(p.lastAt).toLocaleString("fa-IR"))+" ("+relFa(p.lastAt)+")":"ثبت نشده")+'</div>'+
+      '<div class="pline">⭐ پلن الان: <b>'+planName+'</b>'+
+        (p.planUpdated?' • از '+esc(new Date(p.planUpdated).toLocaleString("fa-IR")):"")+'</div>'+
+      '<div class="pline hist">🧾 تاریخچه پلن:<br>'+hist+'</div>'+
+      '<div class="pline">📱 '+esc(p.device||"نامشخص")+' • پیام '+fa(p.msgCount)+' • بازدید '+fa(p.visitCount)+'</div>'+
+      btn+'</div>';
+  }).join("")+(rows.length>100?'<p class="hint2">۱۰۰ نفر اول نشان داده شد؛ با جستجو پیداش کن.</p>':"")
+  :"<p>کسی پیدا نشد.</p>";
+  Array.prototype.forEach.call(el.querySelectorAll("[data-p-unban]"),function(b){
+    b.onclick=function(){
+      var p=window.__peopleRows[Number(b.getAttribute("data-p-unban"))];
+      doUnban(p.vpnIp,p.email,b);
+    };
+  });
+  Array.prototype.forEach.call(el.querySelectorAll("[data-p-reban]"),function(b){
+    b.onclick=function(){
+      var p=window.__peopleRows[Number(b.getAttribute("data-p-reban"))];
+      doReban(p.vpnIp,p.email,b);
+    };
+  });
+}
+/* Same v7.15 logic: separate IP-only/email-only rows, 409 = already allowed. */
+function doUnban(ip,email,btn){
+  btn.disabled=true;btn.textContent="در حال آزاد کردن…";
+  var jobs=[];
+  if(ip)jobs.push({ip:ip,email:"",note:"آزاد شده از پنل"});
+  if(email)jobs.push({ip:"",email:email,note:"آزاد شده از پنل"});
+  if(!jobs.length){btn.disabled=false;btn.textContent="❌ IP و ایمیل نیست";return;}
+  Promise.all(jobs.map(function(j){
+    return sbFetch("/rest/v1/vpn_allowlist",{method:"POST",prefer:"return=minimal",
+      body:JSON.stringify(j)}).then(function(resp){
+        if(resp.ok||resp.status===409)return true;
+        return resp.text().then(function(t){throw new Error(resp.status+" "+t.slice(0,150));});
+      });
+  })).then(function(){loadVpnAllow();})
+  .catch(function(e){btn.disabled=false;btn.textContent="❌ نشد ("+e.message+")؛ دوباره بزن";});
+}
+function doReban(ip,email,btn){
+  btn.disabled=true;btn.textContent="در حال بن کردن…";
+  var qs=[];
+  if(ip)qs.push("ip=eq."+encodeURIComponent(ip));
+  if(email)qs.push("email=eq."+encodeURIComponent(email));
+  Promise.all(qs.map(function(q){
+    return sbFetch("/rest/v1/vpn_allowlist?"+q,{method:"DELETE",prefer:"return=minimal"})
+    .then(function(resp){if(!resp.ok)throw new Error(resp.status);});
+  })).then(function(){loadVpnAllow();})
+  .catch(function(e){btn.disabled=false;btn.textContent="❌ نشد ("+e.message+")؛ دوباره بزن";});
+}
 var vpnAllow=[];
 function loadVpnAllow(){
   sbFetch("/rest/v1/vpn_allowlist?select=*&order=created_at.desc&limit=500")
   .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
-  .then(function(rows){vpnAllow=rows||[];renderVpn();})
+  .then(function(rows){vpnAllow=rows||[];renderVpn();renderPeople();})
   .catch(function(){
     $("vpnList").innerHTML="<p>❌ فهرست آزادشده‌ها خوانده نشد؛ اگه جدول vpn_allowlist هنوز ساخته نشده، فایل vpn-allowlist-setup.sql رو یک بار در Supabase اجرا کن.</p>";
   });
@@ -374,41 +556,18 @@ function renderVpn(){
   Array.prototype.forEach.call(el.querySelectorAll("[data-unban]"),function(btn){
     btn.onclick=function(){
       var r=rows[Number(btn.getAttribute("data-unban"))];
-      btn.disabled=true;btn.textContent="در حال آزاد کردن…";
-      /* v7.15: insert IP-only and email-only rows separately. One combined
-         row hits the partial unique indexes when the same email/IP was
-         already allowed with a different partner value (409, nothing saved
-         for the new IP). 409 on a separate row means already allowed. */
-      var jobs=[];
-      if(r.ip)jobs.push({ip:r.ip,email:"",note:"آزاد شده از پنل"});
-      if(r.email)jobs.push({ip:"",email:r.email,note:"آزاد شده از پنل"});
-      if(!jobs.length){btn.disabled=false;btn.textContent="❌ IP و ایمیل نیست";return;}
-      Promise.all(jobs.map(function(j){
-        return sbFetch("/rest/v1/vpn_allowlist",{method:"POST",prefer:"return=minimal",
-          body:JSON.stringify(j)}).then(function(resp){
-            if(resp.ok||resp.status===409)return true;
-            return resp.text().then(function(t){throw new Error(resp.status+" "+t.slice(0,150));});
-          });
-      })).then(function(){loadVpnAllow();})
-      .catch(function(e){btn.disabled=false;btn.textContent="❌ نشد ("+e.message+")؛ دوباره بزن";});
+      doUnban(r.ip,r.email,btn);
     };
   });
   Array.prototype.forEach.call(el.querySelectorAll("[data-reban]"),function(btn){
     btn.onclick=function(){
       var r=rows[Number(btn.getAttribute("data-reban"))];
-      btn.disabled=true;btn.textContent="در حال بن کردن…";
-      var qs=[];
-      if(r.ip)qs.push("ip=eq."+encodeURIComponent(r.ip));
-      if(r.email)qs.push("email=eq."+encodeURIComponent(r.email));
-      Promise.all(qs.map(function(q){
-        return sbFetch("/rest/v1/vpn_allowlist?"+q,{method:"DELETE",prefer:"return=minimal"})
-        .then(function(resp){if(!resp.ok)throw new Error(resp.status);});
-      })).then(function(){loadVpnAllow();}).catch(function(e){btn.disabled=false;btn.textContent="❌ نشد ("+e.message+")؛ دوباره بزن";});
+      doReban(r.ip,r.email,btn);
     };
   });
 }
-$("filter").onchange=render;$("q").oninput=render;
-$("refresh").onclick=function(){load();loadCard();loadPayments();loadStats();loadKnowledgeAdmin();loadVpnAllow();};
+$("filter").onchange=render;$("q").oninput=render;$("peopleQ").oninput=renderPeople;
+$("refresh").onclick=function(){load();loadCard();loadPayments();loadStats();loadKnowledgeAdmin();loadVpnAllow();loadPeople();};
 $("logout").onclick=function(){token="";sessionStorage.removeItem("arsinAdminToken");location.reload();};
 if(token){
   fetch(SB_URL+"/auth/v1/user",{headers:{"apikey":SB_KEY,"Authorization":"Bearer "+token}})
