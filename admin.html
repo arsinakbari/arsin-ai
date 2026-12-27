@@ -50,7 +50,7 @@ h2{font-size:17px;margin:22px 0 10px}
  <h2>👥 افراد (<span id="peopleCount">۰</span>)</h2>
  <div class="row"><input id="peopleQ" placeholder="🔎 جستجو با ایمیل یا اسم…"></div>
  <div id="peopleList"><p>در حال خواندن…</p></div>
- <p class="hint2">ایمیل، مکان، وضعیت بن، آخرین بازدید و پلن هر نفر اینجاست؛ با دکمه «🚫 بن کن» هر نفر رو دستی بن کن و با «✅ آزاد کن» برش دار (بن فیلترشکن جداست). مهمان با شناسه دستگاهش بن می‌شه (حتی اگه IPش عوض بشه)؛ فقط باید یک بار با نسخه ۷.۱۹ وارد شده باشه. آدرس فقط وقتی دیده می‌شود که خودش اجازه مکان داده باشد؛ تاریخچه پلن از رسیدهای پرداخت می‌آید و فهرست از آخرین ۱۰۰۰ لاگ ساخته می‌شود.</p>
+ <p class="hint2">ایمیل، مکان، وضعیت بن، آخرین بازدید و پلن هر نفر اینجاست؛ با دکمه «🚫 بن کن» هر نفر رو دستی بن کن و با «✅ آزاد کن» برش دار (بن فیلترشکن جداست). مهمان با شناسه دستگاهش بن می‌شه (حتی اگه IPش عوض بشه)؛ فقط باید یک بار با نسخه ۷.۲۰ وارد شده باشه. آدرس فقط وقتی دیده می‌شود که خودش اجازه مکان داده باشد؛ تاریخچه پلن از رسیدهای پرداخت می‌آید و فهرست از آخرین ۱۰۰۰ لاگ ساخته می‌شود.</p>
   <h2>👀 بازدیدها و پیام‌ها</h2>
  <div class="stats"><div class="stat"><b id="stVisit">۰</b>بازدید</div>
  <div class="stat"><b id="stMsg">۰</b>پیام</div><div class="stat"><b id="stUser">۰</b>کاربر (نشست)</div></div>
@@ -358,14 +358,33 @@ function aggregatePeople(logsArr,plansArr,paysArr,allowArr,banArr){
     return byKey[key];
   }
   function ts(v){var t=v?new Date(v).getTime():0;return isNaN(t)?0:t;}
+  /* v7.20: live logs carry the device id in several formats —
+     "• 🆔 <uuid>" (current site), "🤖 ID: <uuid>" (seen live for
+     some guests; v7.19 parser missed it, so the panel ban inserted
+     IP-only rows and the guest walked back in on a new IP),
+     "ID: <id>", or a bare uuid. Accept them all, device field
+     first, then message. */
+  function extractDeviceId(l){
+    var fields=[String((l&&l.device)||""),String((l&&l.message)||"")];
+    for(var i=0;i<fields.length;i++){
+      var s=fields[i];
+      var m=s.match(/(?:🆔|🤖\s*ID|ID)\s*[:：]?\s*([A-Za-z0-9-]{8,64})/i);
+      if(m)return m[1];
+      m=s.match(/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/);
+      if(m)return m[0];
+    }
+    return "";
+  }
   (logsArr||[]).forEach(function(l){
     var email=String(l.user_email||"").trim().toLowerCase();
-    var dm=String(l.device||"").match(/🆔\s*([A-Za-z0-9-]{8,64})/)||String(l.message||"").match(/🆔\s*([A-Za-z0-9-]{8,64})/);
-    var devId=dm?dm[1]:"";
+    var devId=extractDeviceId(l);
     var key=email?("e:"+email):("g:"+(devId||l.session_id||l.device||"unknown"));
     var p=get(key,email),t=ts(l.created_at),m=l.message||"";
     if(devId)p.deviceId=devId;
-    if(t>=p.lastAt){p.lastAt=t;if(l.device)p.device=String(l.device).replace(/\s*•\s*🆔\s*[A-Za-z0-9-]+/,"");
+    if(t>=p.lastAt){p.lastAt=t;if(l.device)p.device=String(l.device)
+      .replace(/\s*•?\s*(?:🆔|🤖\s*ID|ID)\s*[:：]?\s*[A-Za-z0-9-]{8,64}/i,"")
+      .replace(/\s*•?\s*[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/,"")
+      .replace(/\s*•\s*$/,"").trim();
       if(l.user_name)p.name=l.user_name;}
     if(!p.firstAt||t<p.firstAt)p.firstAt=t;
     if(l.kind==="message")p.msgCount++;else p.visitCount++;
@@ -497,6 +516,7 @@ function renderPeople(){
         (p.planUpdated?' • از '+esc(new Date(p.planUpdated).toLocaleString("fa-IR")):"")+'</div>'+
       '<div class="pline hist">🧾 تاریخچه پلن:<br>'+hist+'</div>'+
       '<div class="pline">📱 '+esc(p.device||"نامشخص")+' • پیام '+fa(p.msgCount)+' • بازدید '+fa(p.visitCount)+'</div>'+
+      (p.deviceId?'<div class="pline">🆔 دستگاه: <span dir="ltr">'+esc(p.deviceId.slice(0,8))+'…</span></div>':"")+
       btn+'</div>';
   }).join("")+(rows.length>100?'<p class="hint2">۱۰۰ نفر اول نشان داده شد؛ با جستجو پیداش کن.</p>':"")
   :"<p>کسی پیدا نشد.</p>";
@@ -560,24 +580,48 @@ function doManualBan(ip,email,btn,deviceId){
   if(email&&OWNER_EMAILS[String(email).toLowerCase()]){
     btn.disabled=true;btn.textContent="👑 سازنده بن نمی‌شه";return;
   }
-  if(!confirm("این نفر بن بشه؟ دیگه نمی‌تونه وارد سایت بشه."+(email?"\nایمیل: "+email:"")+(ip?"\nIP: "+ip:"")+(deviceId?"\nدستگاه: "+deviceId.slice(0,8)+"… (حتی با IP جدید هم بنه)":"")+(email&&!ip&&!deviceId?"\n(فقط با همین ایمیل بن می‌شه؛ مهمان یا ایمیل دیگه بن نیست)":"")))return;
+  if(!confirm("این نفر بن بشه؟ دیگه نمی‌تونه وارد سایت بشه."+(email?"\nایمیل: "+email:"")+(ip?"\nIP: "+ip:"")+(deviceId?"\nدستگاه: "+deviceId.slice(0,8)+"… (حتی با IP جدید هم بنه)":"")+(email&&!ip&&!deviceId?"\n(فقط با همین ایمیل بن می‌شه؛ مهمان یا ایمیل دیگه بن نیست)":"")+(!email&&!deviceId&&ip?"\n⚠️ شناسه دستگاه این مهمان ثبت نشده؛ فقط IP بن می‌شه و با عوض شدن IP برمی‌گرده.":"")))return;
   btn.disabled=true;btn.textContent="در حال بن کردن…";
   var jobs=[];
-  if(deviceId)jobs.push({ip:"",email:"",device_id:deviceId,note:"بن دستی از پنل"});
-  if(ip)jobs.push({ip:ip,email:"",device_id:"",note:"بن دستی از پنل"});
-  if(email)jobs.push({ip:"",email:email,device_id:"",note:"بن دستی از پنل"});
+  if(deviceId)jobs.push({kind:"device",row:{ip:"",email:"",device_id:deviceId,note:"بن دستی از پنل"}});
+  if(ip)jobs.push({kind:"ip",row:{ip:ip,email:"",device_id:"",note:"بن دستی از پنل"}});
+  if(email)jobs.push({kind:"email",row:{ip:"",email:email,device_id:"",note:"بن دستی از پنل"}});
   if(!jobs.length){btn.disabled=false;btn.textContent="❌ IP و ایمیل و دستگاه نیست";return;}
   /* v7.18: report partial failure instead of hiding it, and confirm
-     success visibly before the list re-renders. */
-  var done=0,failed=[];
+     success visibly before the list re-renders.
+     v7.20: a guest ban is only real if the DEVICE row landed —
+     IP-only rows let the guest back in on a new IP (live bug).
+     Track the device job separately and verify the row exists. */
+  var done=0,failed=[],deviceFailed="";
   Promise.all(jobs.map(function(j){
     return sbFetch("/rest/v1/banned_users",{method:"POST",prefer:"return=minimal",
-      body:JSON.stringify(j)}).then(function(resp){
+      body:JSON.stringify(j.row)}).then(function(resp){
         if(resp.ok||resp.status===409){done++;return;}
-        return resp.text().then(function(t){failed.push(resp.status+" "+t.slice(0,120));});
-      }).catch(function(e){failed.push(String(e&&e.message||e));});
+        return resp.text().then(function(t){
+          var msg=resp.status+" "+t.slice(0,120);
+          failed.push(msg);if(j.kind==="device")deviceFailed=msg;
+        });
+      }).catch(function(e){
+        var msg=String(e&&e.message||e);
+        failed.push(msg);if(j.kind==="device")deviceFailed=msg;
+      });
   })).then(function(){
-    if(done&&!failed.length){
+    if(deviceId&&!deviceFailed){
+      /* verify the device row is really in banned_users */
+      return sbFetch("/rest/v1/banned_users?select=device_id&device_id=eq."+
+        encodeURIComponent(deviceId)+"&limit=1")
+        .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+        .then(function(rows){
+          if(!rows||!rows.length)deviceFailed="ردیف دستگاه در فهرست بن پیدا نشد";
+        })
+        .catch(function(e){deviceFailed="تأیید بن دستگاه نشد ("+(e&&e.message||e)+")";});
+    }
+  }).then(function(){
+    if(deviceFailed){
+      btn.disabled=false;
+      btn.textContent="❌ بن دستگاه نشد ("+deviceFailed+")؛ این مهمان با IP جدید برمی‌گرده، دوباره بزن";
+      loadBanned();
+    }else if(done&&!failed.length){
       btn.textContent="✅ بن شد";
       setTimeout(loadBanned,700);
     }else if(done){
