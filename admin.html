@@ -48,9 +48,12 @@ h2{font-size:17px;margin:22px 0 10px}
  <div class="stat"><b id="stMsg">۰</b>پیام</div><div class="stat"><b id="stUser">۰</b>کاربر (نشست)</div></div>
  <div class="stats"><div class="stat"><b id="stTodayVisit">۰</b>بازدید امروز</div>
  <div class="stat"><b id="stTodayMsg">۰</b>پیام امروز</div><div class="stat"><b id="stCallBuy">۰</b>تماس / خرید (آخرین‌ها)</div></div>
- <div class="row"><select id="filter"><option value="">همه</option><option value="visit">فقط بازدید</option><option value="message">فقط پیام</option><option value="buy">💳 درخواست خرید اشتراک</option><option value="location">📍 فقط مکان</option></select>
+ <div class="row"><select id="filter"><option value="">همه</option><option value="visit">فقط بازدید</option><option value="message">فقط پیام</option><option value="buy">💳 درخواست خرید اشتراک</option><option value="location">📍 فقط مکان</option><option value="vpn">🚫 فقط بن فیلترشکن</option></select>
  <input id="q" placeholder="جستجو در پیام یا گوشی…"><button id="refresh">🔄 تازه‌سازی</button><button id="logout">خروج</button></div>
  <div id="list"></div>
+ <h2>🚫 بن‌شده‌های فیلترشکن (<span id="vpnCount">۰</span>)</h2>
+ <div id="vpnList"><p>در حال خواندن…</p></div>
+ <p class="hint2">اگه کسی اشتباهی بن شده، «آزاد کن» رو بزن؛ IP و ایمیلش مجاز می‌شه و دفعه بعد حتی با فیلترشکن وارد می‌شه. «دوباره بن کن» آزادیش رو برمی‌داره. تشخیص فیلترشکن صددرصد دقیق نیست.</p>
  <h2>🧠 چیزهایی که مردم یاد داده‌اند (<span id="knowCount">۰</span>)</h2>
  <div id="knowList"><p>در حال خواندن…</p></div>
  <p class="hint2">اگر کسی جواب اشتباه یا بد یاد داده، با دکمه حذف پاکش کن تا دیگر به کسی گفته نشود.</p>
@@ -138,9 +141,9 @@ function sessionExpired(){
 }
 function show(){
   $("loginBox").classList.add("hidden");$("panel").classList.remove("hidden");
-  load();loadCard();loadPayments();loadStats();loadKnowledgeAdmin();
+  load();loadCard();loadPayments();loadStats();loadKnowledgeAdmin();loadVpnAllow();
   if(!window.__autoRefresh)window.__autoRefresh=setInterval(function(){
-    if(token){load();loadPayments();loadStats();}
+    if(token){load();loadPayments();loadStats();loadVpnAllow();}
   },15000);
 }
 function load(){
@@ -172,11 +175,11 @@ function render(){
   var calls=logs.filter(function(l){return (l.message||"").indexOf("🎙️")===0;}).length;
   var buys=logs.filter(function(l){return (l.message||"").indexOf("💳")===0;}).length;
   $("stCallBuy").textContent=fa(calls)+" / "+fa(buys);
-  var rows=logs.filter(function(l){return(!f||(f==="buy"?(l.message||"").indexOf("💳")===0:f==="location"?(l.message||"").indexOf("📍")===0:l.kind===f))&&(!q||(l.message+" "+(l.user_name||"")+" "+(l.user_email||"")+" "+l.device+" "+l.user_agent).indexOf(q)>-1);});
+  var rows=logs.filter(function(l){return(!f||(f==="buy"?(l.message||"").indexOf("💳")===0:f==="location"?(l.message||"").indexOf("📍")===0:f==="vpn"?(l.message||"").indexOf("🚫")===0:l.kind===f))&&(!q||(l.message+" "+(l.user_name||"")+" "+(l.user_email||"")+" "+l.device+" "+l.user_agent).indexOf(q)>-1);});
   $("list").innerHTML=rows.length?rows.map(function(l){
     var d=new Date(l.created_at).toLocaleString("fa-IR");
     var m=l.message||"";
-    var badge=m.indexOf("📍")===0?"📍 مکان":l.kind==="visit"?"👀 بازدید":
+    var badge=m.indexOf("🚫")===0?"🚫 بن فیلترشکن":m.indexOf("📍")===0?"📍 مکان":l.kind==="visit"?"👀 بازدید":
       (m.indexOf("💳")===0?"💳 خرید اشتراک":
       (m.indexOf("🤖")===0?"🤖 جواب Arsin AI":
       (m.indexOf("🎙️")===0?"🎙️ تماس":"👤 پیام کاربر")));
@@ -190,6 +193,7 @@ function render(){
         return mm?'<div class="msg">📍 <a href="https://www.google.com/maps?q='+mm[1]+','+mm[2]+'" target="_blank" rel="noopener" style="color:#7fe3a8">دیدن روی نقشه</a> • دقت حدود '+esc(mm[3])+' متر • <span dir="ltr">'+esc(mm[1])+', '+esc(mm[2])+'</span></div>':"";})()+
       '</div>';
   }).join(""):"<p>هنوز چیزی ثبت نشده است.</p>";
+  renderVpn();
 }
 var PLAN_FA={plus:"پلاس",pro:"پرو",ultra:"اولترا"};
 function sbFetch(path,opts){
@@ -327,8 +331,73 @@ function loadKnowledgeAdmin(){
     });
   }).catch(function(){$("knowList").innerHTML="<p>❌ خواندن آموخته‌ها نشد؛ دوباره وارد شو.</p>";});
 }
+var vpnAllow=[];
+function loadVpnAllow(){
+  sbFetch("/rest/v1/vpn_allowlist?select=*&order=created_at.desc&limit=500")
+  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+  .then(function(rows){vpnAllow=rows||[];renderVpn();})
+  .catch(function(){
+    $("vpnList").innerHTML="<p>❌ فهرست آزادشده‌ها خوانده نشد؛ اگه جدول vpn_allowlist هنوز ساخته نشده، فایل vpn-allowlist-setup.sql رو یک بار در Supabase اجرا کن.</p>";
+  });
+}
+function vpnBlockedRows(){
+  var seen={},rows=[];
+  logs.forEach(function(l){
+    var m=l.message||"";
+    if(m.indexOf("🚫")!==0)return;
+    var mm=m.match(/IP ([^\s•]+)/);
+    var ip=mm?mm[1]:"",email=String(l.user_email||"").toLowerCase();
+    var key=ip+"|"+email;
+    if(seen[key])return;seen[key]=1;
+    rows.push({ip:ip,email:email,name:l.user_name||"",device:l.device||"",at:l.created_at,msg:m});
+  });
+  return rows;
+}
+function isAllowed(ip,email){
+  return vpnAllow.some(function(a){
+    return (a.ip&&ip&&a.ip===ip)||(a.email&&email&&String(a.email).toLowerCase()===email);
+  });
+}
+function renderVpn(){
+  var el=$("vpnList");if(!el)return;
+  var rows=vpnBlockedRows();
+  $("vpnCount").textContent=fa(rows.length);
+  el.innerHTML=rows.length?rows.map(function(r,i){
+    var ok=isAllowed(r.ip,r.email);
+    return '<div class="log"><div class="meta"><span class="badge">'+(ok?"✅ آزاد شده":"🚫 بن")+'</span> '+
+      esc(new Date(r.at).toLocaleString("fa-IR"))+' • 👤 <b>'+esc(r.name||"مهمان")+'</b>'+
+      (r.email?' (<span dir="ltr">'+esc(r.email)+'</span>)':"")+' • 📱 '+esc(r.device)+'</div>'+
+      '<div class="msg">'+esc(r.msg)+'</div><br>'+
+      (ok?'<button data-reban="'+i+'">🚫 دوباره بن کن</button>'
+         :'<button data-unban="'+i+'">✅ آزاد کن</button>')+'</div>';
+  }).join(""):"<p>هنوز کسی با فیلترشکن بن نشده است.</p>";
+  Array.prototype.forEach.call(el.querySelectorAll("[data-unban]"),function(btn){
+    btn.onclick=function(){
+      var r=rows[Number(btn.getAttribute("data-unban"))];
+      btn.disabled=true;btn.textContent="در حال آزاد کردن…";
+      sbFetch("/rest/v1/vpn_allowlist",{method:"POST",prefer:"return=minimal",
+        body:JSON.stringify({ip:r.ip||"",email:r.email||"",note:"آزاد شده از پنل"})})
+      .then(function(resp){
+        if(!resp.ok)return resp.text().then(function(t){throw new Error(resp.status+" "+t.slice(0,150));});
+        loadVpnAllow();
+      }).catch(function(e){btn.disabled=false;btn.textContent="❌ نشد ("+e.message+")؛ دوباره بزن";});
+    };
+  });
+  Array.prototype.forEach.call(el.querySelectorAll("[data-reban]"),function(btn){
+    btn.onclick=function(){
+      var r=rows[Number(btn.getAttribute("data-reban"))];
+      btn.disabled=true;btn.textContent="در حال بن کردن…";
+      var q=r.ip?("ip=eq."+encodeURIComponent(r.ip)):("email=eq."+encodeURIComponent(r.email));
+      sbFetch("/rest/v1/vpn_allowlist?"+q,{method:"DELETE",prefer:"return=minimal"})
+      .then(function(resp){
+        if(!resp.ok)throw new Error(resp.status);
+        loadVpnAllow();
+      }).catch(function(e){btn.disabled=false;btn.textContent="❌ نشد ("+e.message+")؛ دوباره بزن";});
+    };
+  });
+}
 $("filter").onchange=render;$("q").oninput=render;
-$("refresh").onclick=function(){load();loadCard();loadPayments();loadStats();loadKnowledgeAdmin();};
+$("refresh").onclick=function(){load();loadCard();loadPayments();loadStats();loadKnowledgeAdmin();loadVpnAllow();};
 $("logout").onclick=function(){token="";sessionStorage.removeItem("arsinAdminToken");location.reload();};
 if(token){
   fetch(SB_URL+"/auth/v1/user",{headers:{"apikey":SB_KEY,"Authorization":"Bearer "+token}})
