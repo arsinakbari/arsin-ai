@@ -559,20 +559,34 @@ function doManualBan(ip,email,btn){
   if(email&&OWNER_EMAILS[String(email).toLowerCase()]){
     btn.disabled=true;btn.textContent="👑 سازنده بن نمی‌شه";return;
   }
-  if(!confirm("این نفر بن بشه؟ دیگه نمی‌تونه وارد سایت بشه."))return;
+  if(!confirm("این نفر بن بشه؟ دیگه نمی‌تونه وارد سایت بشه."+(email?"\nایمیل: "+email:"")+(ip?"\nIP: "+ip:"")+(email&&!ip?"\n(فقط با همین ایمیل بن می‌شه؛ مهمان یا ایمیل دیگه بن نیست)":"")))return;
   btn.disabled=true;btn.textContent="در حال بن کردن…";
   var jobs=[];
   if(ip)jobs.push({ip:ip,email:"",note:"بن دستی از پنل"});
   if(email)jobs.push({ip:"",email:email,note:"بن دستی از پنل"});
   if(!jobs.length){btn.disabled=false;btn.textContent="❌ IP و ایمیل نیست";return;}
+  /* v7.18: report partial failure instead of hiding it, and confirm
+     success visibly before the list re-renders. */
+  var done=0,failed=[];
   Promise.all(jobs.map(function(j){
     return sbFetch("/rest/v1/banned_users",{method:"POST",prefer:"return=minimal",
       body:JSON.stringify(j)}).then(function(resp){
-        if(resp.ok||resp.status===409)return true;
-        return resp.text().then(function(t){throw new Error(resp.status+" "+t.slice(0,150));});
-      });
-  })).then(function(){loadBanned();})
-  .catch(function(e){btn.disabled=false;btn.textContent="❌ نشد ("+e.message+")؛ دوباره بزن";});
+        if(resp.ok||resp.status===409){done++;return;}
+        return resp.text().then(function(t){failed.push(resp.status+" "+t.slice(0,120));});
+      }).catch(function(e){failed.push(String(e&&e.message||e));});
+  })).then(function(){
+    if(done&&!failed.length){
+      btn.textContent="✅ بن شد";
+      setTimeout(loadBanned,700);
+    }else if(done){
+      btn.disabled=false;
+      btn.textContent="⚠️ نصفش بن شد؛ خطا: "+failed.join(" | ")+"؛ دوباره بزن";
+      loadBanned();
+    }else{
+      btn.disabled=false;
+      btn.textContent="❌ بن نشد ("+failed.join(" | ")+")؛ دوباره بزن";
+    }
+  });
 }
 function doManualUnban(ip,email,btn){
   btn.disabled=true;btn.textContent="در حال آزاد کردن…";
