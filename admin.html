@@ -446,13 +446,37 @@ function relFa(t){
   if(s<86400)return fa(Math.floor(s/3600))+" ساعت پیش";
   return fa(Math.floor(s/86400))+" روز پیش";
 }
+var peopleLoading=null;
 function loadPeople(){
   function getJson(path){
     return sbFetch(path).then(function(r){
       if(!r.ok)throw new Error(r.status);return r.json();});
   }
-  Promise.all([
-    getJson("/rest/v1/logs?select=kind,message,user_name,user_email,session_id,device,created_at&order=created_at.desc&limit=1000"),
+  /* v7.24: people logs paginate in range pages of 1000 up to 5000 rows
+     (was a single limit=1000, so older people vanished from the panel).
+     Sequential pages; stop on a short page. A later page failing keeps
+     the rows already fetched instead of blanking the people list. */
+  function fetchPeopleLogs(){
+    var all=[],PAGE=1000,MAX=5000;
+    function next(from){
+      if(from>=MAX)return Promise.resolve(all.slice(0,MAX));
+      return getJson("/rest/v1/logs?select=kind,message,user_name,user_email,session_id,device,created_at&order=created_at.desc&limit="+PAGE+"&offset="+from)
+        .then(function(rows){
+          rows=Array.isArray(rows)?rows:[];
+          all=all.concat(rows);
+          if(rows.length<PAGE||all.length>=MAX)return all.slice(0,MAX);
+          return next(from+PAGE);
+        })
+        .catch(function(e){
+          if(all.length)return all.slice(0,MAX);
+          throw e;
+        });
+    }
+    return next(0);
+  }
+  if(peopleLoading)return peopleLoading;
+  peopleLoading=Promise.all([
+    fetchPeopleLogs(),
     getJson("/rest/v1/user_plans?select=email,plan,updated_at&limit=1000"),
     getJson("/rest/v1/payment_requests?select=created_at,plan,amount,user_name,user_email,status&order=created_at.desc&limit=500")
   ]).then(function(parts){
@@ -460,7 +484,8 @@ function loadPeople(){
     peopleLoaded=true;renderPeople();
   }).catch(function(e){
     $("peopleList").innerHTML="<p>❌ خواندن افراد نشد (خطای "+esc(e&&e.message?e.message:e)+")؛ دوباره وارد شو.</p>";
-  });
+  }).then(function(){peopleLoading=null;},function(){peopleLoading=null;});
+  return peopleLoading;
 }
 function renderPeople(){
   var el=$("peopleList");if(!el||!peopleLoaded)return;

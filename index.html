@@ -671,7 +671,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge" id="versionBadge">نسخه ۷.۲۳</span>
+    <span class="badge" id="versionBadge">نسخه ۷.۲۴</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -877,7 +877,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       </section>
       <section class="card panel" id="videoMaker">
         <h2>🎬 ویدیوی زوم روی عکس هوش مصنوعی</h2>
-        <p class="sub">توضیح را بنویس؛ اول یک عکس با هوش مصنوعی ساخته می‌شود و بعد روی همان عکس زوم می‌شود تا ویدیو شود. این ویدیوی واقعیِ متحرک نیست.</p>
+        <p class="sub">توضیح را بنویس؛ اول یک عکس با هوش مصنوعی ساخته می‌شود و بعد روی همان عکس زوم و حرکت دوربین (چپ‌وراست رفتن و محو شدن) می‌شود تا ویدیو شود. این ویدیوی زوم روی عکس است و ویدیوی واقعیِ متحرک نیست.</p>
         <textarea id="vidDesc" rows="2" placeholder="مثلاً: دختربچه‌ای زیر باران می‌دود" style="width:100%">دختربچه‌ای زیر باران می‌دود</textarea>
         <div class="img-actions"><button class="btn primary" id="vidMake" type="button">🎬 بساز ویدیوی زوم روی عکس</button><a class="btn" id="vidDownload" style="display:none" download="arsin-ai-video.mp4">⬇️ دانلود ویدیو</a></div>
         <video id="aiVideo" controls playsinline style="display:none;max-width:100%;border-radius:14px"></video>
@@ -2273,15 +2273,22 @@ function scoreBookRows(rows,kws,parsed){
   });
   return rows.filter(function(r){return r.__score>0;}).sort(function(a,b){return b.__score-a.__score;}).slice(0,4);
 }
+/* v7.24: a book question that cannot reach the textbook must say so
+   visibly instead of silently answering from general knowledge. */
+var BOOK_MISS_NOTE="\n\n⚠️ نکته: به متن کتاب درسی نرسیدم؛ این جواب از کتاب نیست و ممکنه دقیق نباشه. دوباره بپرس تا از کتاب جواب بدم.";
+function isBookQuestion(text,parsed){
+  parsed=parsed||parseBookQuery(text);
+  return !!(parsed.subject||parsed.grade||/امتحان|کتاب درسی/.test(String(text||"")));
+}
 function fetchBookContext(text,cb){
-  var done=false;function finish(ctx){if(!done){done=true;cb(ctx||"");}}
-  if(!text||text.trim().length<=3||!navigator.onLine){finish("");return;}
-  var parsed=parseBookQuery(text);
+  var done=false;
+  function finish(ctx,missed){if(!done){done=true;cb(ctx||"",{bookMissed:!!missed});}}
+  var parsed=parseBookQuery(text||"");
+  var bookQ=isBookQuestion(text,parsed);
+  if(!text||text.trim().length<=3||!navigator.onLine){finish("",bookQ);return;}
   var kws=bookKeywords(text);
-  if(!kws.length&&!parsed.subject){finish("");return;}
-  if(__booksExist===false&&Date.now()-__booksAt<60000){finish("");return;}
-  var ctrl=(window.AbortController?new AbortController():null);
-  var timer=setTimeout(function(){if(ctrl)ctrl.abort();finish("");},5000);
+  if(!kws.length&&!parsed.subject){finish("",bookQ);return;}
+  if(__booksExist===false&&Date.now()-__booksAt<60000){finish("",bookQ);return;}
   var base="https://utsvimdvoubtaomocoex.supabase.co/rest/v1/book_chunks?select=book,chunk&limit=60";
   var filters=[];
   if(parsed.subject)filters.push("book=ilike."+encodeURIComponent("*"+parsed.subject.split(" ")[0]+"*"));
@@ -2296,25 +2303,63 @@ function fetchBookContext(text,cb){
   if(gradeOr&&kwOr)url=base+(filters.length?"&"+filters.join("&"):"")+"&and="+encodeURIComponent("("+gradeOr+","+kwOr+")");
   else if(kwOr)url=base+(filters.length?"&"+filters.join("&"):"")+"&or="+encodeURIComponent(kwOr.slice(3,-1).replace(/^\(|\)$/g,"")?"("+kws.map(function(w){return "chunk.ilike.*"+w.replace(/[%_]/g,"")+"*";}).join(",")+")":"");
   else url=base+(filters.length?"&"+filters.join("&"):"")+"&order=id.asc";
-  function get(u){return fetch(u,{headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY},signal:ctrl?ctrl.signal:undefined}).then(function(r){return r.ok?r.json():[];});}
-  get(url).then(function(rows){
-    if((!Array.isArray(rows)||!rows.length)&&(parsed.subject||parsed.grade)){
-      // fallback: first chunks of requested book (TOC / chapter start)
-      var u2=base+"&order=id.asc"+(filters.length?"&"+filters.join("&"):"");
-      if(gradeOr)u2+="&and="+encodeURIComponent("("+gradeOr+")");
-      return get(u2);
+  var fallbackUrl=null;
+  if(parsed.subject||parsed.grade){
+    fallbackUrl=base+"&order=id.asc"+(filters.length?"&"+filters.join("&"):"");
+    if(gradeOr)fallbackUrl+="&and="+encodeURIComponent("("+gradeOr+")");
+  }
+  /* v7.24: 2 tries total, ~9s timeout per try (was 1 try / 5s).
+     A book question also retries once on an empty/no-match result;
+     a general question does not retry on empty, so normal chat is
+     not slowed down. HTTP/network failure is a failure, not "empty". */
+  function attempt(tryNo){
+    if(done)return;
+    var settled=false;
+    var ctrl=(window.AbortController?new AbortController():null);
+    function fail(){
+      if(settled||done)return;settled=true;clearTimeout(timer);
+      if(tryNo<1)setTimeout(function(){attempt(tryNo+1);},500);
+      else finish("",bookQ);
     }
-    return rows;
-  }).then(function(rows){
-    clearTimeout(timer);
-    if(!Array.isArray(rows)||!rows.length){__booksExist=false;__booksAt=Date.now();finish("");return;}
-    __booksExist=true;__booksAt=Date.now();
-    var top=scoreBookRows(rows,kws,parsed);
-    if(!top.length){finish("");return;}
-    var wanted=(parsed.subject?parsed.subject:"")+(parsed.gradeWord?" "+parsed.gradeWord:(parsed.grade?" پایه "+parsed.grade:""));
-    finish("بر اساس کتاب درسی جواب بده؛ متن زیر از کتاب"+(wanted?" «"+wanted+"»":"")+" است. از همین متن جواب بده و نام کتاب را بگو. فقط اگر پاسخ واقعاً در این متن نبود بگو «در کتاب نیست»؛ هرگز فصل‌های کتاب دیگری را به‌عنوان جواب فهرست نکن.\n\n"+
-      top.map(function(r){return "[کتاب: "+r.book+"]\n"+r.chunk;}).join("\n\n---\n\n"));
-  }).catch(function(){clearTimeout(timer);finish("");});
+    /* ~9s per try; fail() also fires if abort is unsupported/ignored */
+    var timer=setTimeout(function(){if(ctrl)ctrl.abort();fail();},9000);
+    function get(u){
+      return fetch(u,{headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY},signal:ctrl?ctrl.signal:undefined})
+        .then(function(r){
+          if(!r.ok)throw new Error("book http "+r.status);
+          return r.json();
+        })
+        .then(function(rows){
+          if(!Array.isArray(rows))throw new Error("book bad rows");
+          return rows;
+        });
+    }
+    get(url).then(function(rows){
+      if((!rows.length)&&fallbackUrl)return get(fallbackUrl);
+      return rows;
+    }).then(function(rows){
+      if(settled||done)return;settled=true;clearTimeout(timer);
+      if(!rows.length){
+        if(bookQ&&tryNo<1){setTimeout(function(){attempt(tryNo+1);},500);return;}
+        /* empty for this query is not proof the books table is empty,
+           so do not poison the negative cache for other questions */
+        finish("",bookQ);return;
+      }
+      __booksExist=true;__booksAt=Date.now();
+      var top=scoreBookRows(rows,kws,parsed);
+      if(!top.length){
+        if(bookQ&&tryNo<1){setTimeout(function(){attempt(tryNo+1);},500);return;}
+        finish("",bookQ);return;
+      }
+      var wanted=(parsed.subject?parsed.subject:"")+(parsed.gradeWord?" "+parsed.gradeWord:(parsed.grade?" پایه "+parsed.grade:""));
+      finish("بر اساس کتاب درسی جواب بده؛ متن زیر از کتاب"+(wanted?" «"+wanted+"»":"")+" است. از همین متن جواب بده و نام کتاب را بگو. فقط اگر پاسخ واقعاً در این متن نبود بگو «در کتاب نیست»؛ هرگز فصل‌های کتاب دیگری را به‌عنوان جواب فهرست نکن.\n\n"+
+        top.map(function(r){return "[کتاب: "+r.book+"]\n"+r.chunk;}).join("\n\n---\n\n"),false);
+    }).catch(function(){
+      /* timeout/abort/HTTP/network: one retry, then visible miss note */
+      fail();
+    });
+  }
+  attempt(0);
 }
 
 /* اخبار روز: خبرها از سرور خودمان (news-proxy) گرفته و به مغز داده می‌شود */
@@ -2423,23 +2468,26 @@ function smartBrain(text,cb){
   loadKnowledge(function(rows){var ka=knowledgeAnswer(text,rows);if(ka){cb({text:ka});return;}smartBrainOnline(text,cb);});
 }
 function smartBrainOnline(text,cb){
-  if(!navigator.onLine){var oa=offlineAnswer(text);cb(oa?{text:oa}:brain(text));return;}
+  if(!navigator.onLine){var oa=offlineAnswer(text);var off=oa?{text:oa}:brain(text);
+    if(isBookQuestion(text))off.text=String(off.text||"")+BOOK_MISS_NOTE;
+    cb(off);return;}
   if(isLocalIntent(text)&&!newsQuery(text)){cb(brain(text));return;}
   fetchNewsContext(text,function(newsCtx){
-  fetchBookContext(newsCtx?"":text,function(bookCtx){
+  fetchBookContext(newsCtx?"":text,function(bookCtx,bookInfo){
+  var bookNote=(bookInfo&&bookInfo.bookMissed)?BOOK_MISS_NOTE:"";
   chatHistory.push({role:"user",content:text});
   var msgs=[{role:"system",content:"تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. همیشه به فارسی روان و صمیمی جواب بده، مگر کاربر زبان دیگری بخواهد. اگر کاربر اشتباه تایپی داشت یا جمله‌اش ناقص بود، خودت منظورش را تحلیل کن و حدس بزن و بر همان اساس جواب بده؛ هرگز نگو نفهمیدم و کاربر را به گوگل نفرست. فقط اگر واقعاً چند معنی ممکن بود، کوتاه بپرس «یک بار دیگه بگو، منظورت اینه که…؟» و حدست را بگو. به هر سؤالی دقیق و مفید جواب بده؛ برای درس و مدرسه ساده و قدم‌به‌قدم توضیح بده. اگر چیزی را نمی‌دانی صادقانه بگو. جواب‌ها را کوتاه ولی کامل نگه دار. اشتراک‌های Arsin AI: معمولی رایگان (هر روز ۲ عکس و ۱ ویدیو)، پلاس ۵۰ هزار تومان (هر روز ۵۰ عکس و ۲۰ ویدیو)، پرو ۱۰۰ هزار تومان (هر روز ۱۰۰ عکس و ۵۰ ویدیو)، اولترا ۱۵۰ هزار تومان (هر روز ۱۵۰ عکس و ۱۰۰ ویدیو)؛ سهمیه همه پلن‌ها هر روز از نو پر می‌شود؛ چت و تماس در همه پلن‌ها رایگان است و سهمیه فقط برای ساخت عکس و ویدیو است. درباره اشتراک و قیمت خودت همین‌ها را بگو و کاربر را به بخش «پلن‌های Arsin AI» بالای صفحه و دکمه خرید راهنمایی کن؛ هرگز نگو به تیم زنگ بزن یا با پشتیبانی تماس بگیر، چون تیم و شماره‌ای وجود ندارد."+(window.__arsinLangInstruction||"")+(window.__arsinUserName?(" اسم کاربر «"+window.__arsinUserName+"» است؛ او را با اسمش صدا کن و صمیمی باش."):"")+(window.__arsinCallMode?" الان در تماس هستی؛ حداکثر دو جمله کوتاه جواب بده. در تماس تصویری تصویر زنده دوربین کاربر برایت فرستاده می‌شود و می‌توانی ببینی؛ هرگز نگو چشم نداری.":"")}]
     .concat(newsCtx?[{role:"system",content:newsCtx}]:[]).concat(bookCtx?[{role:"system",content:bookCtx}]:[]).concat(chatHistory.slice(-4));
   aiChat(msgs,function(ans){
     if(ans&&newsCtx)ans=stripNoAccess(ans);
-    if(ans){chatHistory.push({role:"assistant",content:ans});cb({text:ans});return;}
+    if(ans){chatHistory.push({role:"assistant",content:ans});cb({text:ans+bookNote});return;}
     /* یک بار دیگر با مدل‌های آنلاین تلاش کن، بعد مؤدبانه بخواه تکرار کند */
     setTimeout(function(){
       aiChat(msgs,function(ans2){
         if(ans2&&newsCtx)ans2=stripNoAccess(ans2);
-        if(ans2){chatHistory.push({role:"assistant",content:ans2});cb({text:ans2});return;}
+        if(ans2){chatHistory.push({role:"assistant",content:ans2});cb({text:ans2+bookNote});return;}
         var oa2=offlineAnswer(text);
-        cb({text:oa2||"یک بار دیگه بگو 🤔 شاید اشتباه نوشتی؛ ساده‌تر بنویس تا دقیق بفهمم چی می‌گی."});
+        cb({text:(oa2||"یک بار دیگه بگو 🤔 شاید اشتباه نوشتی؛ ساده‌تر بنویس تا دقیق بفهمم چی می‌گی.")+bookNote});
       });
     },2000+Math.random()*2000);
   });
@@ -3136,7 +3184,7 @@ document.getElementById("vidMake").addEventListener("click",async function(){
   if(!window.__arsinQuotaCheck||!window.__arsinQuotaCheck("video")){st.textContent="⛔ سهمیه رایگانت تموم شده؛ برای ساخت ویدیو باید اشتراک داشته باشید ⭐";return;}
   if(window.__arsinCountUse)window.__arsinCountUse("video");
  }
- st.textContent="🎬 در حال ساخت ویدیوی زوم روی عکس هوش مصنوعی…";v.style.display="none";dl.style.display="none";
+ st.textContent="🎬 در حال ساخت ویدیوی زوم روی عکس هوش مصنوعی (زوم و حرکت دوربین روی عکس)…";v.style.display="none";dl.style.display="none";
  try{
   var prompt=(typeof aiPrompt==="function"?aiPrompt(desc,"cinematic"):desc);
   var r=await fetch("https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+"?width=720&height=1280&model=flux&seed="+Math.floor(Math.random()*99999)+"&nologo=true");
@@ -3151,8 +3199,49 @@ document.getElementById("vidMake").addEventListener("click",async function(){
   if(!c.captureStream||typeof MediaRecorder==="undefined"){v.poster=img.src;v.style.display="block";st.textContent="⚠️ گوشی‌ات ضبط ویدیو رو پشتیبانی نمی‌کنه؛ عکسش رو ساختم";if(window.__arsinRefundUse)window.__arsinRefundUse("video");return;}var stream=c.captureStream(30),rec=new MediaRecorder(stream,{mimeType:MediaRecorder.isTypeSupported("video/mp4")?"video/mp4":"video/webm"}),chunks=[];
   rec.ondataavailable=function(e){chunks.push(e.data)};
   rec.onstop=function(){var b=new Blob(chunks,{type:rec.mimeType});var u=URL.createObjectURL(b);v.src=u;v.style.display="block";dl.href=u;dl.download="arsin-ai-video."+(rec.mimeType.includes("mp4")?"mp4":"webm");dl.style.display="inline-block";st.textContent="✅ ویدیوی زوم روی عکس آماده شد"};
-  rec.start();var t0=performance.now();
-  (function frame(t){var k=Math.min(1,(t-t0)/5000),s=1+0.18*k,w=720*s,h2=1280*s;x.drawImage(img,(720-w)/2,(1280-h2)/2,w,h2);if(k<1)requestAnimationFrame(frame);else rec.stop();})(t0);
+  /* v7.24 multi-motion on the still image (honest label stays
+     «ویدیوی زوم روی عکس»): zoom in + pan, zoom back out + reverse pan,
+     then zoom in to a different focal point, with a soft parallax
+     layer crossfading over it and fade in/out. Not real motion video. */
+  var DUR=8000;
+  /*VIDEO-MOTION-START*/
+  var KEYS=[{t:0,s:1.03,px:-0.55,py:0.25},{t:0.35,s:1.24,px:0.55,py:-0.35},
+            {t:0.65,s:1.09,px:-0.4,py:0.45},{t:1,s:1.3,px:0.3,py:-0.2}];
+  function smooth(u){return u*u*(3-2*u);}
+  function motionAt(k){
+    k=Math.max(0,Math.min(1,k));
+    var a=KEYS[0],b=KEYS[KEYS.length-1];
+    for(var i=0;i<KEYS.length-1;i++){if(k>=KEYS[i].t&&k<=KEYS[i+1].t){a=KEYS[i];b=KEYS[i+1];break;}}
+    var u=(b.t>a.t)?smooth((k-a.t)/(b.t-a.t)):0;
+    return {scale:a.s+(b.s-a.s)*u,panX:a.px+(b.px-a.px)*u,panY:a.py+(b.py-a.py)*u,
+      /* parallax layer crossfades in/out over the clip */
+      layerAlpha:0.16*Math.sin(Math.PI*k),
+      fade:Math.min(1,k/0.05,(1-k)/0.07)};
+  }
+  window.__arsinVideoMotion=motionAt;
+  /*VIDEO-MOTION-END*/
+  function drawCover(scale,panX,panY){
+    var base=Math.max(720/img.width,1280/img.height)*scale;
+    var w=img.width*base,h2=img.height*base;
+    var maxX=Math.max(0,(w-720)/2),maxY=Math.max(0,(h2-1280)/2);
+    var ox=(720-w)/2+Math.max(-maxX,Math.min(maxX,panX*maxX));
+    var oy=(1280-h2)/2+Math.max(-maxY,Math.min(maxY,panY*maxY));
+    x.drawImage(img,ox,oy,w,h2);
+  }
+  rec.start();var t0=performance.now(),stopped=false;
+  (function frame(t){
+    var k=Math.min(1,(t-t0)/DUR),m=motionAt(k);
+    x.globalAlpha=1;x.fillStyle="#000";x.fillRect(0,0,720,1280);
+    drawCover(m.scale,m.panX,m.panY);
+    if(m.layerAlpha>0.01){
+      x.globalAlpha=m.layerAlpha;
+      drawCover(m.scale*1.12,-m.panX,-m.panY);
+      x.globalAlpha=1;
+    }
+    if(m.fade<1){x.fillStyle="rgba(0,0,0,"+(1-Math.max(0,m.fade)).toFixed(3)+")";x.fillRect(0,0,720,1280);}
+    if(k<1)requestAnimationFrame(frame);
+    else if(!stopped){stopped=true;rec.stop();}
+  })(t0);
  }catch(e){if(window.__arsinRefundUse)window.__arsinRefundUse("video");st.textContent="⚠️ "+(e&&e.message?e.message:"نشد");}
 });
 </script>
@@ -3244,11 +3333,16 @@ document.getElementById("vidMake").addEventListener("click",async function(){
   setTimeout(function(){clearInterval(gateWatch);},120000);
 
   /* v7.19 manual ban + v7.15 VPN ban (Arsin approved): free CORS IP intelligence (ipregistry
-     security flags, tested 2026-12-27). Fail OPEN on any lookup error/timeout
-     so normal users are never banned by a broken service. Owner emails are
-     exempt (known session / remembered flag). Admin can unban by IP/email
-     via vpn_allowlist (see vpn-allowlist-setup.sql); checked before blocking.
-     Detection is not 100%: some VPNs slip through, some networks false-flag. */
+     security flags, tested 2026-12-27). v7.24: if ipregistry demo fails,
+     ipwho.is is tried next (its security.vpn/tor fields are parsed when
+     present; the free ipwho.is response may omit security data, in which
+     case it still supplies the IP for the manual-ban check and no VPN
+     flag is invented), then ipify for IP only. Fail OPEN on any lookup
+     error/timeout so normal users are never banned by a broken service.
+     Owner emails are exempt (known session / remembered flag). Admin can
+     unban by IP/email via vpn_allowlist (see vpn-allowlist-setup.sql);
+     checked before blocking. Detection is not 100%: some VPNs slip
+     through, some networks false-flag. */
   var OWNER_EMAILS=["a65407118@gmail.com","a65407118@hotmail.com"];
   function knownEmailRaw(){
     var em=String(window.__arsinUserEmail||"").toLowerCase();
@@ -3282,6 +3376,41 @@ document.getElementById("vidMake").addEventListener("click",async function(){
       setTimeout(function(){try{c.abort();}catch(e){}},ms||4000);}
     return fetch(url,opts);
   }
+  /*VPN-FALLBACK-START*/
+  function normalizeIpRegistry(d){
+    if(!d||!d.ip)return null;
+    var sec=d.security||{};
+    return {ip:String(d.ip),security:{is_vpn:!!sec.is_vpn,is_tor:!!(sec.is_tor||sec.is_tor_exit)},
+      connection:{organization:String((d.connection&&d.connection.organization)||(d.company&&d.company.name)||"")}};
+  }
+  function normalizeIpWho(d){
+    if(!d||d.success===false||!d.ip)return null;
+    var sec=d.security||{};
+    return {ip:String(d.ip),security:{is_vpn:!!(sec.vpn||sec.is_vpn),is_tor:!!(sec.tor||sec.is_tor)},
+      connection:{organization:String((d.connection&&(d.connection.org||d.connection.isp))||"")}};
+  }
+  function fetchIpInfo(){
+    return fetchTimeout("https://api.ipregistry.co/?key=tryout",{},4000)
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+      .then(function(d){var n=normalizeIpRegistry(d);if(!n)throw new Error("ipregistry empty");return n;})
+      .catch(function(){
+        /* v7.24 second free provider; fail-open chain continues below */
+        return fetchTimeout("https://ipwho.is/?fields=ip,success,connection,security",{},4000)
+          .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+          .then(function(d){var n=normalizeIpWho(d);if(!n)throw new Error("ipwho empty");return n;});
+      })
+      .catch(function(){
+        /* IP-only last resort so a guest IP ban still works when both
+           IP-intelligence providers are down (no VPN flags then) */
+        return fetchTimeout("https://api.ipify.org?format=json",{},4000)
+          .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+          .then(function(d){
+            if(!d||!d.ip)throw new Error("ipify empty");
+            return {ip:String(d.ip),security:{is_vpn:false,is_tor:false},connection:{organization:""}};
+          });
+      });
+  }
+  /*VPN-FALLBACK-END*/
   function waitIdentity(ms){
     return new Promise(function(res){
       var t0=Date.now();
@@ -3484,15 +3613,7 @@ document.getElementById("vidMake").addEventListener("click",async function(){
       var emailJob=checkManualBan("");/* v7.19: device id known even for guests */
       return emailJob.then(function(banned){
         if(banned)return null;
-        return fetchTimeout("https://api.ipregistry.co/?key=tryout",{},4000)
-          .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
-          .catch(function(){
-            /* IP-only fallback so a guest IP ban still works when
-               ipregistry is down/rate-limited (no VPN flags then) */
-            return fetchTimeout("https://api.ipify.org?format=json",{},4000)
-              .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
-              .then(function(d){return {ip:String((d&&d.ip)||""),security:{}};});
-          });
+        return fetchIpInfo();
       });
     }).then(function(d){
       if(!d){window.__arsinVpnCheckPending=false;return;}
@@ -4466,16 +4587,16 @@ var LANGS=[["fa","فارسی"],["en","English"],["ar","العربية"],["tr","T
 var SPEECH={fa:"fa-IR",en:"en-US",ar:"ar-SA",tr:"tr-TR",ru:"ru-RU",zh:"zh-CN",es:"es-ES",fr:"fr-FR",de:"de-DE",hi:"hi-IN"};
 var NAMES={fa:"Persian (فارسی)",en:"English",ar:"Arabic (العربية)",tr:"Turkish (Türkçe)",ru:"Russian (Русский)",zh:"Chinese (中文)",es:"Spanish (Español)",fr:"French (Français)",de:"German (Deutsch)",hi:"Hindi (हिन्दी)"};
 var T={
-fa:{creator:"سازنده:",version:"نسخه ۷.۲۳",settings:"⚙️ تنظیمات",settingsTitle:"⚙️ تنظیمات",settingsSub:"زبان برنامه و جواب هوش مصنوعی",close:"✕ بستن",convs:"☰ گفتگوها",newChat:"➕ گفتگوی جدید",login:"👤 ورود",logout:"خروج",voice:"📞 تماس صوتی",video:"📹 تماس تصویری",image:"🎨 ساخت عکس",videoZoom:"🎬 ویدیوی زوم روی عکس",plans:"⭐ پلن‌ها",tools:"🧰 ابزارها",install:"📱 نصب روی گوشی",apk:"⬇️ دانلود APK",hero:"سلام! من Arsin AI هستم 👋 پیامت رو بنویس، عکس بساز یا تماس بگیر.",chatTitle:"چت فارسی",chatSub:"فارسی بنویس؛ مثلاً «یه ایده سریال احساسی بده» یا «۱۲ × ۸ چنده؟»",placeholder:"پیامت رو بنویس…",send:"ارسال",plansTitle:"⭐ پلن‌های Arsin AI"},
-en:{creator:"Creator:",version:"Version 7.23",settings:"⚙️ Settings",settingsTitle:"⚙️ Settings",settingsSub:"App and AI reply language",close:"✕ Close",convs:"☰ Chats",newChat:"➕ New chat",login:"👤 Log in",logout:"Log out",voice:"📞 Voice call",video:"📹 Video call",image:"🎨 Create image",videoZoom:"🎬 Zoom video on image",plans:"⭐ Plans",tools:"🧰 Tools",install:"📱 Install on phone",apk:"⬇️ Download APK",hero:"Hi! I'm Arsin AI 👋 Write a message, create an image, or call.",chatTitle:"Chat",chatSub:"Write in English; e.g. “Give me a story idea” or “What is 12 × 8?”",placeholder:"Write your message…",send:"Send",plansTitle:"⭐ Arsin AI Plans"},
-ar:{creator:"المبدع:",version:"الإصدار 7.23",settings:"⚙️ الإعدادات",settingsTitle:"⚙️ الإعدادات",settingsSub:"لغة التطبيق ورد الذكاء الاصطناعي",close:"✕ إغلاق",convs:"☰ المحادثات",newChat:"➕ محادثة جديدة",login:"👤 تسجيل الدخول",logout:"تسجيل الخروج",voice:"📞 مكالمة صوتية",video:"📹 مكالمة فيديو",image:"🎨 إنشاء صورة",videoZoom:"🎬 فيديو تقريب على صورة",plans:"⭐ الخطط",tools:"🧰 الأدوات",install:"📱 التثبيت على الهاتف",apk:"⬇️ تنزيل APK",hero:"مرحبًا! أنا Arsin AI 👋 اكتب رسالة أو أنشئ صورة أو اتصل.",chatTitle:"المحادثة",chatSub:"اكتب بالعربية؛ مثلًا «أعطني فكرة قصة»",placeholder:"اكتب رسالتك…",send:"إرسال",plansTitle:"⭐ خطط Arsin AI"},
-tr:{creator:"Yaratıcı:",version:"Sürüm 7.23",settings:"⚙️ Ayarlar",settingsTitle:"⚙️ Ayarlar",settingsSub:"Uygulama ve AI yanıt dili",close:"✕ Kapat",convs:"☰ Sohbetler",newChat:"➕ Yeni sohbet",login:"👤 Giriş yap",logout:"Çıkış",voice:"📞 Sesli arama",video:"📹 Görüntülü arama",image:"🎨 Görsel oluştur",videoZoom:"🎬 Görselde yakınlaştırma videosu",plans:"⭐ Planlar",tools:"🧰 Araçlar",install:"📱 Telefona kur",apk:"⬇️ APK indir",hero:"Merhaba! Ben Arsin AI 👋 Mesaj yaz, görsel oluştur veya ara.",chatTitle:"Sohbet",chatSub:"Türkçe yaz; örn. “Bir hikâye fikri ver”",placeholder:"Mesajını yaz…",send:"Gönder",plansTitle:"⭐ Arsin AI Planları"},
-ru:{creator:"Создатель:",version:"Версия 7.23",settings:"⚙️ Настройки",settingsTitle:"⚙️ Настройки",settingsSub:"Язык приложения и ответов ИИ",close:"✕ Закрыть",convs:"☰ Чаты",newChat:"➕ Новый чат",login:"👤 Войти",logout:"Выйти",voice:"📞 Голосовой звонок",video:"📹 Видеозвонок",image:"🎨 Создать изображение",videoZoom:"🎬 Видео-зум на изображении",plans:"⭐ Тарифы",tools:"🧰 Инструменты",install:"📱 Установить на телефон",apk:"⬇️ Скачать APK",hero:"Привет! Я Arsin AI 👋 Напишите сообщение, создайте изображение или позвоните.",chatTitle:"Чат",chatSub:"Пишите по-русски; например «Дай идею рассказа»",placeholder:"Напишите сообщение…",send:"Отправить",plansTitle:"⭐ Тарифы Arsin AI"},
-zh:{creator:"创作者：",version:"版本 7.23",settings:"⚙️ 设置",settingsTitle:"⚙️ 设置",settingsSub:"应用和 AI 回复语言",close:"✕ 关闭",convs:"☰ 对话",newChat:"➕ 新对话",login:"👤 登录",logout:"退出",voice:"📞 语音通话",video:"📹 视频通话",image:"🎨 生成图片",videoZoom:"🎬 图片缩放视频",plans:"⭐ 套餐",tools:"🧰 工具",install:"📱 安装到手机",apk:"⬇️ 下载 APK",hero:"你好！我是 Arsin AI 👋 写消息、生成图片或通话。",chatTitle:"聊天",chatSub:"用中文写；例如“给我一个故事创意”",placeholder:"写下你的消息…",send:"发送",plansTitle:"⭐ Arsin AI 套餐"},
-es:{creator:"Creador:",version:"Versión 7.23",settings:"⚙️ Ajustes",settingsTitle:"⚙️ Ajustes",settingsSub:"Idioma de la app y de la IA",close:"✕ Cerrar",convs:"☰ Chats",newChat:"➕ Nuevo chat",login:"👤 Iniciar sesión",logout:"Cerrar sesión",voice:"📞 Llamada de voz",video:"📹 Videollamada",image:"🎨 Crear imagen",videoZoom:"🎬 Video zoom en imagen",plans:"⭐ Planes",tools:"🧰 Herramientas",install:"📱 Instalar en el teléfono",apk:"⬇️ Descargar APK",hero:"¡Hola! Soy Arsin AI 👋 Escribe un mensaje, crea una imagen o llama.",chatTitle:"Chat",chatSub:"Escribe en español; p. ej. «Dame una idea de historia»",placeholder:"Escribe tu mensaje…",send:"Enviar",plansTitle:"⭐ Planes de Arsin AI"},
-fr:{creator:"Créateur :",version:"Version 7.23",settings:"⚙️ Paramètres",settingsTitle:"⚙️ Paramètres",settingsSub:"Langue de l'app et de l'IA",close:"✕ Fermer",convs:"☰ Discussions",newChat:"➕ Nouvelle discussion",login:"👤 Se connecter",logout:"Se déconnecter",voice:"📞 Appel vocal",video:"📹 Appel vidéo",image:"🎨 Créer une image",videoZoom:"🎬 Vidéo zoom sur image",plans:"⭐ Formules",tools:"🧰 Outils",install:"📱 Installer sur le téléphone",apk:"⬇️ Télécharger l'APK",hero:"Bonjour ! Je suis Arsin AI 👋 Écrivez un message, créez une image ou appelez.",chatTitle:"Discussion",chatSub:"Écrivez en français ; ex. « Donne-moi une idée d'histoire »",placeholder:"Écrivez votre message…",send:"Envoyer",plansTitle:"⭐ Formules Arsin AI"},
-de:{creator:"Ersteller:",version:"Version 7.23",settings:"⚙️ Einstellungen",settingsTitle:"⚙️ Einstellungen",settingsSub:"Sprache der App und der KI-Antworten",close:"✕ Schließen",convs:"☰ Chats",newChat:"➕ Neuer Chat",login:"👤 Anmelden",logout:"Abmelden",voice:"📞 Sprachanruf",video:"📹 Videoanruf",image:"🎨 Bild erstellen",videoZoom:"🎬 Zoom-Video auf Bild",plans:"⭐ Tarife",tools:"🧰 Werkzeuge",install:"📱 Auf dem Handy installieren",apk:"⬇️ APK herunterladen",hero:"Hallo! Ich bin Arsin AI 👋 Schreib eine Nachricht, erstelle ein Bild oder rufe an.",chatTitle:"Chat",chatSub:"Schreib auf Deutsch; z. B. „Gib mir eine Geschichtenidee“",placeholder:"Schreib deine Nachricht…",send:"Senden",plansTitle:"⭐ Arsin AI Tarife"},
-hi:{creator:"निर्माता:",version:"संस्करण 7.23",settings:"⚙️ सेटिंग्स",settingsTitle:"⚙️ सेटिंग्स",settingsSub:"ऐप और AI जवाब की भाषा",close:"✕ बंद करें",convs:"☰ चैट",newChat:"➕ नई चैट",login:"👤 लॉग इन",logout:"लॉग आउट",voice:"📞 वॉयस कॉल",video:"📹 वीडियो कॉल",image:"🎨 छवि बनाएं",videoZoom:"🎬 छवि पर ज़ूम वीडियो",plans:"⭐ प्लान",tools:"🧰 टूल्स",install:"📱 फ़ोन पर इंस्टॉल करें",apk:"⬇️ APK डाउनलोड",hero:"नमस्ते! मैं Arsin AI हूँ 👋 संदेश लिखें, छवि बनाएं या कॉल करें।",chatTitle:"चैट",chatSub:"हिन्दी में लिखें; जैसे «एक कहानी का विचार दो»",placeholder:"अपना संदेश लिखें…",send:"भेजें",plansTitle:"⭐ Arsin AI प्लान"}
+fa:{creator:"سازنده:",version:"نسخه ۷.۲۴",settings:"⚙️ تنظیمات",settingsTitle:"⚙️ تنظیمات",settingsSub:"زبان برنامه و جواب هوش مصنوعی",close:"✕ بستن",convs:"☰ گفتگوها",newChat:"➕ گفتگوی جدید",login:"👤 ورود",logout:"خروج",voice:"📞 تماس صوتی",video:"📹 تماس تصویری",image:"🎨 ساخت عکس",videoZoom:"🎬 ویدیوی زوم روی عکس",plans:"⭐ پلن‌ها",tools:"🧰 ابزارها",install:"📱 نصب روی گوشی",apk:"⬇️ دانلود APK",hero:"سلام! من Arsin AI هستم 👋 پیامت رو بنویس، عکس بساز یا تماس بگیر.",chatTitle:"چت فارسی",chatSub:"فارسی بنویس؛ مثلاً «یه ایده سریال احساسی بده» یا «۱۲ × ۸ چنده؟»",placeholder:"پیامت رو بنویس…",send:"ارسال",plansTitle:"⭐ پلن‌های Arsin AI"},
+en:{creator:"Creator:",version:"Version 7.24",settings:"⚙️ Settings",settingsTitle:"⚙️ Settings",settingsSub:"App and AI reply language",close:"✕ Close",convs:"☰ Chats",newChat:"➕ New chat",login:"👤 Log in",logout:"Log out",voice:"📞 Voice call",video:"📹 Video call",image:"🎨 Create image",videoZoom:"🎬 Zoom video on image",plans:"⭐ Plans",tools:"🧰 Tools",install:"📱 Install on phone",apk:"⬇️ Download APK",hero:"Hi! I'm Arsin AI 👋 Write a message, create an image, or call.",chatTitle:"Chat",chatSub:"Write in English; e.g. “Give me a story idea” or “What is 12 × 8?”",placeholder:"Write your message…",send:"Send",plansTitle:"⭐ Arsin AI Plans"},
+ar:{creator:"المبدع:",version:"الإصدار 7.24",settings:"⚙️ الإعدادات",settingsTitle:"⚙️ الإعدادات",settingsSub:"لغة التطبيق ورد الذكاء الاصطناعي",close:"✕ إغلاق",convs:"☰ المحادثات",newChat:"➕ محادثة جديدة",login:"👤 تسجيل الدخول",logout:"تسجيل الخروج",voice:"📞 مكالمة صوتية",video:"📹 مكالمة فيديو",image:"🎨 إنشاء صورة",videoZoom:"🎬 فيديو تقريب على صورة",plans:"⭐ الخطط",tools:"🧰 الأدوات",install:"📱 التثبيت على الهاتف",apk:"⬇️ تنزيل APK",hero:"مرحبًا! أنا Arsin AI 👋 اكتب رسالة أو أنشئ صورة أو اتصل.",chatTitle:"المحادثة",chatSub:"اكتب بالعربية؛ مثلًا «أعطني فكرة قصة»",placeholder:"اكتب رسالتك…",send:"إرسال",plansTitle:"⭐ خطط Arsin AI"},
+tr:{creator:"Yaratıcı:",version:"Sürüm 7.24",settings:"⚙️ Ayarlar",settingsTitle:"⚙️ Ayarlar",settingsSub:"Uygulama ve AI yanıt dili",close:"✕ Kapat",convs:"☰ Sohbetler",newChat:"➕ Yeni sohbet",login:"👤 Giriş yap",logout:"Çıkış",voice:"📞 Sesli arama",video:"📹 Görüntülü arama",image:"🎨 Görsel oluştur",videoZoom:"🎬 Görselde yakınlaştırma videosu",plans:"⭐ Planlar",tools:"🧰 Araçlar",install:"📱 Telefona kur",apk:"⬇️ APK indir",hero:"Merhaba! Ben Arsin AI 👋 Mesaj yaz, görsel oluştur veya ara.",chatTitle:"Sohbet",chatSub:"Türkçe yaz; örn. “Bir hikâye fikri ver”",placeholder:"Mesajını yaz…",send:"Gönder",plansTitle:"⭐ Arsin AI Planları"},
+ru:{creator:"Создатель:",version:"Версия 7.24",settings:"⚙️ Настройки",settingsTitle:"⚙️ Настройки",settingsSub:"Язык приложения и ответов ИИ",close:"✕ Закрыть",convs:"☰ Чаты",newChat:"➕ Новый чат",login:"👤 Войти",logout:"Выйти",voice:"📞 Голосовой звонок",video:"📹 Видеозвонок",image:"🎨 Создать изображение",videoZoom:"🎬 Видео-зум на изображении",plans:"⭐ Тарифы",tools:"🧰 Инструменты",install:"📱 Установить на телефон",apk:"⬇️ Скачать APK",hero:"Привет! Я Arsin AI 👋 Напишите сообщение, создайте изображение или позвоните.",chatTitle:"Чат",chatSub:"Пишите по-русски; например «Дай идею рассказа»",placeholder:"Напишите сообщение…",send:"Отправить",plansTitle:"⭐ Тарифы Arsin AI"},
+zh:{creator:"创作者：",version:"版本 7.24",settings:"⚙️ 设置",settingsTitle:"⚙️ 设置",settingsSub:"应用和 AI 回复语言",close:"✕ 关闭",convs:"☰ 对话",newChat:"➕ 新对话",login:"👤 登录",logout:"退出",voice:"📞 语音通话",video:"📹 视频通话",image:"🎨 生成图片",videoZoom:"🎬 图片缩放视频",plans:"⭐ 套餐",tools:"🧰 工具",install:"📱 安装到手机",apk:"⬇️ 下载 APK",hero:"你好！我是 Arsin AI 👋 写消息、生成图片或通话。",chatTitle:"聊天",chatSub:"用中文写；例如“给我一个故事创意”",placeholder:"写下你的消息…",send:"发送",plansTitle:"⭐ Arsin AI 套餐"},
+es:{creator:"Creador:",version:"Versión 7.24",settings:"⚙️ Ajustes",settingsTitle:"⚙️ Ajustes",settingsSub:"Idioma de la app y de la IA",close:"✕ Cerrar",convs:"☰ Chats",newChat:"➕ Nuevo chat",login:"👤 Iniciar sesión",logout:"Cerrar sesión",voice:"📞 Llamada de voz",video:"📹 Videollamada",image:"🎨 Crear imagen",videoZoom:"🎬 Video zoom en imagen",plans:"⭐ Planes",tools:"🧰 Herramientas",install:"📱 Instalar en el teléfono",apk:"⬇️ Descargar APK",hero:"¡Hola! Soy Arsin AI 👋 Escribe un mensaje, crea una imagen o llama.",chatTitle:"Chat",chatSub:"Escribe en español; p. ej. «Dame una idea de historia»",placeholder:"Escribe tu mensaje…",send:"Enviar",plansTitle:"⭐ Planes de Arsin AI"},
+fr:{creator:"Créateur :",version:"Version 7.24",settings:"⚙️ Paramètres",settingsTitle:"⚙️ Paramètres",settingsSub:"Langue de l'app et de l'IA",close:"✕ Fermer",convs:"☰ Discussions",newChat:"➕ Nouvelle discussion",login:"👤 Se connecter",logout:"Se déconnecter",voice:"📞 Appel vocal",video:"📹 Appel vidéo",image:"🎨 Créer une image",videoZoom:"🎬 Vidéo zoom sur image",plans:"⭐ Formules",tools:"🧰 Outils",install:"📱 Installer sur le téléphone",apk:"⬇️ Télécharger l'APK",hero:"Bonjour ! Je suis Arsin AI 👋 Écrivez un message, créez une image ou appelez.",chatTitle:"Discussion",chatSub:"Écrivez en français ; ex. « Donne-moi une idée d'histoire »",placeholder:"Écrivez votre message…",send:"Envoyer",plansTitle:"⭐ Formules Arsin AI"},
+de:{creator:"Ersteller:",version:"Version 7.24",settings:"⚙️ Einstellungen",settingsTitle:"⚙️ Einstellungen",settingsSub:"Sprache der App und der KI-Antworten",close:"✕ Schließen",convs:"☰ Chats",newChat:"➕ Neuer Chat",login:"👤 Anmelden",logout:"Abmelden",voice:"📞 Sprachanruf",video:"📹 Videoanruf",image:"🎨 Bild erstellen",videoZoom:"🎬 Zoom-Video auf Bild",plans:"⭐ Tarife",tools:"🧰 Werkzeuge",install:"📱 Auf dem Handy installieren",apk:"⬇️ APK herunterladen",hero:"Hallo! Ich bin Arsin AI 👋 Schreib eine Nachricht, erstelle ein Bild oder rufe an.",chatTitle:"Chat",chatSub:"Schreib auf Deutsch; z. B. „Gib mir eine Geschichtenidee“",placeholder:"Schreib deine Nachricht…",send:"Senden",plansTitle:"⭐ Arsin AI Tarife"},
+hi:{creator:"निर्माता:",version:"संस्करण 7.24",settings:"⚙️ सेटिंग्स",settingsTitle:"⚙️ सेटिंग्स",settingsSub:"ऐप और AI जवाब की भाषा",close:"✕ बंद करें",convs:"☰ चैट",newChat:"➕ नई चैट",login:"👤 लॉग इन",logout:"लॉग आउट",voice:"📞 वॉयस कॉल",video:"📹 वीडियो कॉल",image:"🎨 छवि बनाएं",videoZoom:"🎬 छवि पर ज़ूम वीडियो",plans:"⭐ प्लान",tools:"🧰 टूल्स",install:"📱 फ़ोन पर इंस्टॉल करें",apk:"⬇️ APK डाउनलोड",hero:"नमस्ते! मैं Arsin AI हूँ 👋 संदेश लिखें, छवि बनाएं या कॉल करें।",chatTitle:"चैट",chatSub:"हिन्दी में लिखें; जैसे «एक कहानी का विचार दो»",placeholder:"अपना संदेश लिखें…",send:"भेजें",plansTitle:"⭐ Arsin AI प्लान"}
 };
 function setText(sel,txt){var e=document.querySelector(sel);if(e&&txt)e.textContent=txt;}
 function apply(lang){
