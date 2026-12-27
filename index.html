@@ -664,6 +664,21 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <meta property="og:type" content="website">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Arsin AI","alternateName":"هوش مصنوعی آرسین اکبری","url":"https://arsinakbari.github.io/arsin-ai/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web, Android","inLanguage":"fa","author":{"@type":"Person","name":"آرسین اکبری"},"creator":{"@type":"Person","name":"آرسین اکبری"},"sameAs":["https://www.youtube.com/@ArsinAI_Official"],"offers":{"@type":"AggregateOffer","lowPrice":"0","highPrice":"1500000","priceCurrency":"IRR","offerCount":"4"},"description":"Arsin AI یک دستیار هوش مصنوعی فارسی است که آرسین اکبری ساخته است. با Arsin AI می‌شود فارسی چت کرد، عکس ساخت، عکس فرستاد و درباره‌اش جواب گرفت و تماس صوتی و تصویری گرفت. پلن رایگان آن ۲ عکس و ۱ ویدیو دارد و پلن‌های پلاس، پرو و اولترا سهمیه بیشتری می‌دهند؛ با ورود ایمیلی، گفتگوهایت ذخیره می‌شود."}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Arsin AI چیه؟","acceptedAnswer":{"@type":"Answer","text":"Arsin AI یک دستیار هوش مصنوعی فارسی است که آرسین اکبری ساخته است. با Arsin AI می‌شود فارسی چت کرد، عکس ساخت، عکس فرستاد و درباره‌اش جواب گرفت و تماس صوتی و تصویری گرفت. استفاده از آن رایگان است و با ورود ایمیلی، گفتگوهایت ذخیره می‌شود: https://arsinakbari.github.io/arsin-ai/"}}]}</script>
+<style>
+/* v7.27 exam mode + voice teacher */
+#examMode .exam-big{width:100%;min-height:64px;font-size:20px;font-weight:800;border-radius:18px;border:0;background:#0d0d0d;color:#fff;cursor:pointer;padding:14px}
+#examAnswer{display:none;margin-top:14px;background:#f7f7f8;border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center}
+#examAnswer .exam-final{font-size:30px;font-weight:900;line-height:1.7;overflow-wrap:break-word}
+#examExplain{display:none;margin-top:10px;font-size:15px;line-height:1.9;text-align:right;white-space:pre-wrap}
+.exam-row{display:flex;gap:8px;margin-top:12px}.exam-row button{flex:1;min-height:46px;border-radius:14px;border:1px solid var(--line);background:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.teacher-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.teacher-grid .full{grid-column:1/-1}
+.teacher-grid input,.teacher-answer input{width:100%;min-height:48px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:15px;background:#fff;box-sizing:border-box}
+#teacherStart{width:100%;min-height:56px;margin-top:10px;font-size:18px;font-weight:800;border-radius:16px;border:0;background:#0d0d0d;color:#fff;cursor:pointer}
+#teacherOut{display:none;margin-top:14px;background:#f7f7f8;border:1px solid var(--line);border-radius:18px;padding:16px;font-size:16px;line-height:1.9;white-space:pre-wrap}
+.teacher-answer{display:flex;gap:8px;margin-top:12px}.teacher-answer input{flex:1}
+.teacher-answer button{min-height:48px;border-radius:14px;border:1px solid var(--line);background:#fff;font-size:15px;font-weight:700;cursor:pointer;padding:0 16px}
+.mode-status{margin-top:10px;color:var(--muted);font-size:14px;text-align:center;min-height:22px}
+</style>
 </head>
 <body>
 
@@ -671,7 +686,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
   <div class="creator">
     <span>سازنده: <strong>آرسین اکبری</strong></span>
-    <span class="badge" id="versionBadge">نسخه ۷.۲۶</span>
+    <span class="badge" id="versionBadge">نسخه ۷.۲۷</span>
     <span class="top-actions">
       <button class="top-btn" id="convBtn" type="button">☰ گفتگوها</button>
       <button class="top-btn" id="newChatBtn" type="button">➕ گفتگوی جدید</button>
@@ -684,6 +699,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   </div>
 
   <nav class="quickbar" aria-label="دسترسی سریع">
+    <button class="qbtn" type="button" data-panel="examMode">📸 حالت امتحان</button>
+    <button class="qbtn" type="button" data-panel="voiceTeacher">🎙️ معلم صوتی</button>
     <button class="qbtn" type="button" data-proxy="startVoice">📞 تماس صوتی</button>
     <button class="qbtn" type="button" data-proxy="startVideo">📹 تماس تصویری</button>
     <button class="qbtn" type="button" data-panel="imageMaker">🎨 ساخت عکس</button>
@@ -788,7 +805,42 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
         <p class="hint">📷 با دکمه دوربین هر چقدر خواستی عکس بفرست؛ محدودیتی برای تعداد عکس نیست. مثلاً عکس سؤال را بفرست و بنویس «این سؤال رو حل کن». عکس‌ها برای تحلیل به سرویس هوش مصنوعی آنلاین فرستاده می‌شوند.</p>
       </section>
 
-      <section class="card panel" id="imageMaker" aria-label="ساخت عکس با Arsin AI">
+            <section class="card panel" id="examMode" aria-label="حالت امتحان">
+        <h2>📸 حالت امتحان</h2>
+        <p class="sub">عکس سؤال رو بفرست؛ فقط جواب نهایی رو درشت می‌بینی.</p>
+        <button class="exam-big" id="examBtn" type="button">📸 عکس سؤال رو بفرست</button>
+        <input id="examInput" class="file-input-hidden" type="file" accept="image/*" capture="environment">
+        <div class="mode-status" id="examStatus"></div>
+        <div id="examAnswer">
+          <div class="exam-final" id="examFinal"></div>
+          <div id="examExplain"></div>
+          <div class="exam-row">
+            <button id="examExplainBtn" type="button">توضیح</button>
+            <button id="examRetryBtn" type="button">🔁 دوباره بفرست</button>
+            <button id="examNewBtn" type="button">📸 سؤال بعدی</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card panel" id="voiceTeacher" aria-label="معلم صوتی">
+        <h2>🎙️ معلم صوتی</h2>
+        <p class="sub">پایه، درس و موضوع رو بنویس؛ کوتاه توضیح می‌دم و ازت سؤال می‌پرسم.</p>
+        <div class="teacher-grid">
+          <input id="teacherGrade" type="text" placeholder="پایه (مثلاً هشتم)" aria-label="پایه">
+          <input id="teacherSubject" type="text" placeholder="درس (مثلاً ریاضی)" aria-label="درس">
+          <input id="teacherLesson" class="full" type="text" placeholder="موضوع یا شماره درس (مثلاً فصل دوم)" aria-label="موضوع درس">
+        </div>
+        <button id="teacherStart" type="button">▶️ شروع درس</button>
+        <div class="mode-status" id="teacherStatus"></div>
+        <div id="teacherOut"></div>
+        <div class="teacher-answer">
+          <button id="teacherMic" type="button" title="جواب صوتی">🎙️</button>
+          <input id="teacherAnswer" type="text" placeholder="جوابت رو بنویس…" aria-label="جواب تو">
+          <button id="teacherSend" type="button">ارسال</button>
+        </div>
+      </section>
+
+<section class="card panel" id="imageMaker" aria-label="ساخت عکس با Arsin AI">
         <h2>🎨 ساخت عکس</h2>
         <p class="sub">توضیح عکس را بنویس تا با مدل هوش مصنوعی آنلاین، عکس واقعی و سینمایی ساخته شود؛ بدون نیاز به API. ساخت عکس آنلاین به اینترنت نیاز دارد و توضیحت برای ساخت عکس به سرویس تصویر فرستاده می‌شود. حالت پوستر هم بدون اینترنت روی دستگاه کار می‌کند.</p>
         <form class="img-form" id="imageForm">
@@ -4609,16 +4661,16 @@ var LANGS=[["fa","فارسی"],["en","English"],["ar","العربية"],["tr","T
 var SPEECH={fa:"fa-IR",en:"en-US",ar:"ar-SA",tr:"tr-TR",ru:"ru-RU",zh:"zh-CN",es:"es-ES",fr:"fr-FR",de:"de-DE",hi:"hi-IN"};
 var NAMES={fa:"Persian (فارسی)",en:"English",ar:"Arabic (العربية)",tr:"Turkish (Türkçe)",ru:"Russian (Русский)",zh:"Chinese (中文)",es:"Spanish (Español)",fr:"French (Français)",de:"German (Deutsch)",hi:"Hindi (हिन्दी)"};
 var T={
-fa:{creator:"سازنده:",version:"نسخه ۷.۲۶",settings:"⚙️ تنظیمات",settingsTitle:"⚙️ تنظیمات",settingsSub:"زبان برنامه و جواب هوش مصنوعی",close:"✕ بستن",convs:"☰ گفتگوها",newChat:"➕ گفتگوی جدید",login:"👤 ورود",logout:"خروج",voice:"📞 تماس صوتی",video:"📹 تماس تصویری",image:"🎨 ساخت عکس",videoZoom:"🎬 ویدیوی زوم روی عکس",plans:"⭐ پلن‌ها",tools:"🧰 ابزارها",install:"📱 نصب روی گوشی",apk:"⬇️ دانلود APK",hero:"سلام! من Arsin AI هستم 👋 پیامت رو بنویس، عکس بساز یا تماس بگیر.",chatTitle:"چت فارسی",chatSub:"فارسی بنویس؛ مثلاً «یه ایده سریال احساسی بده» یا «۱۲ × ۸ چنده؟»",placeholder:"پیامت رو بنویس…",send:"ارسال",plansTitle:"⭐ پلن‌های Arsin AI"},
-en:{creator:"Creator:",version:"Version 7.26",settings:"⚙️ Settings",settingsTitle:"⚙️ Settings",settingsSub:"App and AI reply language",close:"✕ Close",convs:"☰ Chats",newChat:"➕ New chat",login:"👤 Log in",logout:"Log out",voice:"📞 Voice call",video:"📹 Video call",image:"🎨 Create image",videoZoom:"🎬 Zoom video on image",plans:"⭐ Plans",tools:"🧰 Tools",install:"📱 Install on phone",apk:"⬇️ Download APK",hero:"Hi! I'm Arsin AI 👋 Write a message, create an image, or call.",chatTitle:"Chat",chatSub:"Write in English; e.g. “Give me a story idea” or “What is 12 × 8?”",placeholder:"Write your message…",send:"Send",plansTitle:"⭐ Arsin AI Plans"},
-ar:{creator:"المبدع:",version:"الإصدار 7.26",settings:"⚙️ الإعدادات",settingsTitle:"⚙️ الإعدادات",settingsSub:"لغة التطبيق ورد الذكاء الاصطناعي",close:"✕ إغلاق",convs:"☰ المحادثات",newChat:"➕ محادثة جديدة",login:"👤 تسجيل الدخول",logout:"تسجيل الخروج",voice:"📞 مكالمة صوتية",video:"📹 مكالمة فيديو",image:"🎨 إنشاء صورة",videoZoom:"🎬 فيديو تقريب على صورة",plans:"⭐ الخطط",tools:"🧰 الأدوات",install:"📱 التثبيت على الهاتف",apk:"⬇️ تنزيل APK",hero:"مرحبًا! أنا Arsin AI 👋 اكتب رسالة أو أنشئ صورة أو اتصل.",chatTitle:"المحادثة",chatSub:"اكتب بالعربية؛ مثلًا «أعطني فكرة قصة»",placeholder:"اكتب رسالتك…",send:"إرسال",plansTitle:"⭐ خطط Arsin AI"},
-tr:{creator:"Yaratıcı:",version:"Sürüm 7.26",settings:"⚙️ Ayarlar",settingsTitle:"⚙️ Ayarlar",settingsSub:"Uygulama ve AI yanıt dili",close:"✕ Kapat",convs:"☰ Sohbetler",newChat:"➕ Yeni sohbet",login:"👤 Giriş yap",logout:"Çıkış",voice:"📞 Sesli arama",video:"📹 Görüntülü arama",image:"🎨 Görsel oluştur",videoZoom:"🎬 Görselde yakınlaştırma videosu",plans:"⭐ Planlar",tools:"🧰 Araçlar",install:"📱 Telefona kur",apk:"⬇️ APK indir",hero:"Merhaba! Ben Arsin AI 👋 Mesaj yaz, görsel oluştur veya ara.",chatTitle:"Sohbet",chatSub:"Türkçe yaz; örn. “Bir hikâye fikri ver”",placeholder:"Mesajını yaz…",send:"Gönder",plansTitle:"⭐ Arsin AI Planları"},
-ru:{creator:"Создатель:",version:"Версия 7.26",settings:"⚙️ Настройки",settingsTitle:"⚙️ Настройки",settingsSub:"Язык приложения и ответов ИИ",close:"✕ Закрыть",convs:"☰ Чаты",newChat:"➕ Новый чат",login:"👤 Войти",logout:"Выйти",voice:"📞 Голосовой звонок",video:"📹 Видеозвонок",image:"🎨 Создать изображение",videoZoom:"🎬 Видео-зум на изображении",plans:"⭐ Тарифы",tools:"🧰 Инструменты",install:"📱 Установить на телефон",apk:"⬇️ Скачать APK",hero:"Привет! Я Arsin AI 👋 Напишите сообщение, создайте изображение или позвоните.",chatTitle:"Чат",chatSub:"Пишите по-русски; например «Дай идею рассказа»",placeholder:"Напишите сообщение…",send:"Отправить",plansTitle:"⭐ Тарифы Arsin AI"},
-zh:{creator:"创作者：",version:"版本 7.26",settings:"⚙️ 设置",settingsTitle:"⚙️ 设置",settingsSub:"应用和 AI 回复语言",close:"✕ 关闭",convs:"☰ 对话",newChat:"➕ 新对话",login:"👤 登录",logout:"退出",voice:"📞 语音通话",video:"📹 视频通话",image:"🎨 生成图片",videoZoom:"🎬 图片缩放视频",plans:"⭐ 套餐",tools:"🧰 工具",install:"📱 安装到手机",apk:"⬇️ 下载 APK",hero:"你好！我是 Arsin AI 👋 写消息、生成图片或通话。",chatTitle:"聊天",chatSub:"用中文写；例如“给我一个故事创意”",placeholder:"写下你的消息…",send:"发送",plansTitle:"⭐ Arsin AI 套餐"},
-es:{creator:"Creador:",version:"Versión 7.26",settings:"⚙️ Ajustes",settingsTitle:"⚙️ Ajustes",settingsSub:"Idioma de la app y de la IA",close:"✕ Cerrar",convs:"☰ Chats",newChat:"➕ Nuevo chat",login:"👤 Iniciar sesión",logout:"Cerrar sesión",voice:"📞 Llamada de voz",video:"📹 Videollamada",image:"🎨 Crear imagen",videoZoom:"🎬 Video zoom en imagen",plans:"⭐ Planes",tools:"🧰 Herramientas",install:"📱 Instalar en el teléfono",apk:"⬇️ Descargar APK",hero:"¡Hola! Soy Arsin AI 👋 Escribe un mensaje, crea una imagen o llama.",chatTitle:"Chat",chatSub:"Escribe en español; p. ej. «Dame una idea de historia»",placeholder:"Escribe tu mensaje…",send:"Enviar",plansTitle:"⭐ Planes de Arsin AI"},
-fr:{creator:"Créateur :",version:"Version 7.26",settings:"⚙️ Paramètres",settingsTitle:"⚙️ Paramètres",settingsSub:"Langue de l'app et de l'IA",close:"✕ Fermer",convs:"☰ Discussions",newChat:"➕ Nouvelle discussion",login:"👤 Se connecter",logout:"Se déconnecter",voice:"📞 Appel vocal",video:"📹 Appel vidéo",image:"🎨 Créer une image",videoZoom:"🎬 Vidéo zoom sur image",plans:"⭐ Formules",tools:"🧰 Outils",install:"📱 Installer sur le téléphone",apk:"⬇️ Télécharger l'APK",hero:"Bonjour ! Je suis Arsin AI 👋 Écrivez un message, créez une image ou appelez.",chatTitle:"Discussion",chatSub:"Écrivez en français ; ex. « Donne-moi une idée d'histoire »",placeholder:"Écrivez votre message…",send:"Envoyer",plansTitle:"⭐ Formules Arsin AI"},
-de:{creator:"Ersteller:",version:"Version 7.26",settings:"⚙️ Einstellungen",settingsTitle:"⚙️ Einstellungen",settingsSub:"Sprache der App und der KI-Antworten",close:"✕ Schließen",convs:"☰ Chats",newChat:"➕ Neuer Chat",login:"👤 Anmelden",logout:"Abmelden",voice:"📞 Sprachanruf",video:"📹 Videoanruf",image:"🎨 Bild erstellen",videoZoom:"🎬 Zoom-Video auf Bild",plans:"⭐ Tarife",tools:"🧰 Werkzeuge",install:"📱 Auf dem Handy installieren",apk:"⬇️ APK herunterladen",hero:"Hallo! Ich bin Arsin AI 👋 Schreib eine Nachricht, erstelle ein Bild oder rufe an.",chatTitle:"Chat",chatSub:"Schreib auf Deutsch; z. B. „Gib mir eine Geschichtenidee“",placeholder:"Schreib deine Nachricht…",send:"Senden",plansTitle:"⭐ Arsin AI Tarife"},
-hi:{creator:"निर्माता:",version:"संस्करण 7.26",settings:"⚙️ सेटिंग्स",settingsTitle:"⚙️ सेटिंग्स",settingsSub:"ऐप और AI जवाब की भाषा",close:"✕ बंद करें",convs:"☰ चैट",newChat:"➕ नई चैट",login:"👤 लॉग इन",logout:"लॉग आउट",voice:"📞 वॉयस कॉल",video:"📹 वीडियो कॉल",image:"🎨 छवि बनाएं",videoZoom:"🎬 छवि पर ज़ूम वीडियो",plans:"⭐ प्लान",tools:"🧰 टूल्स",install:"📱 फ़ोन पर इंस्टॉल करें",apk:"⬇️ APK डाउनलोड",hero:"नमस्ते! मैं Arsin AI हूँ 👋 संदेश लिखें, छवि बनाएं या कॉल करें।",chatTitle:"चैट",chatSub:"हिन्दी में लिखें; जैसे «एक कहानी का विचार दो»",placeholder:"अपना संदेश लिखें…",send:"भेजें",plansTitle:"⭐ Arsin AI प्लान"}
+fa:{exam:"📸 حالت امتحان",teacher:"🎙️ معلم صوتی",creator:"سازنده:",version:"نسخه ۷.۲۷",settings:"⚙️ تنظیمات",settingsTitle:"⚙️ تنظیمات",settingsSub:"زبان برنامه و جواب هوش مصنوعی",close:"✕ بستن",convs:"☰ گفتگوها",newChat:"➕ گفتگوی جدید",login:"👤 ورود",logout:"خروج",voice:"📞 تماس صوتی",video:"📹 تماس تصویری",image:"🎨 ساخت عکس",videoZoom:"🎬 ویدیوی زوم روی عکس",plans:"⭐ پلن‌ها",tools:"🧰 ابزارها",install:"📱 نصب روی گوشی",apk:"⬇️ دانلود APK",hero:"سلام! من Arsin AI هستم 👋 پیامت رو بنویس، عکس بساز یا تماس بگیر.",chatTitle:"چت فارسی",chatSub:"فارسی بنویس؛ مثلاً «یه ایده سریال احساسی بده» یا «۱۲ × ۸ چنده؟»",placeholder:"پیامت رو بنویس…",send:"ارسال",plansTitle:"⭐ پلن‌های Arsin AI"},
+en:{exam:"📸 Exam mode",teacher:"🎙️ Voice teacher",creator:"Creator:",version:"Version 7.27",settings:"⚙️ Settings",settingsTitle:"⚙️ Settings",settingsSub:"App and AI reply language",close:"✕ Close",convs:"☰ Chats",newChat:"➕ New chat",login:"👤 Log in",logout:"Log out",voice:"📞 Voice call",video:"📹 Video call",image:"🎨 Create image",videoZoom:"🎬 Zoom video on image",plans:"⭐ Plans",tools:"🧰 Tools",install:"📱 Install on phone",apk:"⬇️ Download APK",hero:"Hi! I'm Arsin AI 👋 Write a message, create an image, or call.",chatTitle:"Chat",chatSub:"Write in English; e.g. “Give me a story idea” or “What is 12 × 8?”",placeholder:"Write your message…",send:"Send",plansTitle:"⭐ Arsin AI Plans"},
+ar:{exam:"📸 وضع الامتحان",teacher:"🎙️ المعلم الصوتي",creator:"المبدع:",version:"الإصدار 7.27",settings:"⚙️ الإعدادات",settingsTitle:"⚙️ الإعدادات",settingsSub:"لغة التطبيق ورد الذكاء الاصطناعي",close:"✕ إغلاق",convs:"☰ المحادثات",newChat:"➕ محادثة جديدة",login:"👤 تسجيل الدخول",logout:"تسجيل الخروج",voice:"📞 مكالمة صوتية",video:"📹 مكالمة فيديو",image:"🎨 إنشاء صورة",videoZoom:"🎬 فيديو تقريب على صورة",plans:"⭐ الخطط",tools:"🧰 الأدوات",install:"📱 التثبيت على الهاتف",apk:"⬇️ تنزيل APK",hero:"مرحبًا! أنا Arsin AI 👋 اكتب رسالة أو أنشئ صورة أو اتصل.",chatTitle:"المحادثة",chatSub:"اكتب بالعربية؛ مثلًا «أعطني فكرة قصة»",placeholder:"اكتب رسالتك…",send:"إرسال",plansTitle:"⭐ خطط Arsin AI"},
+tr:{exam:"📸 Sınav modu",teacher:"🎙️ Sesli öğretmen",creator:"Yaratıcı:",version:"Sürüm 7.27",settings:"⚙️ Ayarlar",settingsTitle:"⚙️ Ayarlar",settingsSub:"Uygulama ve AI yanıt dili",close:"✕ Kapat",convs:"☰ Sohbetler",newChat:"➕ Yeni sohbet",login:"👤 Giriş yap",logout:"Çıkış",voice:"📞 Sesli arama",video:"📹 Görüntülü arama",image:"🎨 Görsel oluştur",videoZoom:"🎬 Görselde yakınlaştırma videosu",plans:"⭐ Planlar",tools:"🧰 Araçlar",install:"📱 Telefona kur",apk:"⬇️ APK indir",hero:"Merhaba! Ben Arsin AI 👋 Mesaj yaz, görsel oluştur veya ara.",chatTitle:"Sohbet",chatSub:"Türkçe yaz; örn. “Bir hikâye fikri ver”",placeholder:"Mesajını yaz…",send:"Gönder",plansTitle:"⭐ Arsin AI Planları"},
+ru:{exam:"📸 Режим экзамена",teacher:"🎙️ Голосовой учитель",creator:"Создатель:",version:"Версия 7.27",settings:"⚙️ Настройки",settingsTitle:"⚙️ Настройки",settingsSub:"Язык приложения и ответов ИИ",close:"✕ Закрыть",convs:"☰ Чаты",newChat:"➕ Новый чат",login:"👤 Войти",logout:"Выйти",voice:"📞 Голосовой звонок",video:"📹 Видеозвонок",image:"🎨 Создать изображение",videoZoom:"🎬 Видео-зум на изображении",plans:"⭐ Тарифы",tools:"🧰 Инструменты",install:"📱 Установить на телефон",apk:"⬇️ Скачать APK",hero:"Привет! Я Arsin AI 👋 Напишите сообщение, создайте изображение или позвоните.",chatTitle:"Чат",chatSub:"Пишите по-русски; например «Дай идею рассказа»",placeholder:"Напишите сообщение…",send:"Отправить",plansTitle:"⭐ Тарифы Arsin AI"},
+zh:{exam:"📸 考试模式",teacher:"🎙️ 语音老师",creator:"创作者：",version:"版本 7.27",settings:"⚙️ 设置",settingsTitle:"⚙️ 设置",settingsSub:"应用和 AI 回复语言",close:"✕ 关闭",convs:"☰ 对话",newChat:"➕ 新对话",login:"👤 登录",logout:"退出",voice:"📞 语音通话",video:"📹 视频通话",image:"🎨 生成图片",videoZoom:"🎬 图片缩放视频",plans:"⭐ 套餐",tools:"🧰 工具",install:"📱 安装到手机",apk:"⬇️ 下载 APK",hero:"你好！我是 Arsin AI 👋 写消息、生成图片或通话。",chatTitle:"聊天",chatSub:"用中文写；例如“给我一个故事创意”",placeholder:"写下你的消息…",send:"发送",plansTitle:"⭐ Arsin AI 套餐"},
+es:{exam:"📸 Modo examen",teacher:"🎙️ Profesor de voz",creator:"Creador:",version:"Versión 7.27",settings:"⚙️ Ajustes",settingsTitle:"⚙️ Ajustes",settingsSub:"Idioma de la app y de la IA",close:"✕ Cerrar",convs:"☰ Chats",newChat:"➕ Nuevo chat",login:"👤 Iniciar sesión",logout:"Cerrar sesión",voice:"📞 Llamada de voz",video:"📹 Videollamada",image:"🎨 Crear imagen",videoZoom:"🎬 Video zoom en imagen",plans:"⭐ Planes",tools:"🧰 Herramientas",install:"📱 Instalar en el teléfono",apk:"⬇️ Descargar APK",hero:"¡Hola! Soy Arsin AI 👋 Escribe un mensaje, crea una imagen o llama.",chatTitle:"Chat",chatSub:"Escribe en español; p. ej. «Dame una idea de historia»",placeholder:"Escribe tu mensaje…",send:"Enviar",plansTitle:"⭐ Planes de Arsin AI"},
+fr:{exam:"📸 Mode examen",teacher:"🎙️ Professeur vocal",creator:"Créateur :",version:"Version 7.27",settings:"⚙️ Paramètres",settingsTitle:"⚙️ Paramètres",settingsSub:"Langue de l'app et de l'IA",close:"✕ Fermer",convs:"☰ Discussions",newChat:"➕ Nouvelle discussion",login:"👤 Se connecter",logout:"Se déconnecter",voice:"📞 Appel vocal",video:"📹 Appel vidéo",image:"🎨 Créer une image",videoZoom:"🎬 Vidéo zoom sur image",plans:"⭐ Formules",tools:"🧰 Outils",install:"📱 Installer sur le téléphone",apk:"⬇️ Télécharger l'APK",hero:"Bonjour ! Je suis Arsin AI 👋 Écrivez un message, créez une image ou appelez.",chatTitle:"Discussion",chatSub:"Écrivez en français ; ex. « Donne-moi une idée d'histoire »",placeholder:"Écrivez votre message…",send:"Envoyer",plansTitle:"⭐ Formules Arsin AI"},
+de:{exam:"📸 Prüfungsmodus",teacher:"🎙️ Sprachlehrer",creator:"Ersteller:",version:"Version 7.27",settings:"⚙️ Einstellungen",settingsTitle:"⚙️ Einstellungen",settingsSub:"Sprache der App und der KI-Antworten",close:"✕ Schließen",convs:"☰ Chats",newChat:"➕ Neuer Chat",login:"👤 Anmelden",logout:"Abmelden",voice:"📞 Sprachanruf",video:"📹 Videoanruf",image:"🎨 Bild erstellen",videoZoom:"🎬 Zoom-Video auf Bild",plans:"⭐ Tarife",tools:"🧰 Werkzeuge",install:"📱 Auf dem Handy installieren",apk:"⬇️ APK herunterladen",hero:"Hallo! Ich bin Arsin AI 👋 Schreib eine Nachricht, erstelle ein Bild oder rufe an.",chatTitle:"Chat",chatSub:"Schreib auf Deutsch; z. B. „Gib mir eine Geschichtenidee“",placeholder:"Schreib deine Nachricht…",send:"Senden",plansTitle:"⭐ Arsin AI Tarife"},
+hi:{exam:"📸 परीक्षा मोड",teacher:"🎙️ वॉइस टीचर",creator:"निर्माता:",version:"संस्करण 7.27",settings:"⚙️ सेटिंग्स",settingsTitle:"⚙️ सेटिंग्स",settingsSub:"ऐप और AI जवाब की भाषा",close:"✕ बंद करें",convs:"☰ चैट",newChat:"➕ नई चैट",login:"👤 लॉग इन",logout:"लॉग आउट",voice:"📞 वॉयस कॉल",video:"📹 वीडियो कॉल",image:"🎨 छवि बनाएं",videoZoom:"🎬 छवि पर ज़ूम वीडियो",plans:"⭐ प्लान",tools:"🧰 टूल्स",install:"📱 फ़ोन पर इंस्टॉल करें",apk:"⬇️ APK डाउनलोड",hero:"नमस्ते! मैं Arsin AI हूँ 👋 संदेश लिखें, छवि बनाएं या कॉल करें।",chatTitle:"चैट",chatSub:"हिन्दी में लिखें; जैसे «एक कहानी का विचार दो»",placeholder:"अपना संदेश लिखें…",send:"भेजें",plansTitle:"⭐ Arsin AI प्लान"}
 };
 function setText(sel,txt){var e=document.querySelector(sel);if(e&&txt)e.textContent=txt;}
 function apply(lang){
@@ -4633,7 +4685,7 @@ function apply(lang){
  setText("#versionBadge",t.version);setText("#settingsBtn",t.settings);setText("#settingsTitle",t.settingsTitle);
  setText("#settingsSub",t.settingsSub);setText("#settingsClose",t.close);setText("#convBtn",t.convs);
  setText("#newChatBtn",t.newChat);setText("#newConvBtn",t.newChat);setText("#authBtn",t.login);setText("#logoutBtn",t.logout);
- var q=document.querySelectorAll(".quickbar .qbtn");var keys=["voice","video","image","videoZoom","plans","tools","install","apk"];
+ var q=document.querySelectorAll(".quickbar .qbtn");var keys=["exam","teacher","voice","video","image","videoZoom","plans","tools","install","apk"];
  q.forEach(function(b,i){if(keys[i])b.textContent=t[keys[i]];});
  setText(".hero-text p",t.hero);setText("#chat h2",t.chatTitle);setText("#chat .sub",t.chatSub);
  setText("#plans h2",t.plansTitle);
@@ -4677,6 +4729,108 @@ window.__arsinApplyLang=apply;
   });
   panel.addEventListener("click",function(e){
     if(e.target.closest("button,a")){panel.classList.remove("open");btn.setAttribute("aria-expanded","false");}
+  });
+})();
+</script>
+
+<script>
+/* v7.27: حالت امتحان + معلم صوتی (مهمان هم می‌تواند) */
+(function(){
+  function el(id){return document.getElementById(id);}
+  /* ---- حالت امتحان ---- */
+  var examPhoto=null,examBusy=false;
+  function examStatus(t){el("examStatus").textContent=t||"";}
+  function showExam(ans){
+    var txt=String(ans||"").trim();
+    var final=txt,explain="";
+    var m=txt.match(/جواب نهایی\s*[:：]\s*([\s\S]*?)(?:\n\s*توضیح\s*[:：]\s*([\s\S]*))?$/);
+    if(m){final=m[1].trim();explain=(m[2]||"").trim();}
+    else{
+      var lines=txt.split(/\n+/).filter(function(x){return x.trim();});
+      if(lines.length>1){final=lines[0];explain=lines.slice(1).join("\n");}
+    }
+    el("examFinal").textContent=final;
+    el("examExplain").textContent=explain;
+    el("examExplain").style.display="none";
+    el("examExplainBtn").style.display=explain?"":"none";
+    el("examAnswer").style.display="block";
+    examStatus("");
+  }
+  function sendExam(){
+    if(!examPhoto||examBusy)return;
+    examBusy=true;examStatus("⏳ دارم نگاه می‌کنم…");
+    el("examAnswer").style.display="none";
+    var prompt="این سؤال امتحانی است. دقیقاً با این قالب جواب بده:\nجواب نهایی: <فقط جواب نهایی، کوتاه و واضح>\nتوضیح: <حداکثر دو خط توضیح کوتاه>\nهیچ متن دیگری قبل یا بعد ننویس.";
+    visionBatch(prompt,[{dataUrl:examPhoto}],function(ans){
+      examBusy=false;
+      if(ans){showExam(ans);return;}
+      examStatus("⚠️ جواب نیومد؛ «دوباره بفرست» رو بزن.");
+      el("examAnswer").style.display="block";
+      el("examFinal").textContent="⚠️";
+      el("examExplainBtn").style.display="none";
+    });
+  }
+  el("examBtn").addEventListener("click",function(){el("examInput").click();});
+  el("examNewBtn").addEventListener("click",function(){el("examInput").click();});
+  el("examRetryBtn").addEventListener("click",sendExam);
+  el("examExplainBtn").addEventListener("click",function(){
+    var e=el("examExplain");
+    e.style.display=(e.style.display==="block")?"none":"block";
+  });
+  el("examInput").addEventListener("change",function(){
+    var f=(this.files||[])[0];this.value="";
+    if(!f)return;
+    if(!/^image\//.test(f.type||"")&&!/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name||"")){
+      examStatus("⚠️ این فایل عکس نیست.");return;
+    }
+    examStatus("⏳ دارم عکس رو آماده می‌کنم…");
+    shrinkPhoto(f,function(dataUrl){
+      if(!dataUrl){examStatus("⚠️ این عکس باز نشد (ممکن است HEIC آیفون باشد). اسکرین‌شات بگیر یا JPG بفرست.");return;}
+      examPhoto=dataUrl;sendExam();
+    });
+  });
+  /* ---- معلم صوتی ---- */
+  var teacherMsgs=[],teacherBusy=false;
+  function teacherStatus(t){el("teacherStatus").textContent=t||"";}
+  function teacherShow(text){
+    var out=el("teacherOut");out.style.display="block";
+    out.textContent=stripMd(text);
+    teacherStatus("");
+    try{speak(text);}catch(e){}
+  }
+  function teacherAsk(userText){
+    if(teacherBusy)return;teacherBusy=true;teacherStatus("⏳ معلم داره فکر می‌کنه…");
+    teacherMsgs.push({role:"user",content:userText});
+    aiChat(teacherMsgs.slice(-8),function(ans){
+      teacherBusy=false;
+      if(!ans){teacherStatus("⚠️ جواب نیومد؛ دوباره بزن.");return;}
+      teacherMsgs.push({role:"assistant",content:ans});
+      teacherShow(ans);
+    });
+  }
+  el("teacherStart").addEventListener("click",function(){
+    var grade=el("teacherGrade").value.trim(),subject=el("teacherSubject").value.trim(),lesson=el("teacherLesson").value.trim();
+    if(!subject&&!lesson){teacherStatus("درس یا موضوع رو بنویس 🙏");return;}
+    teacherMsgs=[{role:"system",content:"تو معلم صوتی Arsin AI هستی، ساخته آرسین اکبری. به فارسی ساده و صمیمی درس بده. هر بار حداکثر ۵ جمله کوتاه توضیح بده، بعد دقیقاً یک سؤال کوتاه از دانش‌آموز بپرس و منتظر جوابش بمان. وقتی جواب داد، بگو درست است یا نه، اگر اشتباه بود کوتاه اصلاح کن، بعد سؤال بعدی را بپرس."}];
+    teacherAsk("پایه "+(grade||"نامشخص")+"، درس "+(subject||"نامشخص")+(lesson?("، موضوع: "+lesson):"")+". شروع کن: کوتاه توضیح بده و یک سؤال بپرس.");
+  });
+  function teacherSendAnswer(){
+    var v=el("teacherAnswer").value.trim();if(!v)return;
+    el("teacherAnswer").value="";
+    if(!teacherMsgs.length){teacherStatus("اول «شروع درس» رو بزن 🙏");return;}
+    teacherAsk(v);
+  }
+  el("teacherSend").addEventListener("click",teacherSendAnswer);
+  el("teacherAnswer").addEventListener("keydown",function(e){if(e.key==="Enter")teacherSendAnswer();});
+  el("teacherMic").addEventListener("click",function(){
+    var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){teacherStatus("🎙️ این مرورگر تشخیص صدا ندارد؛ جوابت رو بنویس.");return;}
+    var rec=new SR();rec.lang="fa-IR";rec.interimResults=false;
+    var btn=this;btn.textContent="🔴";
+    rec.onresult=function(e){btn.textContent="🎙️";el("teacherAnswer").value=e.results[0][0].transcript;teacherSendAnswer();};
+    rec.onerror=function(){btn.textContent="🎙️";teacherStatus("🎙️ صدایت رو نشنیدم؛ اجازه میکروفون رو بده.");};
+    rec.onend=function(){btn.textContent="🎙️";};
+    try{rec.start();}catch(e){btn.textContent="🎙️";}
   });
 })();
 </script>
