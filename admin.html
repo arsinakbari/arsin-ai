@@ -351,7 +351,7 @@ function aggregatePeople(logsArr,plansArr,paysArr,allowArr,banArr){
     if(!byKey[key]){
       byKey[key]={key:key,email:email||"",name:"",guest:!email,device:"",
         lastAt:0,firstAt:0,msgCount:0,visitCount:0,loc:null,
-        vpnIp:"",vpnAt:0,allowed:false,banned:false,vpnBanned:false,manualBanned:false,knownIp:"",knownIpAt:0,deviceId:"",
+        vpnIp:"",vpnAt:0,allowed:false,banned:false,vpnBanned:false,manualBanned:false,banReason:"",knownIp:"",knownIpAt:0,deviceId:"",
         plan:"",planUpdated:0,history:[]};
       order.push(byKey[key]);
     }
@@ -419,9 +419,12 @@ function aggregatePeople(logsArr,plansArr,paysArr,allowArr,banArr){
     p.vpnBanned=!!p.vpnAt&&!p.allowed;
     p.banned=p.vpnBanned;
     p.manualBanned=(banArr||[]).some(function(b){
-      return (b.ip&&p.knownIp&&b.ip===p.knownIp)||
+      var hit=(b.ip&&p.knownIp&&b.ip===p.knownIp)||
         (b.device_id&&p.deviceId&&b.device_id===p.deviceId)||
         (b.email&&p.email&&String(b.email).toLowerCase()===p.email);
+      /* v7.22: surface auto-ban reason from the ban row note */
+      if(hit&&b.note&&b.note.indexOf("فحش")>-1)p.banReason=b.note;
+      return hit;
     });
     if(owners[p.email])p.manualBanned=false;
     if(owners[p.email])p.plan="owner";
@@ -475,7 +478,7 @@ function renderPeople(){
       :"📍 مکان اجازه نداده";
     var isOwner=p.plan==="owner";
     var ban=p.manualBanned
-      ?'⛔ <b>بن دستی</b>'+(p.knownIp?' • IP <span dir="ltr">'+esc(p.knownIp)+'</span>':"")
+      ?'⛔ <b>بن دستی</b>'+(p.banReason?' • دلیل: '+esc(p.banReason):"")+(p.knownIp?' • IP <span dir="ltr">'+esc(p.knownIp)+'</span>':"")
       :(p.vpnBanned
         ?'🚫 <b>بن فیلترشکن</b>'+(p.vpnIp?' • IP <span dir="ltr">'+esc(p.vpnIp)+'</span>':"")
         :(p.vpnAt&&p.allowed
