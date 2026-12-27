@@ -422,8 +422,8 @@ function aggregatePeople(logsArr,plansArr,paysArr,allowArr,banArr){
       var hit=(b.ip&&p.knownIp&&b.ip===p.knownIp)||
         (b.device_id&&p.deviceId&&b.device_id===p.deviceId)||
         (b.email&&p.email&&String(b.email).toLowerCase()===p.email);
-      /* v7.22: surface auto-ban reason from the ban row note */
-      if(hit&&b.note&&b.note.indexOf("فحش")>-1)p.banReason=b.note;
+      /* v7.23: surface any ban reason from the ban row note */
+      if(hit&&b.note&&!p.banReason)p.banReason=(b.note==="بن دستی از پنل"?"بن توسط سازنده":b.note);
       return hit;
     });
     if(owners[p.email])p.manualBanned=false;
@@ -584,11 +584,14 @@ function doManualBan(ip,email,btn,deviceId){
     btn.disabled=true;btn.textContent="👑 سازنده بن نمی‌شه";return;
   }
   if(!confirm("این نفر بن بشه؟ دیگه نمی‌تونه وارد سایت بشه."+(email?"\nایمیل: "+email:"")+(ip?"\nIP: "+ip:"")+(deviceId?"\nدستگاه: "+deviceId.slice(0,8)+"… (حتی با IP جدید هم بنه)":"")+(email&&!ip&&!deviceId?"\n(فقط با همین ایمیل بن می‌شه؛ مهمان یا ایمیل دیگه بن نیست)":"")+(!email&&!deviceId&&ip?"\n⚠️ شناسه دستگاه این مهمان ثبت نشده؛ فقط IP بن می‌شه و با عوض شدن IP برمی‌گرده.":"")))return;
+  var reason=prompt("دلیل بن چیه؟ (به خودش هم نشون داده می‌شه)","بن توسط سازنده");
+  if(reason===null)return;
+  reason=String(reason).trim().slice(0,200)||"بن توسط سازنده";
   btn.disabled=true;btn.textContent="در حال بن کردن…";
   var jobs=[];
-  if(deviceId)jobs.push({kind:"device",row:{ip:"",email:"",device_id:deviceId,note:"بن دستی از پنل"}});
-  if(ip)jobs.push({kind:"ip",row:{ip:ip,email:"",device_id:"",note:"بن دستی از پنل"}});
-  if(email)jobs.push({kind:"email",row:{ip:"",email:email,device_id:"",note:"بن دستی از پنل"}});
+  if(deviceId)jobs.push({kind:"device",row:{ip:"",email:"",device_id:deviceId,note:reason}});
+  if(ip)jobs.push({kind:"ip",row:{ip:ip,email:"",device_id:"",note:reason}});
+  if(email)jobs.push({kind:"email",row:{ip:"",email:email,device_id:"",note:reason}});
   if(!jobs.length){btn.disabled=false;btn.textContent="❌ IP و ایمیل و دستگاه نیست";return;}
   /* v7.18: report partial failure instead of hiding it, and confirm
      success visibly before the list re-renders.
@@ -609,6 +612,16 @@ function doManualBan(ip,email,btn,deviceId){
         failed.push(msg);if(j.kind==="device")deviceFailed=msg;
       });
   })).then(function(){
+    /* v7.23: if row already existed (409) update its reason note */
+    var qs=[];
+    if(deviceId)qs.push("device_id=eq."+encodeURIComponent(deviceId));
+    if(ip)qs.push("ip=eq."+encodeURIComponent(ip));
+    if(email)qs.push("email=eq."+encodeURIComponent(email));
+    return Promise.all(qs.map(function(q){
+      return sbFetch("/rest/v1/banned_users?"+q,{method:"PATCH",prefer:"return=minimal",
+        body:JSON.stringify({note:reason})}).catch(function(){});
+    }));
+  }).then(function(){
     if(deviceId&&!deviceFailed){
       /* verify the device row is really in banned_users */
       return sbFetch("/rest/v1/banned_users?select=device_id&device_id=eq."+
