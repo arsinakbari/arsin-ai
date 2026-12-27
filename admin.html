@@ -50,7 +50,7 @@ h2{font-size:17px;margin:22px 0 10px}
  <h2>👥 افراد (<span id="peopleCount">۰</span>)</h2>
  <div class="row"><input id="peopleQ" placeholder="🔎 جستجو با ایمیل یا اسم…"></div>
  <div id="peopleList"><p>در حال خواندن…</p></div>
- <p class="hint2">ایمیل، مکان، وضعیت بن، آخرین بازدید و پلن هر نفر اینجاست؛ با دکمه «🚫 بن کن» هر نفر رو دستی بن کن و با «✅ آزاد کن» برش دار (بن فیلترشکن جداست). مهمان فقط وقتی بن می‌شه که IPش ثبت شده باشه. آدرس فقط وقتی دیده می‌شود که خودش اجازه مکان داده باشد؛ تاریخچه پلن از رسیدهای پرداخت می‌آید و فهرست از آخرین ۱۰۰۰ لاگ ساخته می‌شود.</p>
+ <p class="hint2">ایمیل، مکان، وضعیت بن، آخرین بازدید و پلن هر نفر اینجاست؛ با دکمه «🚫 بن کن» هر نفر رو دستی بن کن و با «✅ آزاد کن» برش دار (بن فیلترشکن جداست). مهمان با شناسه دستگاهش بن می‌شه (حتی اگه IPش عوض بشه)؛ فقط باید یک بار با نسخه ۷.۱۹ وارد شده باشه. آدرس فقط وقتی دیده می‌شود که خودش اجازه مکان داده باشد؛ تاریخچه پلن از رسیدهای پرداخت می‌آید و فهرست از آخرین ۱۰۰۰ لاگ ساخته می‌شود.</p>
   <h2>👀 بازدیدها و پیام‌ها</h2>
  <div class="stats"><div class="stat"><b id="stVisit">۰</b>بازدید</div>
  <div class="stat"><b id="stMsg">۰</b>پیام</div><div class="stat"><b id="stUser">۰</b>کاربر (نشست)</div></div>
@@ -351,7 +351,7 @@ function aggregatePeople(logsArr,plansArr,paysArr,allowArr,banArr){
     if(!byKey[key]){
       byKey[key]={key:key,email:email||"",name:"",guest:!email,device:"",
         lastAt:0,firstAt:0,msgCount:0,visitCount:0,loc:null,
-        vpnIp:"",vpnAt:0,allowed:false,banned:false,vpnBanned:false,manualBanned:false,knownIp:"",
+        vpnIp:"",vpnAt:0,allowed:false,banned:false,vpnBanned:false,manualBanned:false,knownIp:"",knownIpAt:0,deviceId:"",
         plan:"",planUpdated:0,history:[]};
       order.push(byKey[key]);
     }
@@ -360,9 +360,12 @@ function aggregatePeople(logsArr,plansArr,paysArr,allowArr,banArr){
   function ts(v){var t=v?new Date(v).getTime():0;return isNaN(t)?0:t;}
   (logsArr||[]).forEach(function(l){
     var email=String(l.user_email||"").trim().toLowerCase();
-    var key=email?("e:"+email):("g:"+(l.session_id||l.device||"unknown"));
+    var dm=String(l.device||"").match(/🆔\s*([A-Za-z0-9-]{8,64})/)||String(l.message||"").match(/🆔\s*([A-Za-z0-9-]{8,64})/);
+    var devId=dm?dm[1]:"";
+    var key=email?("e:"+email):("g:"+(devId||l.session_id||l.device||"unknown"));
     var p=get(key,email),t=ts(l.created_at),m=l.message||"";
-    if(t>=p.lastAt){p.lastAt=t;if(l.device)p.device=l.device;
+    if(devId)p.deviceId=devId;
+    if(t>=p.lastAt){p.lastAt=t;if(l.device)p.device=String(l.device).replace(/\s*•\s*🆔\s*[A-Za-z0-9-]+/,"");
       if(l.user_name)p.name=l.user_name;}
     if(!p.firstAt||t<p.firstAt)p.firstAt=t;
     if(l.kind==="message")p.msgCount++;else p.visitCount++;
@@ -373,10 +376,8 @@ function aggregatePeople(logsArr,plansArr,paysArr,allowArr,banArr){
       var im=m.match(/IP ([^\s•]+)/);
       p.vpnIp=im?im[1]:"";p.vpnAt=t;
     }
-    if(m.indexOf("⛔")===0){
-      var bm=m.match(/IP ([^\s•]+)/);
-      if(bm&&bm[1]!=="نامشخص")p.knownIp=bm[1];
-    }
+    var ipm=m.match(/IP ([^\s•]+)/);
+    if(ipm&&ipm[1]!=="نامشخص"&&t>=p.knownIpAt){p.knownIp=ipm[1];p.knownIpAt=t;}
   });
   (plansArr||[]).forEach(function(r){
     var email=String(r.email||"").trim().toLowerCase();if(!email)return;
@@ -398,9 +399,9 @@ function aggregatePeople(logsArr,plansArr,paysArr,allowArr,banArr){
     });
     p.vpnBanned=!!p.vpnAt&&!p.allowed;
     p.banned=p.vpnBanned;
-    if(p.vpnIp)p.knownIp=p.vpnIp;
     p.manualBanned=(banArr||[]).some(function(b){
       return (b.ip&&p.knownIp&&b.ip===p.knownIp)||
+        (b.device_id&&p.deviceId&&b.device_id===p.deviceId)||
         (b.email&&p.email&&String(b.email).toLowerCase()===p.email);
     });
     if(owners[p.email])p.manualBanned=false;
@@ -467,17 +468,17 @@ function renderPeople(){
     else{
       if(p.manualBanned)
         btn+='<button class="pbtn" data-p-manual-unban="'+i+'">✅ آزاد کن (از بن دستی)</button> ';
-      else if(p.email||p.knownIp)
+      else if(p.email||p.knownIp||p.deviceId)
         btn+='<button class="pbtn" data-p-manual-ban="'+i+'">🚫 بن کن</button> ';
       else
-        btn+='<button class="pbtn" disabled>🚫 بن کن</button> <span class="hint2">IP این مهمان ثبت نشده؛ بن نمی‌شه</span> ';
+        btn+='<button class="pbtn" disabled>🚫 بن کن</button> <span class="hint2">این مهمان هنوز با نسخه جدید نیومده؛ بن نمی‌شه</span> ';
       if(p.vpnBanned&&(p.vpnIp||p.email))
         btn+='<button class="pbtn" data-p-unban="'+i+'">✅ آزاد کن (فیلترشکن)</button>';
       else if(p.vpnAt&&p.allowed&&(p.vpnIp||p.email))
         btn+='<button class="pbtn" data-p-reban="'+i+'">🚫 دوباره بن کن (فیلترشکن)</button>';
     }
     if(!bannedLoaded)
-      btn+='<div class="pline" style="color:#ff9c9c">⚠️ فهرست بن دستی خوانده نشد؛ اگه جدول banned_users ساخته نشده، banned-users-setup.sql رو در Supabase اجرا کن.</div>';
+      btn+='<div class="pline" style="color:#ff9c9c">⚠️ فهرست بن دستی خوانده نشد؛ اگه جدول banned_users ساخته نشده، v7.19-guest-ban.sql رو در Supabase اجرا کن.</div>';
     var hist=p.history.length
       ?p.history.map(function(h){
           var st=h.status==="approved"?"✅ قبول شد":(h.status==="rejected"?"❌ رد شد":"⏳ در انتظار");
@@ -508,13 +509,13 @@ function renderPeople(){
   Array.prototype.forEach.call(el.querySelectorAll("[data-p-manual-ban]"),function(b){
     b.onclick=function(){
       var p=window.__peopleRows[Number(b.getAttribute("data-p-manual-ban"))];
-      doManualBan(p.knownIp,p.email,b);
+      doManualBan(p.knownIp,p.email,b,p.deviceId);
     };
   });
   Array.prototype.forEach.call(el.querySelectorAll("[data-p-manual-unban]"),function(b){
     b.onclick=function(){
       var p=window.__peopleRows[Number(b.getAttribute("data-p-manual-unban"))];
-      doManualUnban(p.knownIp,p.email,b);
+      doManualUnban(p.knownIp,p.email,b,p.deviceId);
     };
   });
   Array.prototype.forEach.call(el.querySelectorAll("[data-p-reban]"),function(b){
@@ -555,16 +556,17 @@ function doReban(ip,email,btn){
    409 = already banned. Owner emails are never banned (UI hides the
    button and the table check rejects them too). */
 var OWNER_EMAILS={"a65407118@gmail.com":1,"a65407118@hotmail.com":1};
-function doManualBan(ip,email,btn){
+function doManualBan(ip,email,btn,deviceId){
   if(email&&OWNER_EMAILS[String(email).toLowerCase()]){
     btn.disabled=true;btn.textContent="👑 سازنده بن نمی‌شه";return;
   }
-  if(!confirm("این نفر بن بشه؟ دیگه نمی‌تونه وارد سایت بشه."+(email?"\nایمیل: "+email:"")+(ip?"\nIP: "+ip:"")+(email&&!ip?"\n(فقط با همین ایمیل بن می‌شه؛ مهمان یا ایمیل دیگه بن نیست)":"")))return;
+  if(!confirm("این نفر بن بشه؟ دیگه نمی‌تونه وارد سایت بشه."+(email?"\nایمیل: "+email:"")+(ip?"\nIP: "+ip:"")+(deviceId?"\nدستگاه: "+deviceId.slice(0,8)+"… (حتی با IP جدید هم بنه)":"")+(email&&!ip&&!deviceId?"\n(فقط با همین ایمیل بن می‌شه؛ مهمان یا ایمیل دیگه بن نیست)":"")))return;
   btn.disabled=true;btn.textContent="در حال بن کردن…";
   var jobs=[];
-  if(ip)jobs.push({ip:ip,email:"",note:"بن دستی از پنل"});
-  if(email)jobs.push({ip:"",email:email,note:"بن دستی از پنل"});
-  if(!jobs.length){btn.disabled=false;btn.textContent="❌ IP و ایمیل نیست";return;}
+  if(deviceId)jobs.push({ip:"",email:"",device_id:deviceId,note:"بن دستی از پنل"});
+  if(ip)jobs.push({ip:ip,email:"",device_id:"",note:"بن دستی از پنل"});
+  if(email)jobs.push({ip:"",email:email,device_id:"",note:"بن دستی از پنل"});
+  if(!jobs.length){btn.disabled=false;btn.textContent="❌ IP و ایمیل و دستگاه نیست";return;}
   /* v7.18: report partial failure instead of hiding it, and confirm
      success visibly before the list re-renders. */
   var done=0,failed=[];
@@ -588,9 +590,10 @@ function doManualBan(ip,email,btn){
     }
   });
 }
-function doManualUnban(ip,email,btn){
+function doManualUnban(ip,email,btn,deviceId){
   btn.disabled=true;btn.textContent="در حال آزاد کردن…";
   var qs=[];
+  if(deviceId)qs.push("device_id=eq."+encodeURIComponent(deviceId));
   if(ip)qs.push("ip=eq."+encodeURIComponent(ip));
   if(email)qs.push("email=eq."+encodeURIComponent(email));
   Promise.all(qs.map(function(q){
