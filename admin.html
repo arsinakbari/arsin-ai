@@ -375,24 +375,35 @@ function renderVpn(){
     btn.onclick=function(){
       var r=rows[Number(btn.getAttribute("data-unban"))];
       btn.disabled=true;btn.textContent="در حال آزاد کردن…";
-      sbFetch("/rest/v1/vpn_allowlist",{method:"POST",prefer:"return=minimal",
-        body:JSON.stringify({ip:r.ip||"",email:r.email||"",note:"آزاد شده از پنل"})})
-      .then(function(resp){
-        if(!resp.ok)return resp.text().then(function(t){throw new Error(resp.status+" "+t.slice(0,150));});
-        loadVpnAllow();
-      }).catch(function(e){btn.disabled=false;btn.textContent="❌ نشد ("+e.message+")؛ دوباره بزن";});
+      /* v7.15: insert IP-only and email-only rows separately. One combined
+         row hits the partial unique indexes when the same email/IP was
+         already allowed with a different partner value (409, nothing saved
+         for the new IP). 409 on a separate row means already allowed. */
+      var jobs=[];
+      if(r.ip)jobs.push({ip:r.ip,email:"",note:"آزاد شده از پنل"});
+      if(r.email)jobs.push({ip:"",email:r.email,note:"آزاد شده از پنل"});
+      if(!jobs.length){btn.disabled=false;btn.textContent="❌ IP و ایمیل نیست";return;}
+      Promise.all(jobs.map(function(j){
+        return sbFetch("/rest/v1/vpn_allowlist",{method:"POST",prefer:"return=minimal",
+          body:JSON.stringify(j)}).then(function(resp){
+            if(resp.ok||resp.status===409)return true;
+            return resp.text().then(function(t){throw new Error(resp.status+" "+t.slice(0,150));});
+          });
+      })).then(function(){loadVpnAllow();})
+      .catch(function(e){btn.disabled=false;btn.textContent="❌ نشد ("+e.message+")؛ دوباره بزن";});
     };
   });
   Array.prototype.forEach.call(el.querySelectorAll("[data-reban]"),function(btn){
     btn.onclick=function(){
       var r=rows[Number(btn.getAttribute("data-reban"))];
       btn.disabled=true;btn.textContent="در حال بن کردن…";
-      var q=r.ip?("ip=eq."+encodeURIComponent(r.ip)):("email=eq."+encodeURIComponent(r.email));
-      sbFetch("/rest/v1/vpn_allowlist?"+q,{method:"DELETE",prefer:"return=minimal"})
-      .then(function(resp){
-        if(!resp.ok)throw new Error(resp.status);
-        loadVpnAllow();
-      }).catch(function(e){btn.disabled=false;btn.textContent="❌ نشد ("+e.message+")؛ دوباره بزن";});
+      var qs=[];
+      if(r.ip)qs.push("ip=eq."+encodeURIComponent(r.ip));
+      if(r.email)qs.push("email=eq."+encodeURIComponent(r.email));
+      Promise.all(qs.map(function(q){
+        return sbFetch("/rest/v1/vpn_allowlist?"+q,{method:"DELETE",prefer:"return=minimal"})
+        .then(function(resp){if(!resp.ok)throw new Error(resp.status);});
+      })).then(function(){loadVpnAllow();}).catch(function(e){btn.disabled=false;btn.textContent="❌ نشد ("+e.message+")؛ دوباره بزن";});
     };
   });
 }
