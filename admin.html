@@ -17,7 +17,7 @@ button{background:linear-gradient(135deg,#0e9db5,#f2a93b);color:#07131c;font-wei
 .badge{display:inline-block;padding:2px 8px;border-radius:99px;background:#12394c;font-size:12px}
 #err{color:#ff9c9c;min-height:20px}.hidden{display:none}
 h2{font-size:17px;margin:22px 0 10px}
-#cardErr{min-height:20px}
+#cardErr,#avalErr{min-height:20px}
 .pay-img{max-width:320px;width:100%;border-radius:12px;cursor:zoom-in;margin-top:8px;display:block}
 .pay-img.big{max-width:100%;cursor:zoom-out}
 .hint2{color:#9fc3cf;font-size:12.5px;line-height:2}
@@ -26,7 +26,7 @@ h2{font-size:17px;margin:22px 0 10px}
 .pbtn{margin-top:8px}
 .hist{color:#cfe8ee;font-size:13px;line-height:1.9}
 </style></head><body><div class="card">
-<h1>🔐 پنل مدیریت Arsin AI</h1><div class="sub">فقط آرسین اکبری — بازدیدها، گوشی‌ها و پیام‌های کاربران</div>
+<h1>🔐 پنل مدیریت Arsin AI</h1><div class="sub">فقط آرسین اکبری — بازدیدها، گوشی‌ها و پیام‌های کاربران • نسخه ۷.۲۶</div>
 <div id="loginBox">
  <div class="row"><input id="email" type="email" dir="ltr" placeholder="ایمیل" value="a65407118@gmail.com">
  <input id="pass" type="password" dir="ltr" placeholder="رمز عبور"></div>
@@ -39,6 +39,11 @@ h2{font-size:17px;margin:22px 0 10px}
  </div>
 </div>
 <div id="panel" class="hidden">
+ <h2>🔑 کلید AvalAI</h2>
+ <p id="avalStatus" class="hint2">در حال بررسی…</p>
+ <div class="row"><input id="avalKey" type="password" dir="ltr" autocomplete="off" placeholder="کلید AvalAI رو اینجا بچسبون"></div>
+ <p id="avalErr"></p><button id="saveAvalKey" style="width:100%">ذخیره کلید AvalAI</button>
+ <p class="hint2">کلید رو از صفحه AvalAI کپی کن و فقط همین‌جا بچسبون؛ تو چت نفرست. بعد از ذخیره، کلید دیگه اینجا نشون داده نمی‌شه و فقط سرور ازش استفاده می‌کنه.</p>
  <h2>💳 شماره کارت برای خرید اشتراک</h2>
  <div class="row"><input id="cardNum" dir="ltr" inputmode="numeric" placeholder="شماره کارت ۱۶ رقمی">
  <input id="cardHolder" placeholder="نام صاحب کارت"></div>
@@ -149,7 +154,7 @@ function sessionExpired(){
 }
 function show(){
   $("loginBox").classList.add("hidden");$("panel").classList.remove("hidden");
-  load();loadCard();loadPayments();loadStats();loadKnowledgeAdmin();loadVpnAllow();loadBanned();loadPeople();
+  load();loadAvalKeyStatus();loadCard();loadPayments();loadStats();loadKnowledgeAdmin();loadVpnAllow();loadBanned();loadPeople();
   if(!window.__autoRefresh)window.__autoRefresh=setInterval(function(){
     if(token){load();loadPayments();loadStats();loadVpnAllow();loadBanned();loadPeople();}
   },15000);
@@ -212,6 +217,36 @@ function sbFetch(path,opts){
   return fetch(SB_URL+path,{method:opts.method||"GET",headers:h,body:opts.body})
     .then(function(r){if(r.status===401)sessionExpired();return r;});
 }
+function loadAvalKeyStatus(){
+  sbFetch("/rest/v1/app_secrets?key=eq.AVALAI_KEY&select=updated_at")
+  .then(function(r){return r.ok?r.json():null;})
+  .then(function(rows){
+    if(rows&&rows[0]){$("avalStatus").style.color="#7fe3a8";
+      $("avalStatus").textContent="✅ کلید ذخیره شده — "+new Date(rows[0].updated_at).toLocaleString("fa-IR");}
+    else if(rows){$("avalStatus").style.color="#ffcf87";
+      $("avalStatus").textContent="⚠️ هنوز کلیدی ذخیره نشده؛ کلید AvalAI رو بچسبون و ذخیره کن.";}
+    else{$("avalStatus").style.color="#ff9c9c";
+      $("avalStatus").textContent="❌ وضعیت کلید خوانده نشد (جدول app_secrets ساخته شده؟)";}
+  }).catch(function(){$("avalStatus").textContent="❌ وضعیت کلید خوانده نشد.";});
+}
+$("saveAvalKey").onclick=function(){
+  var v=$("avalKey").value.trim(),err=$("avalErr");
+  if(v.length<10||/\s/.test(v)){err.style.color="#ff9c9c";
+    err.textContent="کلید کامل نیست؛ از صفحه AvalAI کپی کن و همین‌جا بچسبون.";return;}
+  var btn=$("saveAvalKey");btn.disabled=true;
+  err.style.color="";err.textContent="در حال ذخیره…";
+  sbFetch("/rest/v1/app_secrets?on_conflict=key",{method:"POST",
+    prefer:"resolution=merge-duplicates,return=minimal",
+    body:JSON.stringify({key:"AVALAI_KEY",value:v,updated_at:new Date().toISOString()})})
+  .then(function(r){
+    btn.disabled=false;
+    if(!r.ok)throw new Error(r.status);
+    $("avalKey").value="";
+    err.style.color="#7fe3a8";err.textContent="✅ کلید ذخیره شد؛ از حالا چت و عکس با سرور پولی ارزون جواب می‌ده.";
+    loadAvalKeyStatus();
+  }).catch(function(){btn.disabled=false;err.style.color="#ff9c9c";
+    err.textContent="❌ ذخیره نشد؛ دوباره وارد شو و امتحان کن.";});
+};
 function loadCard(){
   sbFetch("/rest/v1/payment_config?id=eq.1&select=*")
   .then(function(r){return r.ok?r.json():[];})

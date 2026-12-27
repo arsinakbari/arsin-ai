@@ -1,6 +1,8 @@
 // Arsin AI chat proxy — Supabase Edge Function
 // Forwards chat to free providers server-side (works on networks that block them directly)
-// Providers are raced in parallel; a fast failure of one never blocks the others.
+// v7.26: AvalAI cheapest model first (deepseek-v4-pro, 0.435/0.87 units
+// per 1M tokens) key from secret AVALAI_KEY or app_secrets table (admin panel entry);
+// any error/402 falls back to the free providers below.
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -86,6 +88,65 @@ function raceProviders(
   });
 }
 
+// --- AvalAI (paid, cheapest first) ---
+let _avalSkipUntil = 0;
+
+// AvalAI key: env secret AVALAI_KEY first, else app_secrets table
+// (Arsin pastes it in his admin panel). Cached 5 min; never logged.
+let _avalKeyCache = { key: "", at: 0 };
+async function getAvalKey(): Promise<string> {
+  const envKey = Deno.env.get("AVALAI_KEY") || "";
+  if (envKey) return envKey;
+  const _age = Date.now() - _avalKeyCache.at;
+  if (_avalKeyCache.key ? _age < 300000 : _age < 30000) return _avalKeyCache.key;
+  let key = "";
+  try {
+    const url = Deno.env.get("SUPABASE_URL") || "";
+    const svc = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+    if (url && svc) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 3000);
+      const r = await fetch(url + "/rest/v1/app_secrets?key=eq.AVALAI_KEY&select=value", {
+        headers: { apikey: svc, Authorization: "Bearer " + svc },
+        signal: ctrl.signal,
+      });
+      clearTimeout(timer);
+      if (r.ok) {
+        const rows = await r.json().catch(() => null);
+        key = String(rows?.[0]?.value || "");
+      }
+    }
+  } catch { key = ""; }
+  _avalKeyCache = { key, at: Date.now() };
+  return key;
+}
+
+async function tryAvalAI(messages: unknown[]): Promise<any> {
+  if (Date.now() < _avalSkipUntil) throw new Error("avalai-off");
+  const key = await getAvalKey();
+  if (!key) throw new Error("avalai-off");
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 20000);
+  try {
+    const r = await fetch("https://api.avalai.ir/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
+      body: JSON.stringify({
+        model: Deno.env.get("AVALAI_CHAT_MODEL") || "deepseek-v4-pro",
+        messages, max_tokens: 700, temperature: 0.3,
+      }),
+      signal: ctrl.signal,
+    });
+    if (!r.ok) {
+      if (r.status === 401 || r.status === 402 || r.status === 403) _avalSkipUntil = Date.now() + 600000;
+      throw new Error("avalai-" + r.status);
+    }
+    const j = await r.json().catch(() => null);
+    if (!goodAnswer(j)) throw new Error("avalai-bad-answer");
+    return j;
+  } finally { clearTimeout(timer); }
+}
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 // --- hardening: per-IP rate limit + concurrency queue (in-memory, per isolate) ---
 const _rl = new Map<string, number[]>();
@@ -161,6 +222,7 @@ Deno.serve(async (req: Request) => {
   }
   if (!(await _acquire())) return json({ error: "busy", retry_after: 5 }, 503, { "Retry-After": "5" });
   const work = (async () => {
+    try { return await tryAvalAI(messages); } catch { /* free fallback */ }
     // batches of 2 (was 4), rotated so users spread across providers;
     // one short retry of the first batch only, with jitter
     const off = (_rotate += 2) % PROVIDERS.length;

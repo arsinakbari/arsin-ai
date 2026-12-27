@@ -1,6 +1,10 @@
 // Arsin AI vision proxy — Supabase Edge Function (Verify JWT: off)
 // Guest calls allowed with the publishable apikey header. Forwards the image
 // server-side so networks that block OVH/free.ai directly still work.
+// v7.26: AvalAI cheapest multimodal first (gpt-6-luna, 1/6 units per 1M;
+// vision support assumed from the model family — verify on first deploy,
+// override with secret AVALAI_VISION_MODEL), key from secret AVALAI_KEY or app_secrets table (admin panel entry);
+// any error/402 falls back to the free providers below.
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -64,6 +68,37 @@ async function _sha(s: string): Promise<string> {
   return Array.from(new Uint8Array(h)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+let _avalSkipUntil = 0;
+
+// AvalAI key: env secret AVALAI_KEY first, else app_secrets table
+// (Arsin pastes it in his admin panel). Cached 5 min; never logged.
+let _avalKeyCache = { key: "", at: 0 };
+async function getAvalKey(): Promise<string> {
+  const envKey = Deno.env.get("AVALAI_KEY") || "";
+  if (envKey) return envKey;
+  const _age = Date.now() - _avalKeyCache.at;
+  if (_avalKeyCache.key ? _age < 300000 : _age < 30000) return _avalKeyCache.key;
+  let key = "";
+  try {
+    const url = Deno.env.get("SUPABASE_URL") || "";
+    const svc = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+    if (url && svc) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 3000);
+      const r = await fetch(url + "/rest/v1/app_secrets?key=eq.AVALAI_KEY&select=value", {
+        headers: { apikey: svc, Authorization: "Bearer " + svc },
+        signal: ctrl.signal,
+      });
+      clearTimeout(timer);
+      if (r.ok) {
+        const rows = await r.json().catch(() => null);
+        key = String(rows?.[0]?.value || "");
+      }
+    }
+  } catch { key = ""; }
+  _avalKeyCache = { key, at: Date.now() };
+  return key;
+}
 const _vcache = new Map<string, { at: number; answer: string }>();
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -102,7 +137,7 @@ Deno.serve(async (req: Request) => {
     {
       role: "system",
       content:
-        "تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. تو همین الان تصویر را دریافت کرده‌ای و آن را می‌بینی؛ هرگز نگو چشم نداری، نمی‌توانی ببینی یا به دوربین دسترسی نداری. بر اساس خود تصویر دقیق تحلیل کن و به فارسی جواب بده.",
+        "تو Arsin AI هستی، دستیار هوش مصنوعی فارسی ساخته آرسین اکبری. تو همین الان تصویر را دریافت کرده‌ای و آن را می‌بینی؛ هرگز نگو چشم نداری، نمی‌توانی ببینی یا به دوربین دسترسی نداری. بر اساس خود تصویر دقیق تحلیل کن و به فارسی جواب بده. اگر سؤال امتحانی است اول جواب نهایی را کوتاه و واضح بگو، بعد اگر لازم بود یک خط توضیح.",
     },
     { role: "user", content },
   ];
@@ -140,7 +175,32 @@ Deno.serve(async (req: Request) => {
   if (!(await _acquire())) return json({ error: "busy", retry_after: 5 }, 503, { "Retry-After": "5" });
   try {
     // OVH first; free.ai only hedges in after 5s or if OVH fails (half the load)
-    const answer = await new Promise<string | null>((resolve) => {
+    let avalAnswer: string | null = null;
+    const avalKey = Date.now() >= _avalSkipUntil ? await getAvalKey() : "";
+    if (avalKey && Date.now() >= _avalSkipUntil) {
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 25000);
+        const r = await fetch("https://api.avalai.ir/v1/chat/completions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + avalKey },
+          body: JSON.stringify({
+            model: Deno.env.get("AVALAI_VISION_MODEL") || "gpt-6-luna",
+            messages, max_tokens: 600, temperature: 0.2,
+          }),
+          signal: ctrl.signal,
+        });
+        clearTimeout(timer);
+        if (!r.ok) {
+          if (r.status === 401 || r.status === 402 || r.status === 403) _avalSkipUntil = Date.now() + 600000;
+          throw new Error("avalai-" + r.status);
+        }
+        const j = await r.json().catch(() => null);
+        const ans = String(j?.choices?.[0]?.message?.content || "").trim();
+        if (ans.length >= 3 && !NO_EYES.test(ans)) avalAnswer = ans;
+      } catch { /* free fallback */ }
+    }
+    const answer = avalAnswer || await new Promise<string | null>((resolve) => {
       let done = false, started = 0, failed = 0;
       const finish = (ans: string | null) => {
         if (done) return; done = true;
