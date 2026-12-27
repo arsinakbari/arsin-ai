@@ -48,7 +48,7 @@ h2{font-size:17px;margin:22px 0 10px}
  <div class="stat"><b id="stMsg">۰</b>پیام</div><div class="stat"><b id="stUser">۰</b>کاربر (نشست)</div></div>
  <div class="stats"><div class="stat"><b id="stTodayVisit">۰</b>بازدید امروز</div>
  <div class="stat"><b id="stTodayMsg">۰</b>پیام امروز</div><div class="stat"><b id="stCallBuy">۰</b>تماس / خرید (آخرین‌ها)</div></div>
- <div class="row"><select id="filter"><option value="">همه</option><option value="visit">فقط بازدید</option><option value="message">فقط پیام</option><option value="buy">💳 درخواست خرید اشتراک</option></select>
+ <div class="row"><select id="filter"><option value="">همه</option><option value="visit">فقط بازدید</option><option value="message">فقط پیام</option><option value="buy">💳 درخواست خرید اشتراک</option><option value="location">📍 فقط مکان</option></select>
  <input id="q" placeholder="جستجو در پیام یا گوشی…"><button id="refresh">🔄 تازه‌سازی</button><button id="logout">خروج</button></div>
  <div id="list"></div>
  <h2>🧠 چیزهایی که مردم یاد داده‌اند (<span id="knowCount">۰</span>)</h2>
@@ -172,11 +172,11 @@ function render(){
   var calls=logs.filter(function(l){return (l.message||"").indexOf("🎙️")===0;}).length;
   var buys=logs.filter(function(l){return (l.message||"").indexOf("💳")===0;}).length;
   $("stCallBuy").textContent=fa(calls)+" / "+fa(buys);
-  var rows=logs.filter(function(l){return(!f||(f==="buy"?(l.message||"").indexOf("💳")===0:l.kind===f))&&(!q||(l.message+" "+(l.user_name||"")+" "+(l.user_email||"")+" "+l.device+" "+l.user_agent).indexOf(q)>-1);});
+  var rows=logs.filter(function(l){return(!f||(f==="buy"?(l.message||"").indexOf("💳")===0:f==="location"?(l.message||"").indexOf("📍")===0:l.kind===f))&&(!q||(l.message+" "+(l.user_name||"")+" "+(l.user_email||"")+" "+l.device+" "+l.user_agent).indexOf(q)>-1);});
   $("list").innerHTML=rows.length?rows.map(function(l){
     var d=new Date(l.created_at).toLocaleString("fa-IR");
     var m=l.message||"";
-    var badge=l.kind==="visit"?"👀 بازدید":
+    var badge=m.indexOf("📍")===0?"📍 مکان":l.kind==="visit"?"👀 بازدید":
       (m.indexOf("💳")===0?"💳 خرید اشتراک":
       (m.indexOf("🤖")===0?"🤖 جواب Arsin AI":
       (m.indexOf("🎙️")===0?"🎙️ تماس":"👤 پیام کاربر")));
@@ -185,7 +185,10 @@ function render(){
       (l.user_email?' (<span dir="ltr">'+esc(l.user_email)+'</span>)':"")+
       ' • 📱 '+esc(l.device||"نامشخص")+' • '+esc(l.lang||"")+' • '+esc(l.screen||"")+
       '<br><span dir="ltr">'+esc(l.user_agent||"")+'</span></div>'+
-      (l.message?'<div class="msg">'+esc(l.message)+'</div>':"")+'</div>';
+      (l.message?'<div class="msg">'+esc(l.message)+'</div>':"")+
+      (function(){var mm=m.match(/📍 مکان: (-?\d+\.\d+),(-?\d+\.\d+) ±(\d+)m @(\S+)/);
+        return mm?'<div class="msg">📍 <a href="https://www.google.com/maps?q='+mm[1]+','+mm[2]+'" target="_blank" rel="noopener" style="color:#7fe3a8">دیدن روی نقشه</a> • دقت حدود '+esc(mm[3])+' متر • <span dir="ltr">'+esc(mm[1])+', '+esc(mm[2])+'</span></div>':"";})()+
+      '</div>';
   }).join(""):"<p>هنوز چیزی ثبت نشده است.</p>";
 }
 var PLAN_FA={plus:"پلاس",pro:"پرو",ultra:"اولترا"};
